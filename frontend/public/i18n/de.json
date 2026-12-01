@@ -455,8 +455,8 @@
           "gift": "Geschenk",
           "voucher": "Gutschein"
         },
-        "personType": "Personentyp",
-        "allPersonTypes": "Alle Personentypen",
+        "personType": "Personen",
+        "allPersonTypes": "Alle",
         "personTypes": {
           "adult": "Erwachsene",
           "child": "Kinder"
