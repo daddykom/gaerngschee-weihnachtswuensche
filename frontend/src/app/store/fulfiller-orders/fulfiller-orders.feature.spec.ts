@@ -32,6 +32,12 @@ describe('fulfillerOrdersFeature', () => {
     expect(
       fulfillerOrdersFeature.reducer(
         initialState,
+        FulfillerOrdersActions.personTypeChanged({ personType: 'child' }),
+      ),
+    ).toMatchObject({ personType: 'child', loadStatus: 'loading' });
+    expect(
+      fulfillerOrdersFeature.reducer(
+        initialState,
         FulfillerOrdersActions.loadSuccess({ orders: [order] }),
       ),
     ).toMatchObject({ orders: [order], loadStatus: 'loaded' });

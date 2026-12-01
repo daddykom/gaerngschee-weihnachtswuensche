@@ -9,6 +9,7 @@ import {
   FulfillerWish,
   FulfillerWishStatusesResponse,
 } from '../models/fulfiller-order.model';
+import { OrderItemPersonType } from '../models/order.model';
 
 export interface FulfillerReservationConfirmationResponse {
   wish: FulfillerWish;
@@ -27,13 +28,20 @@ export interface FulfillerAvailabilityVersionResponse {
 export class FulfillerOrdersService {
   private readonly http = inject(HttpClient);
 
-  list(search: string, category: FulfillerCategory | ''): Observable<FulfillerOrdersResponse> {
+  list(
+    search: string,
+    category: FulfillerCategory | '',
+    personType: OrderItemPersonType | '',
+  ): Observable<FulfillerOrdersResponse> {
     let params = new HttpParams();
     if (search.trim().length >= 3) {
       params = params.set('q', search.trim());
     }
     if (category !== '') {
       params = params.set('category', category);
+    }
+    if (personType !== '') {
+      params = params.set('personType', personType);
     }
 
     return this.http.get<FulfillerOrdersResponse>(`${environment.apiUrl}/public/fulfiller/orders`, {

@@ -32,6 +32,12 @@ export const fulfillerOrdersFeature = createFeature({
       loadStatus: 'loading',
       errorCode: null,
     })),
+    on(FulfillerOrdersActions.personTypeChanged, (state, { personType }) => ({
+      ...state,
+      personType,
+      loadStatus: 'loading',
+      errorCode: null,
+    })),
     on(FulfillerOrdersActions.loadSuccess, (state, { orders }) => ({
       ...state,
       orders,
@@ -111,6 +117,7 @@ export const {
   selectOrders: selectFulfillerOrders,
   selectSearch: selectFulfillerOrdersSearch,
   selectCategory: selectFulfillerOrdersCategory,
+  selectPersonType: selectFulfillerOrdersPersonType,
   selectLoadStatus: selectFulfillerOrdersLoadStatus,
   selectReservationForm: selectFulfillerReservationForm,
   selectReservationStatus: selectFulfillerReservationStatus,
