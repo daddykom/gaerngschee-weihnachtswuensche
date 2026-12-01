@@ -5,7 +5,7 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { NotificationActions } from '../../../../store/notification/notification.actions';
 import { OrderActions } from '../../../../store/order/order.actions';
-import { selectOrder, selectOrderForm } from '../../../../store/order/order.feature';
+import { orderFeature, selectOrder } from '../../../../store/order/order.feature';
 import { OrderComponent } from './order.component';
 
 describe('OrderComponent', () => {
@@ -86,7 +86,7 @@ describe('OrderComponent', () => {
   });
 
   it('does not show a personal message column or its content in the wish table', () => {
-    store.overrideSelector(selectOrderForm, {
+    store.overrideSelector(orderFeature.selectForm, {
       ...component.storeForm(),
       items: component.storeForm().items.map((item) => ({
         ...item,
@@ -263,7 +263,7 @@ describe('OrderComponent', () => {
       ...component.storeForm(),
       items: component.storeForm().items.map((item) => ({ ...item, description: 'A warm coat' })),
     };
-    store.overrideSelector(selectOrderForm, validForm);
+    store.overrideSelector(orderFeature.selectForm, validForm);
     store.refreshState();
     component.formModel.set(validForm);
     fixture.detectChanges();

@@ -132,14 +132,3 @@ export const {
   selectReservationStatus: selectFulfillerReservationStatus,
   selectReservationErrorCode: selectFulfillerReservationErrorCode,
 } = fulfillerOrdersFeature;
-
-export const selectFulfillerOrders = (state: { fulfillerOrders: FulfillerOrdersState }) =>
-  state.fulfillerOrders.data.orders;
-export const selectFulfillerOrdersSearch = (state: { fulfillerOrders: FulfillerOrdersState }) =>
-  state.fulfillerOrders.form.search;
-export const selectFulfillerOrdersCategory = (state: { fulfillerOrders: FulfillerOrdersState }) =>
-  state.fulfillerOrders.form.category;
-export const selectFulfillerOrdersPersonType = (state: { fulfillerOrders: FulfillerOrdersState }) =>
-  state.fulfillerOrders.form.personType;
-export const selectFulfillerReservationForm = (state: { fulfillerOrders: FulfillerOrdersState }) =>
-  state.fulfillerOrders.form.reservation;

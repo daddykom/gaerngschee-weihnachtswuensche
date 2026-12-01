@@ -95,8 +95,6 @@ export const selectOrderFairgateUserExists = createSelector(
 );
 export const selectOrderChildrenCount = createSelector(selectData, (data) => data.childrenCount);
 export const selectOrderAdultsCount = createSelector(selectData, (data) => data.adultsCount);
-export const selectOrderForm = selectForm;
-
 export const selectOrderItemFeedback = createSelector(
   selectOrder,
   (order): Record<string, string> => {
