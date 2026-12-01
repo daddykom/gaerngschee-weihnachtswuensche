@@ -3,6 +3,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 import { AuthActions } from '../../../../store/auth/auth.actions';
+import { initialState as authInitialState } from '../../../../store/auth/auth.state';
 import { HomeComponent } from './home.component';
 
 describe('HomeComponent', () => {
@@ -15,7 +16,24 @@ describe('HomeComponent', () => {
         provideTranslateService(),
         provideMockStore({
           initialState: {
-            auth: { group: null },
+            auth: {
+              data: {
+                userId: null,
+                group: null,
+                requiredPasswordReset: false,
+                emailCheckEmail: null,
+                emailCheckYear: null,
+                firstAccess: false,
+                fairgateUserExists: null,
+                fairgateStatus: null,
+                childrenCount: null,
+                adultsCount: null,
+                salutation: null,
+                sessionExpiresAt: null,
+                sessionSecondsRemaining: null,
+                email: null,
+              },
+            },
             frontendConfig: {
               data: {
                 configs: [],
@@ -51,6 +69,7 @@ describe('HomeComponent', () => {
   it('shows the ended status when the backend reports an exhausted capacity', () => {
     const store = TestBed.inject(MockStore);
     store.setState({
+      auth: { data: { ...authInitialState.data, group: null } },
       frontendConfig: {
         data: {
           configs: [],
@@ -73,6 +92,7 @@ describe('HomeComponent', () => {
   it('does not start the campaign before the configured start date', () => {
     const store = TestBed.inject(MockStore);
     store.setState({
+      auth: { data: { ...authInitialState.data, group: null } },
       frontendConfig: {
         data: {
           configs: [],
@@ -92,6 +112,7 @@ describe('HomeComponent', () => {
   it('prefers the backend campaign availability status over the date range', () => {
     const store = TestBed.inject(MockStore);
     store.setState({
+      auth: { data: { ...authInitialState.data, group: null } },
       frontendConfig: {
         data: {
           configs: [],
@@ -112,6 +133,7 @@ describe('HomeComponent', () => {
   it('hides the submission link when the campaign capacity is reached', () => {
     const store = TestBed.inject(MockStore);
     store.setState({
+      auth: { data: { ...authInitialState.data, group: null } },
       frontendConfig: {
         data: {
           configs: [],
@@ -134,7 +156,7 @@ describe('HomeComponent', () => {
   it('dispatches logout for an authenticated user', () => {
     const store = TestBed.inject(MockStore);
     store.setState({
-      auth: { group: 'admin' },
+      auth: { data: { ...authInitialState.data, group: 'admin' } },
       frontendConfig: {
         data: {
           configs: [],
