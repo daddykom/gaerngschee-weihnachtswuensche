@@ -72,11 +72,13 @@ export const filterFulfillerOrdersEffect = createEffect(
       ),
       filter(
         ([action, search]) =>
-          action.changes.category !== undefined ||
-          action.changes.personType !== undefined ||
-          action.changes.search === undefined ||
-          search.trim() === '' ||
-          search.trim().length >= 3,
+          (action.changes.search !== undefined ||
+            action.changes.category !== undefined ||
+            action.changes.personType !== undefined) &&
+          (action.changes.category !== undefined ||
+            action.changes.personType !== undefined ||
+            search.trim() === '' ||
+            search.trim().length >= 3),
       ),
       switchMap(([, search, category, personType]) =>
         loadOrders(service, search, category, personType),

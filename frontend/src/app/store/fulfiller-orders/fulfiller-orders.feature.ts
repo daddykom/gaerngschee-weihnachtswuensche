@@ -35,9 +35,12 @@ export const fulfillerOrdersFeature = createFeature({
           : state.form.reservation,
       },
       loadStatus:
-        changes.search === undefined ||
-        changes.search.trim().length >= 3 ||
-        changes.search.trim() === ''
+        (changes.search !== undefined ||
+          changes.category !== undefined ||
+          changes.personType !== undefined) &&
+        (changes.search === undefined ||
+          changes.search.trim().length >= 3 ||
+          changes.search.trim() === '')
           ? 'loading'
           : state.loadStatus,
       errorCode: null,
