@@ -482,4 +482,69 @@ test.describe('Fulfillment route', () => {
     await page.locator('input[type="search"]').fill('Bau');
     await expect.poll(() => requests.at(-1)?.searchParams.get('q')).toBe('Bau');
   });
+
+  test('filters wishes by person type', async ({ page }) => {
+    const requests: URL[] = [];
+    await page.route('http://localhost:8083/public/fulfiller/orders**', async (route) => {
+      const url = new URL(route.request().url());
+      requests.push(url);
+      const personType = url.searchParams.get('personType');
+      const items =
+        personType === 'child'
+          ? [
+              {
+                id: 'child-item',
+                itemNumber: 2,
+                wishNumber: '12-2',
+                title: 'Kinderwunsch',
+                category: 'gift',
+                personType: 'child',
+                currentDescription: 'Ein Wunsch für ein Kind',
+                fulfillmentStatus: 'available',
+                reservedAt: null,
+                reservationExpiresAt: null,
+              },
+            ]
+          : [
+              {
+                id: 'adult-item',
+                itemNumber: 1,
+                wishNumber: '12-1',
+                title: 'Erwachsenenwunsch',
+                category: 'gift',
+                personType: 'adult',
+                currentDescription: 'Ein Wunsch für eine erwachsene Person',
+                fulfillmentStatus: 'available',
+                reservedAt: null,
+                reservationExpiresAt: null,
+              },
+            ];
+      await route.fulfill({
+        json: {
+          orders: [
+            {
+              id: 'order-1',
+              year: 2026,
+              orderNumber: 12,
+              currentText: null,
+              items,
+            },
+          ],
+        },
+      });
+    });
+    await page.route('http://localhost:8083/public/fulfiller/availability-version', (route) =>
+      route.fulfill({ json: { version: 0 } }),
+    );
+
+    await page.goto('/erfuellen');
+    await expect(page.getByRole('heading', { name: 'Erwachsenenwunsch' })).toBeVisible();
+    const personTypeSelect = page.locator('mat-form-field').nth(2).getByRole('combobox');
+    await personTypeSelect.click();
+    await page.getByRole('option', { name: 'Kinder', exact: true }).click();
+
+    await expect.poll(() => requests.at(-1)?.searchParams.get('personType')).toBe('child');
+    await expect(page.getByRole('heading', { name: 'Kinderwunsch' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Erwachsenenwunsch' })).toHaveCount(0);
+  });
 });

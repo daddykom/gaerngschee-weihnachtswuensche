@@ -18,6 +18,12 @@ Standardantworten werden als JSON geliefert. CORS ist global fuer alle nicht-`OP
 
 Unterstuetzte Sprache fuer `/public/start`: `de`.
 
+| Methode | Pfad | Action | Authentifizierung | Request Body |
+| --- | --- | --- | --- | --- |
+| `GET` | `/public/fulfiller/orders` | `PublicFulfillerOrderListAction` | keine | Query: optional `q`, `category=gift|voucher`, `personType=adult|child` |
+| `GET` | `/public/fulfiller/availability-version` | `PublicFulfillerAvailabilityVersionAction` | keine | keiner |
+| `GET` | `/public/fulfiller/wish-statuses` | `PublicFulfillerWishStatusesAction` | keine | keiner |
+
 ## Authentifizierung
 
 | Methode | Pfad | Action | Authentifizierung | Request Body |

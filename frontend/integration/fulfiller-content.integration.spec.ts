@@ -103,7 +103,13 @@ test('publishes only edited wish details and keeps the team message private acro
       title: publishedTitle,
       currentDescription: publishedDescription,
       giftLink,
+      personType: 'adult',
     });
+    const childFilterResponse = await request.get(`${API_URL}/public/fulfiller/orders`, {
+      params: { personType: 'child' },
+    });
+    expect(childFilterResponse.status()).toBe(200);
+    expect(await childFilterResponse.json()).toEqual({ orders: [] });
     for (const field of [
       'personalMessage',
       'currentReason',

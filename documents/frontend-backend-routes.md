@@ -11,6 +11,14 @@ Diese Uebersicht dokumentiert alle Backend-Aufrufe, die aktuell im Angular-Front
 
 Die Backend-URLs sind aktuell direkt in den Angular-Services hinterlegt. Es gibt derzeit keine zentrale API-URL-Konfiguration und keine Environment-Dateien fuer unterschiedliche Umgebungen.
 
+## Öffentliche Erfüller-Wunschliste
+
+| Methode | URL | Frontend-Datei | Query-Parameter | Authentifizierung |
+| --- | --- | --- | --- | --- |
+| `GET` | `http://localhost:8083/public/fulfiller/orders` | `frontend/src/app/shared/services/fulfiller-orders.service.ts` | optional `q`, `category=gift|voucher`, `personType=adult|child` | öffentlich |
+| `GET` | `http://localhost:8083/public/fulfiller/availability-version` | `frontend/src/app/shared/services/fulfiller-orders.service.ts` | keine | öffentlich |
+| `GET` | `http://localhost:8083/public/fulfiller/wish-statuses` | `frontend/src/app/shared/services/fulfiller-orders.service.ts` | keine | öffentlich |
+
 ## Authentifizierung
 
 | Methode | URL | Frontend-Datei | Request Body | Authentifizierung |
