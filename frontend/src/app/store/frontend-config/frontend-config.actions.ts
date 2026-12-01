@@ -8,7 +8,7 @@ export const FrontendConfigActions = createActionGroup({
     Load: emptyProps(),
     'Load Success': props<{ configs: FrontendConfig[] }>(),
     'Load Failure': props<{ errorCode: string }>(),
-    'Form Changed': props<{ changes: FrontendConfigForm }>(),
+    'Form Changed': props<{ changes: Partial<FrontendConfigForm> }>(),
     Save: props<{ configs: Array<{ id: string; value: string | string[] }> }>(),
     'Save Success': props<{ configs: FrontendConfig[] }>(),
     'Save Failure': props<{ errorCode: string }>(),

@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import {
   applyEach,
   FieldTree,
@@ -18,9 +18,8 @@ import { inputLimits } from '../../../../shared/constants/input-limits';
 import { FrontendConfig } from '../../../../shared/models/frontend-config.model';
 import { FrontendConfigActions } from '../../../../store/frontend-config/frontend-config.actions';
 import {
-  selectFrontendConfigForm,
+  frontendConfigFeature,
   selectFrontendConfigLoading,
-  selectFrontendConfigs,
   selectFrontendConfigSaving,
 } from '../../../../store/frontend-config/frontend-config.feature';
 
@@ -40,10 +39,11 @@ import {
 export class ConfigurationComponent {
   private readonly store = inject(Store);
 
-  readonly configs = this.store.selectSignal(selectFrontendConfigs);
+  readonly data = this.store.selectSignal(frontendConfigFeature.selectData);
+  readonly configs = computed(() => this.data().configs);
   readonly loading = this.store.selectSignal(selectFrontendConfigLoading);
   readonly saving = this.store.selectSignal(selectFrontendConfigSaving);
-  readonly storeForm = this.store.selectSignal(selectFrontendConfigForm);
+  readonly storeForm = this.store.selectSignal(frontendConfigFeature.selectForm);
   readonly model = signal<Record<string, string | string[]>>({});
   readonly form = form(this.model, (schema) => {
     this.configs().forEach((config) => {

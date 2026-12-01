@@ -8,7 +8,7 @@ import { Store } from '@ngrx/store';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthActions } from '../../../../store/auth/auth.actions';
 import { selectAuthGroup } from '../../../../store/auth/auth.feature';
-import { selectFrontendPublicConfigs } from '../../../../store/frontend-config/frontend-config.feature';
+import { frontendConfigFeature } from '../../../../store/frontend-config/frontend-config.feature';
 
 @Component({
   selector: 'app-home',
@@ -27,7 +27,7 @@ import { selectFrontendPublicConfigs } from '../../../../store/frontend-config/f
 export class HomeComponent {
   private readonly store = inject(Store);
 
-  readonly publicConfigs = this.store.selectSignal(selectFrontendPublicConfigs);
+  readonly data = this.store.selectSignal(frontendConfigFeature.selectData);
   readonly authGroup = this.store.selectSignal(selectAuthGroup);
   readonly campaignYear = computed(() => this.configValue('campaign_year'));
   readonly campaignStartDate = computed(() => this.configValue('campaign_start_date'));
@@ -132,7 +132,7 @@ export class HomeComponent {
   }
 
   private configValue(variableName: string): string | null {
-    const value = this.publicConfigs().find(
+    const value = this.data().publicConfigs.find(
       (config) => config.variableName === variableName,
     )?.value;
     return typeof value === 'string' && value.trim() !== '' ? value.trim() : null;
