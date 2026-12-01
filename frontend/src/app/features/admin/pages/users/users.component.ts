@@ -1,4 +1,4 @@
-import { Component, effect, inject, linkedSignal } from '@angular/core';
+import { Component, computed, effect, inject, linkedSignal } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -12,11 +12,9 @@ import { ConfirmDialogComponent } from '../../../../shared/components/confirm-di
 import { UserGroup } from '../../../../shared/models/frontend-config.model';
 import { AdminUsersActions } from '../../../../store/admin-users/admin-users.actions';
 import {
-  selectAdminUsersFilteredUsers,
-  selectAdminUsersFilters,
+  adminUsersFeature,
   selectAdminUsersLoading,
 } from '../../../../store/admin-users/admin-users.feature';
-import { AdminUserFilters } from '../../../../store/admin-users/admin-users.state';
 
 @Component({
   selector: 'app-admin-users',
@@ -36,23 +34,20 @@ export class UsersComponent {
   private readonly store = inject(Store);
   private readonly dialog = inject(MatDialog);
 
-  readonly users = this.store.selectSignal(selectAdminUsersFilteredUsers);
+  readonly users = this.store.selectSignal(adminUsersFeature.selectFilteredUsers);
   readonly loading = this.store.selectSignal(selectAdminUsersLoading);
-  readonly filters = this.store.selectSignal(selectAdminUsersFilters);
-  readonly filterModel = linkedSignal(() => this.filters());
+  readonly formState = this.store.selectSignal(adminUsersFeature.selectForm);
+  readonly filters = computed(() => this.formState().filters);
+  readonly filterModel = linkedSignal(() => this.formState().filters);
   readonly filterForm = form(this.filterModel);
   readonly groups: UserGroup[] = ['admin', 'user', 'wunschbesteller', 'wunscherfueller'];
 
   constructor() {
     effect(() => {
       const current = this.filterModel();
-      const stored = this.filters();
-      const changes: Partial<AdminUserFilters> = {
-        ...(current.email !== stored.email ? { email: current.email } : {}),
-        ...(current.group !== stored.group ? { group: current.group } : {}),
-      };
-      if (Object.keys(changes).length > 0) {
-        this.store.dispatch(AdminUsersActions.filtersChanged({ changes }));
+      const stored = this.formState().filters;
+      if (current.email !== stored.email || current.group !== stored.group) {
+        this.store.dispatch(AdminUsersActions.formChanged({ changes: { filters: current } }));
       }
     });
   }

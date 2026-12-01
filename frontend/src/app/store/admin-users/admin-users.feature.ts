@@ -6,13 +6,9 @@ export const adminUsersFeature = createFeature({
   name: 'adminUsers',
   reducer: createReducer<AdminUsersState>(
     initialState,
-    on(AdminUsersActions.filtersChanged, (state, { changes }) => ({
-      ...state,
-      filters: { ...state.filters, ...changes },
-    })),
     on(AdminUsersActions.formLoaded, (state, { form }) => ({
       ...state,
-      form,
+      form: { ...state.form, editor: form },
     })),
     on(AdminUsersActions.formChanged, (state, { changes }) => ({
       ...state,
@@ -25,7 +21,7 @@ export const adminUsersFeature = createFeature({
     })),
     on(AdminUsersActions.loadSuccess, (state, { users }) => ({
       ...state,
-      users,
+      data: { ...state.data, users },
       loadStatus: 'loaded',
     })),
     on(AdminUsersActions.loadFailure, (state, { errorCode }) => ({
@@ -35,13 +31,13 @@ export const adminUsersFeature = createFeature({
     })),
     on(AdminUsersActions.loadUser, AdminUsersActions.loadProfile, (state) => ({
       ...state,
-      selectedUser: null,
+      data: { ...state.data, selectedUser: null },
       detailStatus: 'loading',
       detailErrorCode: null,
     })),
     on(AdminUsersActions.loadUserSuccess, (state, { user }) => ({
       ...state,
-      selectedUser: user,
+      data: { ...state.data, selectedUser: user },
       detailStatus: 'loaded',
     })),
     on(AdminUsersActions.loadUserFailure, (state, { errorCode }) => ({
@@ -63,24 +59,33 @@ export const adminUsersFeature = createFeature({
     ),
     on(AdminUsersActions.createSuccess, (state, { user }) => ({
       ...state,
-      users: [user, ...state.users],
+      data: { ...state.data, users: [user, ...state.data.users] },
       saveStatus: 'success',
     })),
     on(AdminUsersActions.updateSuccess, (state, { user }) => ({
       ...state,
-      selectedUser: user,
-      users: state.users.map((current) => (current.id === user.id ? user : current)),
+      data: {
+        ...state.data,
+        selectedUser: user,
+        users: state.data.users.map((current) => (current.id === user.id ? user : current)),
+      },
       saveStatus: 'success',
     })),
     on(AdminUsersActions.updateProfileSuccess, (state, { user }) => ({
       ...state,
-      selectedUser: user,
-      users: state.users.map((current) => (current.id === user.id ? user : current)),
+      data: {
+        ...state.data,
+        selectedUser: user,
+        users: state.data.users.map((current) => (current.id === user.id ? user : current)),
+      },
       saveStatus: 'success',
     })),
     on(AdminUsersActions.deleteSuccess, (state, { userId }) => ({
       ...state,
-      users: state.users.filter((user) => user.id !== userId),
+      data: {
+        ...state.data,
+        users: state.data.users.filter((user) => user.id !== userId),
+      },
       saveStatus: 'success',
     })),
     on(
@@ -96,13 +101,13 @@ export const adminUsersFeature = createFeature({
       }),
     ),
   ),
-  extraSelectors: ({ selectUsers, selectFilters }) => ({
-    selectFilteredUsers: createSelector(selectUsers, selectFilters, (users, filters) => {
-      const email = filters.email.trim().toLowerCase();
-      return users.filter(
+  extraSelectors: ({ selectData, selectForm }) => ({
+    selectFilteredUsers: createSelector(selectData, selectForm, (data, form) => {
+      const email = form.filters.email.trim().toLowerCase();
+      return data.users.filter(
         (user) =>
           user.email.toLowerCase().includes(email) &&
-          (filters.group === '' || user.group === filters.group),
+          (form.filters.group === '' || user.group === form.filters.group),
       );
     }),
   }),
@@ -111,14 +116,12 @@ export const adminUsersFeature = createFeature({
 export const {
   name: adminUsersFeatureName,
   reducer: adminUsersReducer,
-  selectUsers: selectAdminUsers,
-  selectFilters: selectAdminUsersFilters,
   selectFilteredUsers: selectAdminUsersFilteredUsers,
-  selectSelectedUser: selectAdminUsersSelectedUser,
+  selectForm,
+  selectData,
   selectDetailStatus: selectAdminUsersDetailStatus,
   selectLoadStatus: selectAdminUsersLoadStatus,
   selectSaveStatus: selectAdminUsersSaveStatus,
-  selectForm: selectAdminUsersForm,
 } = adminUsersFeature;
 
 export const selectAdminUsersLoading = (state: { adminUsers: AdminUsersState }): boolean =>

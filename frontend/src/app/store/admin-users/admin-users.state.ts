@@ -12,11 +12,19 @@ export interface AdminUserForm {
   requiredPasswordReset: boolean;
 }
 
-export interface AdminUsersState {
+export interface AdminUsersForm {
   filters: AdminUserFilters;
-  form: AdminUserForm;
+  editor: AdminUserForm;
+}
+
+export interface AdminUsersData {
   users: AdminUser[];
   selectedUser: AdminUser | null;
+}
+
+export interface AdminUsersState {
+  form: AdminUsersForm;
+  data: AdminUsersData;
   detailStatus: 'initial' | 'loading' | 'loaded' | 'error';
   loadStatus: 'initial' | 'loading' | 'loaded' | 'error';
   saveStatus: 'initial' | 'loading' | 'success' | 'error';
@@ -25,10 +33,11 @@ export interface AdminUsersState {
 }
 
 export const initialState: AdminUsersState = {
-  filters: { email: '', group: '' },
-  form: { email: '', group: 'user', requiredPasswordReset: false },
-  users: [],
-  selectedUser: null,
+  form: {
+    filters: { email: '', group: '' },
+    editor: { email: '', group: 'user', requiredPasswordReset: false },
+  },
+  data: { users: [], selectedUser: null },
   detailStatus: 'initial',
   loadStatus: 'initial',
   saveStatus: 'initial',
