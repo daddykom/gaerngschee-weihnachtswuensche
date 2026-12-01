@@ -23,13 +23,7 @@ import {
 import { imageChangeError } from '../../../../shared/models/order-item-image-validation';
 import { ORDER_STATUS_WORKFLOW } from '../../../../shared/models/order.model';
 import { AdminOrdersActions } from '../../../../store/admin-orders/admin-orders.actions';
-import {
-  selectAdminOrders,
-  selectAdminOrdersActiveOrderId,
-  selectAdminOrderSearchForm,
-  selectAdminOrdersForm,
-  selectAdminOrdersSaveStatus,
-} from '../../../../store/admin-orders/admin-orders.feature';
+import { adminOrdersFeature } from '../../../../store/admin-orders/admin-orders.feature';
 import { NavigationActions } from '../../../../store/navigation/navigation.actions';
 import { NotificationActions } from '../../../../store/notification/notification.actions';
 
@@ -52,11 +46,13 @@ import { NotificationActions } from '../../../../store/notification/notification
 export class AdminOrderEditComponent {
   private readonly store = inject(Store);
   private readonly route = inject(ActivatedRoute);
-  readonly orders = this.store.selectSignal(selectAdminOrders);
-  readonly saveStatus = this.store.selectSignal(selectAdminOrdersSaveStatus);
-  readonly storeForm = this.store.selectSignal(selectAdminOrdersForm);
-  private readonly searchForm = this.store.selectSignal(selectAdminOrderSearchForm);
-  private readonly activeOrderId = this.store.selectSignal(selectAdminOrdersActiveOrderId);
+  private readonly data = this.store.selectSignal(adminOrdersFeature.selectData);
+  private readonly featureForm = this.store.selectSignal(adminOrdersFeature.selectForm);
+  readonly orders = computed(() => this.data().orders);
+  readonly saveStatus = this.store.selectSignal(adminOrdersFeature.selectSaveStatus);
+  readonly storeForm = computed(() => this.featureForm().editor);
+  private readonly searchForm = computed(() => this.featureForm().search);
+  private readonly activeOrderId = this.store.selectSignal(adminOrdersFeature.selectActiveOrderId);
   readonly order = signal<AdminOrder | null>(null);
   readonly formModel = signal<AdminOrderFormValue>({
     status: 'draft',
@@ -138,7 +134,13 @@ export class AdminOrderEditComponent {
       const currentForm = this.formModel();
       const changes = this.formChanges(previousForm, currentForm);
       if (orderId !== undefined && Object.keys(changes).length > 0) {
-        this.store.dispatch(AdminOrdersActions.formChanged({ orderId, changes }));
+        const editor = this.storeForm() ?? currentForm;
+        this.store.dispatch(
+          AdminOrdersActions.formChanged({
+            orderId,
+            changes: { editor: { ...editor, ...changes } },
+          }),
+        );
         previousForm = this.cloneForm(currentForm);
       }
     });

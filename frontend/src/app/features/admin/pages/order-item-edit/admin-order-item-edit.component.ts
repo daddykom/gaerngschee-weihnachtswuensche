@@ -28,10 +28,8 @@ import { OrderItemImageChange } from '../../../../shared/models/order-item-image
 import { OrderItemCategory, OrderItemPersonType } from '../../../../shared/models/order.model';
 import { AdminOrdersActions } from '../../../../store/admin-orders/admin-orders.actions';
 import {
+  adminOrdersFeature,
   selectAdminItemImage,
-  selectAdminOrders,
-  selectAdminOrdersActiveOrderId,
-  selectAdminOrdersForm,
 } from '../../../../store/admin-orders/admin-orders.feature';
 import { selectImageTransfers } from '../../../../store/image-transfers/image-transfers.feature';
 import { NavigationActions } from '../../../../store/navigation/navigation.actions';
@@ -95,9 +93,11 @@ export class AdminOrderItemEditComponent {
         (job.status === 'queued' || job.status === 'uploading'),
     ),
   );
-  readonly orders = this.store.selectSignal(selectAdminOrders);
-  readonly storeForm = this.store.selectSignal(selectAdminOrdersForm);
-  private readonly activeOrderId = this.store.selectSignal(selectAdminOrdersActiveOrderId);
+  private readonly data = this.store.selectSignal(adminOrdersFeature.selectData);
+  private readonly featureForm = this.store.selectSignal(adminOrdersFeature.selectForm);
+  readonly orders = computed(() => this.data().orders);
+  readonly storeForm = computed(() => this.featureForm().editor);
+  private readonly activeOrderId = this.store.selectSignal(adminOrdersFeature.selectActiveOrderId);
   readonly order = signal<AdminOrder | null>(null);
   readonly item = signal<AdminOrderItem | null>(null);
   readonly publicationStatusOptions: AdminPublicationStatus[] = [
@@ -166,19 +166,22 @@ export class AdminOrderItemEditComponent {
           AdminOrdersActions.formChanged({
             orderId: order.id,
             changes: {
-              items: this.storeForm()!.items.map((current) =>
-                current.id !== item.id
-                  ? current
-                  : {
-                      ...current,
-                      fulfillerRemoval: {
-                        fulfillerEmail: item.fulfillerEmail ?? null,
-                        fulfillmentStatus: item.fulfillmentStatus,
-                        reservedAt: item.reservedAt ?? null,
-                        reservationExpiresAt: item.reservationExpiresAt ?? null,
+              editor: {
+                ...this.storeForm()!,
+                items: this.storeForm()!.items.map((current) =>
+                  current.id !== item.id
+                    ? current
+                    : {
+                        ...current,
+                        fulfillerRemoval: {
+                          fulfillerEmail: item.fulfillerEmail ?? null,
+                          fulfillmentStatus: item.fulfillmentStatus,
+                          reservedAt: item.reservedAt ?? null,
+                          reservationExpiresAt: item.reservationExpiresAt ?? null,
+                        },
                       },
-                    },
-              ),
+                ),
+              },
             },
           }),
         );
@@ -285,9 +288,12 @@ export class AdminOrderItemEditComponent {
       AdminOrdersActions.formChanged({
         orderId,
         changes: {
-          items: currentForm.items.map((item) =>
-            item.id === itemId ? { ...item, ...changes } : item,
-          ),
+          editor: {
+            ...currentForm,
+            items: currentForm.items.map((item) =>
+              item.id === itemId ? { ...item, ...changes } : item,
+            ),
+          },
         },
       }),
     );

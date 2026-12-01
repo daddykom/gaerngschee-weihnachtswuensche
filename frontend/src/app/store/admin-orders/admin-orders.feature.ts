@@ -35,24 +35,11 @@ export const adminOrdersFeature = createFeature({
       loadStatus: 'loading',
       errorCode: null,
       activeOrderId: null,
-      form: null,
-    })),
-    on(AdminOrdersActions.searchFormChanged, (state, { changes }) => ({
-      ...state,
-      searchForm: { ...state.searchForm, ...changes },
-    })),
-    on(AdminOrdersActions.filtersChanged, (state, { statuses, categories }) => ({
-      ...state,
-      statuses,
-      categories,
-      loadStatus: 'loading',
-      errorCode: null,
-      activeOrderId: null,
-      form: null,
+      form: { ...state.form, editor: null },
     })),
     on(AdminOrdersActions.loadSuccess, (state, { orders }) => ({
       ...state,
-      orders,
+      data: { ...state.data, orders },
       loadStatus: 'loaded',
     })),
     on(AdminOrdersActions.loadFailure, (state, { errorCode }) => ({
@@ -64,22 +51,34 @@ export const adminOrdersFeature = createFeature({
     on(AdminOrdersActions.formLoaded, (state, { orderId, form }) => ({
       ...state,
       activeOrderId: orderId,
-      form,
+      form: { ...state.form, editor: form },
     })),
     on(AdminOrdersActions.formChanged, (state, { orderId, changes }) =>
-      state.activeOrderId !== orderId || state.form === null
+      orderId !== undefined && (state.activeOrderId !== orderId || state.form.editor === null)
         ? state
         : {
             ...state,
-            form: { ...state.form, ...changes },
+            form: {
+              ...state.form,
+              ...changes,
+              search: changes.search
+                ? { ...state.form.search, ...changes.search }
+                : state.form.search,
+              filters: changes.filters
+                ? { ...state.form.filters, ...changes.filters }
+                : state.form.filters,
+            },
           },
     ),
     on(AdminOrdersActions.saveSuccess, (state, { order }) => ({
       ...state,
-      orders: state.orders.map((current) => (current.id === order.id ? order : current)),
+      data: {
+        ...state.data,
+        orders: state.data.orders.map((current) => (current.id === order.id ? order : current)),
+      },
       saveStatus: 'success',
       activeOrderId: null,
-      form: null,
+      form: { ...state.form, editor: null },
     })),
     on(AdminOrdersActions.saveFailure, (state, { errorCode }) => ({
       ...state,
@@ -87,8 +86,10 @@ export const adminOrdersFeature = createFeature({
       errorCode,
     })),
   ),
-  extraSelectors: ({ selectOrders, selectSearchForm }) => ({
-    selectFilteredOrders: createSelector(selectOrders, selectSearchForm, (orders, searchForm) => {
+  extraSelectors: ({ selectData, selectForm }) => ({
+    selectFilteredOrders: createSelector(selectData, selectForm, (data, form) => {
+      const orders = data.orders;
+      const searchForm = form.search;
       const search = searchForm.email.trim().toLowerCase();
       const orderNumber = searchForm.orderNumber.trim();
       const matchingOrders = orders.filter(
@@ -112,13 +113,10 @@ export const adminOrdersFeature = createFeature({
 
 export const {
   selectItemImage: selectAdminItemImage,
-  selectOrders: selectAdminOrders,
   selectFilteredOrders: selectAdminFilteredOrders,
-  selectSearchForm: selectAdminOrderSearchForm,
-  selectStatuses: selectAdminOrderStatuses,
-  selectCategories: selectAdminOrderCategories,
   selectLoadStatus: selectAdminOrdersLoadStatus,
   selectSaveStatus: selectAdminOrdersSaveStatus,
   selectActiveOrderId: selectAdminOrdersActiveOrderId,
-  selectForm: selectAdminOrdersForm,
+  selectForm,
+  selectData,
 } = adminOrdersFeature;

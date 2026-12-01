@@ -19,11 +19,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { ORDER_STATUS_WORKFLOW } from '../../../../shared/models/order.model';
 import { AdminOrdersActions } from '../../../../store/admin-orders/admin-orders.actions';
 import {
+  adminOrdersFeature,
   selectAdminFilteredOrders,
-  selectAdminOrderCategories,
-  selectAdminOrderSearchForm,
-  selectAdminOrdersLoadStatus,
-  selectAdminOrderStatuses,
 } from '../../../../store/admin-orders/admin-orders.feature';
 
 @Component({
@@ -49,12 +46,13 @@ export class AdminOverviewComponent {
   readonly itemCount = computed(() =>
     this.orders().reduce((total, order) => total + order.items.length, 0),
   );
-  readonly searchFormValue = this.store.selectSignal(selectAdminOrderSearchForm);
+  readonly formState = this.store.selectSignal(adminOrdersFeature.selectForm);
+  readonly searchFormValue = computed(() => this.formState().search);
   readonly searchModel = linkedSignal(() => this.searchFormValue());
   readonly searchForm = form(this.searchModel);
-  readonly loadStatus = this.store.selectSignal(selectAdminOrdersLoadStatus);
-  readonly selectedStatuses = this.store.selectSignal(selectAdminOrderStatuses);
-  readonly selectedCategories = this.store.selectSignal(selectAdminOrderCategories);
+  readonly loadStatus = this.store.selectSignal(adminOrdersFeature.selectLoadStatus);
+  readonly selectedStatuses = computed(() => this.formState().filters.statuses);
+  readonly selectedCategories = computed(() => this.formState().filters.categories);
   readonly statusOptions = ORDER_STATUS_WORKFLOW;
   readonly categoryOptions = ['gift', 'voucher'];
 
@@ -68,13 +66,16 @@ export class AdminOverviewComponent {
         onlyWithoutFulfiller !== previous.onlyWithoutFulfiller
       ) {
         this.store.dispatch(
-          AdminOrdersActions.searchFormChanged({
+          AdminOrdersActions.formChanged({
             changes: {
-              ...(email !== previous.email ? { email } : {}),
-              ...(orderNumber !== previous.orderNumber ? { orderNumber } : {}),
-              ...(onlyWithoutFulfiller !== previous.onlyWithoutFulfiller
-                ? { onlyWithoutFulfiller }
-                : {}),
+              search: {
+                ...previous,
+                ...(email !== previous.email ? { email } : {}),
+                ...(orderNumber !== previous.orderNumber ? { orderNumber } : {}),
+                ...(onlyWithoutFulfiller !== previous.onlyWithoutFulfiller
+                  ? { onlyWithoutFulfiller }
+                  : {}),
+              },
             },
           }),
         );
@@ -84,13 +85,17 @@ export class AdminOverviewComponent {
 
   statusChanged(statuses: string[]): void {
     this.store.dispatch(
-      AdminOrdersActions.filtersChanged({ statuses, categories: this.selectedCategories() }),
+      AdminOrdersActions.formChanged({
+        changes: { filters: { statuses, categories: this.selectedCategories() } },
+      }),
     );
   }
 
   categoryChanged(categories: string[]): void {
     this.store.dispatch(
-      AdminOrdersActions.filtersChanged({ statuses: this.selectedStatuses(), categories }),
+      AdminOrdersActions.formChanged({
+        changes: { filters: { statuses: this.selectedStatuses(), categories } },
+      }),
     );
   }
 
