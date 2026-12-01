@@ -438,7 +438,7 @@ test.describe('Fulfillment route', () => {
       .locator('.mat-mdc-text-field-wrapper');
     const categoryControl = page
       .locator('mat-form-field')
-      .filter({ has: page.getByRole('combobox') })
+      .nth(1)
       .locator('.mat-mdc-text-field-wrapper');
     await expect(searchControl).toBeVisible();
     await expect(categoryControl).toBeVisible();
