@@ -158,6 +158,7 @@ test.describe('Admin wish image API', () => {
     await page.getByRole('combobox', { name: 'Status', exact: true }).click();
     await page.getByRole('option', { name: 'Entwurf', exact: true }).click();
     await page.keyboard.press('Escape');
+    await expect(page.getByRole('status')).toBeVisible();
     await page.locator(`a[href="/admin/orders/${fixture.orderId}/edit"]`).click();
     await page
       .getByRole('textbox', { name: 'Aktueller Order-Text' })
@@ -193,6 +194,7 @@ test.describe('Admin wish image API', () => {
     await page.getByRole('combobox', { name: 'Status', exact: true }).click();
     await page.getByRole('option', { name: 'Entwurf', exact: true }).click();
     await page.keyboard.press('Escape');
+    await expect(page.getByRole('status')).toBeVisible();
     await page.locator(`a[href="/admin/orders/${fixture.orderId}/edit"]`).click();
     await page
       .locator(`a[href="/admin/orders/${fixture.orderId}/edit/item/${fixture.itemId}"]`)
@@ -224,6 +226,7 @@ test.describe('Admin wish image API', () => {
     await page.getByRole('combobox', { name: 'Status', exact: true }).click();
     await page.getByRole('option', { name: 'Entwurf', exact: true }).click();
     await page.keyboard.press('Escape');
+    await expect(page.getByRole('status')).toBeVisible();
     await page.locator(`a[href="/admin/orders/${fixture.orderId}/edit"]`).click();
     await page
       .getByRole('textbox', { name: 'Aktueller Order-Text' })
