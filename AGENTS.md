@@ -58,14 +58,26 @@ See: [documents/frontend-conventions.md](./documents/frontend-conventions.md#vie
 
 ### Store- und Formulararchitektur
 
-- Der Inhalt eines Angular-Formulars wird immer vollständig im zuständigen
-  NgRx-Store gehalten und von dort in das Formular übertragen.
+- Jedes fachliche NgRx-Feature organisiert seinen Zustand mit einer
+  `form`-Struktur für alle Formulardaten und einer `data`-Struktur für die vom
+  Backend gelesenen fachlichen Daten. Formular- und Backend-Daten dürfen nicht
+  ungeordnet als parallele Feature-Felder abgelegt werden.
+- `createFeature` erhält die Properties `form` und `data`, sodass NgRx die
+  Selektoren `selectForm` und `selectData` automatisch erzeugt. Diese
+  automatisch erzeugten Selektoren sind zu verwenden; für einzelne
+  Formularfelder werden keine zusätzlichen Store-Selektoren angelegt.
+- Der Inhalt eines Angular-Formulars wird immer vollständig in `form` im
+  zuständigen NgRx-Store gehalten und von dort in das Formular übertragen.
 - Der reaktive Datenfluss ist immer: Control-Änderung → Store-Action →
   Reducer → Store → Selector → Formular-Darstellung.
-- Eine Formularänderung verwendet genau eine gemeinsame Update-Action mit
-  `Partial<Form>`. Das Partial enthält ausschließlich die geänderten Felder.
+- Eine Formularänderung verwendet pro Feature genau eine gemeinsame
+  `formChanged`-Action mit `Partial<Form>`. Das Partial enthält ausschließlich
+  die geänderten Felder und gilt für alle Komponenten des Formulars.
 - Der Reducer übernimmt Formularänderungen immutable mit
-  `form: { ...state.form, ...partialForm }`.
+  `form: { ...state.form, ...changes }`.
+- Pages selektieren normalerweise das vollständige Formular über `selectForm`
+  beziehungsweise `selectSignal(selectForm)`. Feldweise Selektoren für die
+  Darstellung oder Aktualisierung von Formularwerten sind zu vermeiden.
 - NgRx-Actions bezeichnen immer eingetretene Ereignisse und keine Befehle.
 - Asynchrone Zustände werden als discriminated union mit expliziten Zuständen
   wie `initial`, `loading`, `loaded` und `error` modelliert. Parallele Boolean-
