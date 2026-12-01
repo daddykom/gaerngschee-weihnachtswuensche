@@ -63,11 +63,7 @@ export const loadFulfillerOrdersEffect = createEffect(
 export const filterFulfillerOrdersEffect = createEffect(
   (actions$ = inject(Actions), store = inject(Store), service = inject(FulfillerOrdersService)) =>
     actions$.pipe(
-      ofType(
-        FulfillerOrdersActions.searchChanged,
-        FulfillerOrdersActions.categoryChanged,
-        FulfillerOrdersActions.personTypeChanged,
-      ),
+      ofType(FulfillerOrdersActions.formChanged),
       debounceTime(350),
       withLatestFrom(
         store.select(selectFulfillerOrdersSearch),
@@ -76,8 +72,9 @@ export const filterFulfillerOrdersEffect = createEffect(
       ),
       filter(
         ([action, search]) =>
-          action.type === FulfillerOrdersActions.categoryChanged.type ||
-          action.type === FulfillerOrdersActions.personTypeChanged.type ||
+          action.changes.category !== undefined ||
+          action.changes.personType !== undefined ||
+          action.changes.search === undefined ||
           search.trim() === '' ||
           search.trim().length >= 3,
       ),

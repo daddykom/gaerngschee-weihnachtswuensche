@@ -25,8 +25,8 @@ import { FulfillerWish } from '../../../../shared/models/fulfiller-order.model';
 import { frontendConfigFeature } from '../../../../store/frontend-config/frontend-config.feature';
 import { FulfillerOrdersActions } from '../../../../store/fulfiller-orders/fulfiller-orders.actions';
 import {
+  fulfillerOrdersFeature,
   selectFulfillerReservationErrorCode,
-  selectFulfillerReservationForm,
   selectFulfillerReservationStatus,
 } from '../../../../store/fulfiller-orders/fulfiller-orders.feature';
 
@@ -55,7 +55,8 @@ export class FulfillerReservationDialog {
   private readonly privacyCheckbox = viewChild(MatCheckbox);
   private readonly privacyField = viewChild<ElementRef<HTMLElement>>('privacyField');
   readonly wish = inject<FulfillerWish>(MAT_DIALOG_DATA);
-  private readonly storeForm = this.store.selectSignal(selectFulfillerReservationForm);
+  private readonly featureForm = this.store.selectSignal(fulfillerOrdersFeature.selectForm);
+  private readonly storeForm = computed(() => this.featureForm().reservation);
   private readonly configData = this.store.selectSignal(frontendConfigFeature.selectData);
   readonly status = this.store.selectSignal(selectFulfillerReservationStatus);
   readonly errorCode = this.store.selectSignal(selectFulfillerReservationErrorCode);
@@ -88,7 +89,11 @@ export class FulfillerReservationDialog {
         current.email !== previous.email ||
         current.privacyAccepted !== previous.privacyAccepted
       ) {
-        this.store.dispatch(FulfillerOrdersActions.reservationFormChanged({ changes: current }));
+        this.store.dispatch(
+          FulfillerOrdersActions.formChanged({
+            changes: { reservation: { ...this.storeForm(), ...current } },
+          }),
+        );
         previous = current;
       }
     });
