@@ -31,6 +31,36 @@ async function stageImage(page: Page): Promise<void> {
 }
 
 test.describe('Admin order edit route', () => {
+  test('shows only unassigned wishes when filtered but saves the complete wish list', async ({
+    page,
+  }) => {
+    await loginAsAdmin(page);
+    const base = orderFixture();
+    const item = (base['items'] as Record<string, unknown>[])[0];
+    const items = [
+      { ...item, fulfillerEmail: null },
+      { ...item, id: 'assigned', fulfillerEmail: 'giver@example.com' },
+    ];
+    await mockOrders(page, { ...base, items });
+    let savedItems: Record<string, unknown>[] = [];
+    await page.route('http://localhost:8083/admin/orders/order-1', async (route) => {
+      savedItems = route.request().postDataJSON().items;
+      await route.fulfill({ json: { order: { ...base, items }, mailSent: false } });
+    });
+    await page.goto('/admin/overview');
+    await page.getByRole('checkbox').check();
+    await page.locator('a[href="/admin/orders/order-1/edit"]').click();
+    await expect(page.locator('.item-editor')).toHaveCount(1);
+    await expect(page.locator('a[href$="/item/assigned"]')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Speichern', exact: true }).click();
+    await expect(page).toHaveURL(/\/admin\/overview$/);
+    expect(savedItems.map((saved) => saved['id'])).toEqual(['item-1', 'assigned']);
+    await expect(page.getByRole('checkbox')).toBeChecked();
+    await page.getByRole('checkbox').uncheck();
+    await page.locator('a[href="/admin/orders/order-1/edit"]').click();
+    await expect(page.locator('.item-editor')).toHaveCount(2);
+  });
+
   test('keeps global upload progress across navigation, warns before reload and goes directly to success', async ({
     page,
   }) => {

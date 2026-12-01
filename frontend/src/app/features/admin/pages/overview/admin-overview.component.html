@@ -55,6 +55,9 @@
         </mat-select>
       </mat-form-field>
     </div>
+    <mat-checkbox [formField]="searchForm.onlyWithoutFulfiller">
+      {{ 'app.admin.overview.filters.onlyWithoutFulfiller' | translate }}
+    </mat-checkbox>
     <mat-chip-set aria-label="{{ 'app.admin.overview.filters.active' | translate }}">
       @for (status of selectedStatuses(); track status) {
         <mat-chip-row (removed)="removeStatus(status)">

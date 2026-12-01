@@ -19,6 +19,7 @@ export type AdminOrdersSaveStatus = 'initial' | 'loading' | 'success' | 'error';
 export interface AdminOrderSearchForm {
   email: string;
   orderNumber: string;
+  onlyWithoutFulfiller: boolean;
 }
 
 export interface AdminOrdersState {
@@ -39,7 +40,7 @@ export const initialState: AdminOrdersState = {
   orders: [],
   statuses: ['released', 'in_review'],
   categories: [],
-  searchForm: { email: '', orderNumber: '' },
+  searchForm: { email: '', orderNumber: '', onlyWithoutFulfiller: false },
   loadStatus: 'initial',
   saveStatus: 'initial',
   errorCode: null,

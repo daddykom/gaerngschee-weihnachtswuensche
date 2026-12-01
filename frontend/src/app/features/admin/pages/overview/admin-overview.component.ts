@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -32,6 +33,7 @@ import {
     RouterLink,
     MatButtonModule,
     MatChipsModule,
+    MatCheckboxModule,
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
@@ -58,14 +60,21 @@ export class AdminOverviewComponent {
 
   constructor() {
     effect(() => {
-      const { email, orderNumber } = this.searchModel();
+      const { email, orderNumber, onlyWithoutFulfiller } = this.searchModel();
       const previous = this.searchFormValue();
-      if (email !== previous.email || orderNumber !== previous.orderNumber) {
+      if (
+        email !== previous.email ||
+        orderNumber !== previous.orderNumber ||
+        onlyWithoutFulfiller !== previous.onlyWithoutFulfiller
+      ) {
         this.store.dispatch(
           AdminOrdersActions.searchFormChanged({
             changes: {
               ...(email !== previous.email ? { email } : {}),
               ...(orderNumber !== previous.orderNumber ? { orderNumber } : {}),
+              ...(onlyWithoutFulfiller !== previous.onlyWithoutFulfiller
+                ? { onlyWithoutFulfiller }
+                : {}),
             },
           }),
         );

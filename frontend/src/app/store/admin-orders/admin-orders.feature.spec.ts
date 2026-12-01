@@ -223,7 +223,7 @@ describe('adminOrdersFeature', () => {
       initialState,
       AdminOrdersActions.searchFormChanged({ changes: { email: 'Example' } }),
     );
-    expect(state.searchForm).toEqual({ email: 'Example', orderNumber: '' });
+    expect(state.searchForm).toEqual({ ...initialState.searchForm, email: 'Example' });
     expect(state.loadStatus).toBe('initial');
     const filtered = adminOrdersFeature.reducer(
       state,
@@ -233,8 +233,12 @@ describe('adminOrdersFeature', () => {
       filtered,
       AdminOrdersActions.loadSuccess({ orders: [] }),
     );
-    expect(loaded.searchForm).toEqual({ email: 'Example', orderNumber: '' });
-    expect(initialState.searchForm).toEqual({ email: '', orderNumber: '' });
+    expect(loaded.searchForm).toEqual({ ...initialState.searchForm, email: 'Example' });
+    expect(initialState.searchForm).toEqual({
+      email: '',
+      orderNumber: '',
+      onlyWithoutFulfiller: false,
+    });
   });
 
   it('matches email substrings without case sensitivity and ignores surrounding whitespace', () => {
@@ -244,15 +248,17 @@ describe('adminOrdersFeature', () => {
     ] as AdminOrder[];
     expect(
       adminOrdersFeature.selectFilteredOrders.projector(orders, {
+        ...initialState.searchForm,
         email: ' NA@EXAMPLE ',
         orderNumber: '',
       }),
     ).toEqual([orders[0]]);
     expect(
-      adminOrdersFeature.selectFilteredOrders.projector(orders, { email: '', orderNumber: '' }),
+      adminOrdersFeature.selectFilteredOrders.projector(orders, initialState.searchForm),
     ).toEqual(orders);
     expect(
       adminOrdersFeature.selectFilteredOrders.projector(orders, {
+        ...initialState.searchForm,
         email: 'missing',
         orderNumber: '',
       }),
@@ -268,6 +274,7 @@ describe('adminOrdersFeature', () => {
     for (const number of ['12', ' 12 ', '012']) {
       expect(
         adminOrdersFeature.selectFilteredOrders.projector(orders, {
+          ...initialState.searchForm,
           email: '',
           orderNumber: number,
         }),
@@ -276,6 +283,7 @@ describe('adminOrdersFeature', () => {
     for (const number of ['1', '0', '-12', '12-1', 'invalid', '12.0']) {
       expect(
         adminOrdersFeature.selectFilteredOrders.projector(orders, {
+          ...initialState.searchForm,
           email: '',
           orderNumber: number,
         }),
@@ -283,6 +291,7 @@ describe('adminOrdersFeature', () => {
     }
     expect(
       adminOrdersFeature.selectFilteredOrders.projector(orders, {
+        ...initialState.searchForm,
         email: 'missing',
         orderNumber: '12',
       }),
@@ -310,24 +319,28 @@ describe('adminOrdersFeature', () => {
     ];
     expect(
       adminOrdersFeature.selectFilteredOrders.projector(orders, {
+        ...initialState.searchForm,
         email: '  IVER@EXAMPLE  ',
         orderNumber: '',
       }),
     ).toEqual([orders[0], orders[2]]);
     expect(
       adminOrdersFeature.selectFilteredOrders.projector(orders, {
+        ...initialState.searchForm,
         email: 'giver@',
         orderNumber: '12',
       }),
     ).toEqual([orders[0]]);
     expect(
       adminOrdersFeature.selectFilteredOrders.projector(orders, {
+        ...initialState.searchForm,
         email: 'giver@',
         orderNumber: '123',
       }),
     ).toEqual([]);
     expect(
       adminOrdersFeature.selectFilteredOrders.projector(orders, {
+        ...initialState.searchForm,
         email: '',
         orderNumber: '',
       }),
@@ -347,8 +360,72 @@ describe('adminOrdersFeature', () => {
       changed,
       AdminOrdersActions.filtersChanged({ statuses: [], categories: [] }),
     );
-    expect(filtered.searchForm).toEqual({ email: 'Example', orderNumber: '12' });
-    expect(initialState.searchForm).toEqual({ email: '', orderNumber: '' });
+    expect(filtered.searchForm).toEqual({
+      ...initialState.searchForm,
+      email: 'Example',
+      orderNumber: '12',
+    });
+    expect(initialState.searchForm).toEqual({
+      email: '',
+      orderNumber: '',
+      onlyWithoutFulfiller: false,
+    });
+  });
+
+  it('shows only unassigned wishes, drops empty orders and leaves the source intact', () => {
+    const unassigned = { id: 'unassigned', fulfillerEmail: null };
+    const missingEmail = { id: 'missing-email' };
+    const assigned = { id: 'assigned', fulfillerEmail: 'giver@example.com', receivedAt: null };
+    const orders = [
+      { ...order, orderNumber: 12, items: [unassigned, assigned, missingEmail] },
+      { ...order, id: 'assigned-order', items: [assigned] },
+      { ...order, id: 'empty-order', items: [] },
+    ] as AdminOrder[];
+    const searchForm = { ...initialState.searchForm, onlyWithoutFulfiller: true };
+    const result = adminOrdersFeature.selectFilteredOrders.projector(orders, searchForm);
+
+    expect(result).toEqual([{ ...orders[0], items: [unassigned, missingEmail] }]);
+    expect(orders[0].items).toEqual([unassigned, assigned, missingEmail]);
+    expect(
+      adminOrdersFeature.selectFilteredOrders.projector(orders, {
+        ...searchForm,
+        email: 'giver@',
+        orderNumber: '12',
+      }),
+    ).toEqual(result);
+    expect(
+      adminOrdersFeature.selectFilteredOrders.projector(orders, {
+        ...searchForm,
+        orderNumber: '123',
+      }),
+    ).toEqual([]);
+    expect(
+      adminOrdersFeature.selectFilteredOrders.projector(orders, initialState.searchForm),
+    ).toEqual(orders);
+  });
+
+  it('retains the fulfiller filter across other filters and list reloads', () => {
+    const enabled = adminOrdersFeature.reducer(
+      initialState,
+      AdminOrdersActions.searchFormChanged({ changes: { onlyWithoutFulfiller: true } }),
+    );
+    const searched = adminOrdersFeature.reducer(
+      enabled,
+      AdminOrdersActions.searchFormChanged({ changes: { email: 'giver@' } }),
+    );
+    const filtered = adminOrdersFeature.reducer(
+      searched,
+      AdminOrdersActions.filtersChanged({ statuses: ['definitive'], categories: ['gift'] }),
+    );
+    const loaded = adminOrdersFeature.reducer(
+      filtered,
+      AdminOrdersActions.loadSuccess({ orders: [] }),
+    );
+    expect(loaded.searchForm).toEqual({
+      email: 'giver@',
+      orderNumber: '',
+      onlyWithoutFulfiller: true,
+    });
   });
 
   it('tracks save success and failure without changing the draft on save start', () => {

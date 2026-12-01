@@ -22,7 +22,7 @@ describe('AdminOverviewComponent', () => {
               orders: [],
               statuses: ['definitive'],
               categories: ['gift'],
-              searchForm: { email: '', orderNumber: '' },
+              searchForm: { email: '', orderNumber: '', onlyWithoutFulfiller: false },
               loadStatus: 'loaded',
               saveStatus: 'initial',
               errorCode: null,
@@ -98,6 +98,19 @@ describe('AdminOverviewComponent', () => {
 
     expect(dispatch).toHaveBeenCalledWith(
       AdminOrdersActions.searchFormChanged({ changes: { email: 'EXAMPLE' } }),
+    );
+  });
+
+  it('dispatches only the changed fulfiller filter', () => {
+    const dispatch = vi.spyOn(store, 'dispatch');
+    const checkbox = fixture.nativeElement.querySelector(
+      'input[type="checkbox"]',
+    ) as HTMLInputElement;
+    checkbox.click();
+    fixture.detectChanges();
+
+    expect(dispatch).toHaveBeenCalledWith(
+      AdminOrdersActions.searchFormChanged({ changes: { onlyWithoutFulfiller: true } }),
     );
   });
 

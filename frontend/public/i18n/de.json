@@ -819,6 +819,7 @@
           "title": "Filter",
           "email": "Besteller- oder Erfüller-E-Mail",
           "orderNumber": "Zettelnummer suchen",
+          "onlyWithoutFulfiller": "Nur Wünsche ohne Erfüller",
           "status": "Status",
           "category": "Kategorie",
           "active": "Aktive Filter",

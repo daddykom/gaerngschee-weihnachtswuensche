@@ -3,6 +3,67 @@ import { expectTranslatedText } from './support/assertions';
 import { expect, test } from './support/test';
 
 test.describe('Admin order overview route', () => {
+  test('filters unassigned wishes locally, combines searches and restores all counts when disabled', async ({
+    page,
+  }) => {
+    await loginAsAdmin(page);
+    const base = orderFixture();
+    const item = (base['items'] as Record<string, unknown>[])[0];
+    let requests = 0;
+    await page.route('http://localhost:8083/admin/orders**', async (route) => {
+      requests++;
+      await route.fulfill({
+        json: {
+          orders: [
+            {
+              ...base,
+              orderNumber: 12,
+              items: [
+                { ...item, fulfillerEmail: null },
+                { ...item, id: 'assigned', fulfillerEmail: 'giver@example.com' },
+              ],
+            },
+            {
+              ...base,
+              id: 'assigned-order',
+              requesterEmail: 'assigned@example.com',
+              items: [{ ...item, fulfillerEmail: 'giver@example.com' }],
+            },
+            { ...base, id: 'empty-order', items: [] },
+          ],
+          statuses: ['released'],
+          categories: ['gift'],
+        },
+      });
+    });
+    await page.goto('/admin/overview');
+    const checkbox = page.getByRole('checkbox');
+    await expectTranslatedText(
+      page.locator('mat-checkbox'),
+      'app.admin.overview.filters.onlyWithoutFulfiller',
+    );
+    const rows = page.getByRole('table').getByRole('row');
+    const count = page.getByRole('status').locator('span');
+    await expect(rows).toHaveCount(4);
+    const before = requests;
+    await checkbox.check();
+    await expect(rows).toHaveCount(2);
+    await expect(count.first()).toContainText('1');
+    await expect(count.last()).toContainText('1');
+    await page.getByRole('searchbox').fill('missing');
+    await expect(rows).toHaveCount(1);
+    await expect(count.last()).toContainText('0');
+    await page.getByRole('searchbox').fill('client@');
+    await page.getByRole('textbox', { name: 'Zettelnummer suchen', exact: true }).fill('12');
+    await expect(rows).toHaveCount(2);
+    expect(requests).toBe(before);
+    await page.getByRole('searchbox').clear();
+    await page.getByRole('textbox', { name: 'Zettelnummer suchen', exact: true }).clear();
+    await checkbox.uncheck();
+    await expect(rows).toHaveCount(4);
+    await expect(count.last()).toContainText('3');
+  });
+
   for (const width of [320, 390, 768, 1040, 1280]) {
     test(`keeps filters, order details and actions inside the content at ${width}px`, async ({
       page,
