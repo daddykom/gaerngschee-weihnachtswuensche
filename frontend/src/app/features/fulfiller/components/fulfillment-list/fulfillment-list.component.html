@@ -101,7 +101,9 @@
                         }
                         <p>
                           <strong>{{
-                            'app.fulfiller.wishDetails.categories.' + wish.category | translate
+                            'app.fulfiller.wishDetails.categories.' +
+                              wish.category +
+                              (wish.personType === 'child' ? 'Child' : '') | translate
                           }}</strong>
                         </p>
                         @if (wish.giftLink) {

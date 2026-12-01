@@ -439,7 +439,9 @@
         "child": "Kind",
         "categories": {
           "gift": "Geschenk",
-          "voucher": "Gutschein"
+          "giftChild": "Geschenk Kind",
+          "voucher": "Gutschein",
+          "voucherChild": "Gutschein Kind"
         }
       },
       "filters": {
