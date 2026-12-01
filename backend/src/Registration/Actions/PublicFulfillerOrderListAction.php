@@ -45,13 +45,17 @@ final class PublicFulfillerOrderListAction
             && in_array($query['category'], ['gift', 'voucher'], true)
             ? $query['category']
             : null;
+        $personType = is_string($query['personType'] ?? null)
+            && in_array($query['personType'], ['adult', 'child'], true)
+            ? $query['personType']
+            : null;
         $repository = $this->reservations ?? new FulfillerReservationRepository(Database::getConnection());
         $repository->releaseExpired(new DateTimeImmutable('now', new DateTimeZone('UTC')));
 
         return JsonResponse::success($response, [
             'orders' => $search !== '' && strlen($search) < 3
                 ? []
-                : $repository->findPublicOrders($search !== '' ? $search : null, $category),
+                : $repository->findPublicOrders($search !== '' ? $search : null, $category, $personType),
         ]);
     }
 }
