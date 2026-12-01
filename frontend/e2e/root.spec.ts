@@ -22,19 +22,19 @@ test.describe('Root route', () => {
     await expect(page.locator('app-root')).toBeVisible();
     await expect(page.locator('.home-choice--fulfill')).toHaveCSS(
       'background-color',
-      'rgb(255, 255, 255)',
+      'rgb(240, 226, 223)',
     );
-    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(240, 226, 223)');
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(245, 182, 211)');
     await expect(page.locator('body')).toHaveCSS('color', 'rgb(33, 33, 33)');
     await expect(page.locator('.app-header')).toHaveCSS('background-color', 'rgb(245, 182, 211)');
     await expect(page.locator('.app-footer')).toHaveCSS('background-color', 'rgb(245, 182, 211)');
     await expect(page.locator('.home-choice--submit')).toHaveCSS(
       'background-color',
-      'rgb(245, 182, 211)',
+      'rgb(240, 226, 223)',
     );
     await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#e30614');
     const manifest = await (await page.request.get('/site.webmanifest')).json();
-    expect(manifest).toMatchObject({ theme_color: '#e30614', background_color: '#f0e2df' });
+    expect(manifest).toMatchObject({ theme_color: '#e30614', background_color: '#f5b6d3' });
     await expectTranslatedText(page.locator('h1'), 'app.home.title');
     await expectTranslatedText(page.locator('.home__lead'), 'app.home.lead');
     const submitLink = page.locator('a[href="/start"]');
@@ -98,7 +98,7 @@ test.describe('Root route', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.locator('.home-choice--fulfill')).toHaveCSS(
       'background-color',
-      'rgb(255, 255, 255)',
+      'rgb(240, 226, 223)',
     );
     const homeActions = page.locator('.home__choices a');
     await expect(homeActions).toHaveCount(3);
@@ -107,6 +107,10 @@ test.describe('Root route', () => {
     await expect(homeActions.nth(2)).toHaveAttribute('href', '/erfuellen');
     for (const width of [390, 1280]) {
       await page.setViewportSize({ width, height: 900 });
+      await expect(page.locator('.home-choice--submit')).toHaveCSS(
+        'background-color',
+        'rgb(240, 226, 223)',
+      );
       const rem = await page.evaluate(() =>
         parseFloat(getComputedStyle(document.documentElement).fontSize),
       );

@@ -6,6 +6,6 @@
     { "src": "/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png" }
   ],
   "theme_color": "#e30614",
-  "background_color": "#f0e2df",
+  "background_color": "#f5b6d3",
   "display": "standalone"
 }

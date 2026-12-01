@@ -20,18 +20,20 @@ räumliche Anordnung.
 
 ## Farbsystem
 
-Das Gärngschee-Farbsystem verwendet einen hellen rosabeigen Seitenhintergrund,
-weisse Oberflächen, rote Aktionen, dunkle Texte und rosa Markenbereiche sowie klar unterscheidbare
+Das Gärngschee-Farbsystem verwendet einen rosa Seitenhintergrund in derselben
+Farbe wie der Header, rosabeige Wunschzettel, weisse Oberflächen, rote Aktionen,
+dunkle Texte und rosa Markenbereiche sowie klar unterscheidbare
 Statusfarben. Farben werden nach ihrer semantischen Rolle verwendet und
 nicht seiten- oder komponentenspezifisch frei gewählt.
 
 | Rolle | Farbe | Verwendung |
 |---|---|---|
-| Seitenhintergrund | `#f0e2df` | Globaler Seitenhintergrund ohne Farbverlauf |
-| Oberfläche | `#ffffff` | Einstieg „Wünsche erfüllen“, einzelne Wünsche, FAQ, Formularfelder und E-Mail-Flächen |
-| Header / Primärcontainer | `#f5b6d3` | Header, Footer, Einstieg „Wunsch einreichen“, Wunschzettel und E-Mail-Header |
+| Seitenhintergrund | `#f5b6d3` | Globaler Website-Hintergrund ohne Farbverlauf, identisch zum Header |
+| Wunschzettel-Container | `#f0e2df` | Rosabeige Wunschzettel unter `/erfuellen` und beide Home-Einstiege, zentral als `--gl-wish-list-container` |
+| Oberfläche | `#ffffff` | Einzelne Wünsche, FAQ, Formularfelder und E-Mail-Flächen |
+| Header / Primärcontainer | `#f5b6d3` | Header, Footer und E-Mail-Header |
 | Primärfarbe | `#e30614` | Primärbuttons mit weissem Text und Textlinks auf Weiss |
-| Textlink auf getönter Fläche | `#a00510` | Textlinks auf Rosa und dem Seitenhintergrund |
+| Textlink auf getönter Fläche | `#a00510` | Textlinks auf Rosa und Rosabeige |
 | Sekundärbutton | `#ffffff` | Weisse Fläche mit Haupttext und Rahmen in `#212121` |
 | Haupttext | `#212121` | Überschriften und normale Textinhalte |
 | Sekundärtext | `#595959` | Beschreibungen und ergänzende Informationen |
@@ -48,10 +50,10 @@ nicht seiten- oder komponentenspezifisch frei gewählt.
 Rosa ist die Marken- und Primärcontainerfarbe, nicht die Farbe für
 Informationen. Primärbuttons verwenden `#e30614` mit weissem Text.
 Textlinks sind unterstrichen und auf Weiss ebenfalls `#e30614`.
-Auf Rosa und dem Seitenhintergrund verwenden Textlinks `#a00510`, damit
+Auf Rosa und Rosabeige verwenden Textlinks `#a00510`, damit
 der Kontrast mindestens 4,5:1 beträgt. Der Linkfarbkontext wird über
 `--gl-link-color` vererbt; weisse Karten setzen ihn auf die Primärfarbe
-zurück, rosa Container auf `--gl-link-on-tint`.
+zurück, getönte Container auf `--gl-link-on-tint`.
 
 Die Rahmenfarbe erreicht auf den hellen Oberflächen einen ausreichenden
 Kontrast für sichtbare UI-Grenzen. Frontend und E-Mail-Vorlagen verwenden für
@@ -66,6 +68,8 @@ und für Statusbereiche die Variablen `--gl-success*`, `--gl-warning*`,
 E-Mails verwenden die zentrale `EMAIL_THEME`-Palette in
 `backend/src/Shared/Mail/EmailSender.php`; die Farben werden für
 E-Mail-Clients als Inline-Werte ausgegeben.
+Ihr Seitenhintergrund bleibt unverändert Rosabeige (`#f0e2df`); die
+abweichende Website-Hintergrundfarbe wird nicht auf E-Mails übertragen.
 
 Für ausreichende Lesbarkeit werden Text und Hintergrund immer als Paar
 verwendet. Eine Information darf nicht ausschließlich durch Farbe vermittelt
@@ -82,17 +86,15 @@ Farbrollen und ihre praktische Verwendung.
 
 ### Farben der Home-Karten
 
-Die beiden Home-Karten verwenden unterschiedliche Oberflächen als Kategorienfarben:
+Die beiden Home-Karten verwenden dieselbe rosabeige Oberfläche:
 
--   Die Karte zum Erfüllen eines Weihnachtswunsches verwendet die sanfte
-    Oberfläche `--mat-sys-surface` (`#ffffff`), ebenso wie die einzelnen
-    Wunschkarten unter `/erfuellen`.
--   Die Karte zum Erhalten von Weihnachtswünschen verwendet den primären
-    Container und damit die Markenfarbe Rosa.
--   Die Wunschzettel unter `/erfuellen` verwenden ebenfalls Rosa, ihre
+-   Die Karten „Wünsche erfüllen“ und „Wunsch einreichen“ verwenden dieselbe rosabeige Oberfläche
+    wie die Wunschzettel (`--gl-wish-list-container`, `#f0e2df`).
+-   Die Wunschzettel unter `/erfuellen` verwenden Rosabeige
+    (`--gl-wish-list-container`, `#f0e2df`), ihre
     einzelnen Wunschkarten bleiben Weiss.
 
-Diese Farben beschreiben unterschiedliche Einstiege, aber keinen Status. Sie
+Diese Farben beschreiben Inhaltsflächen, aber keinen Status. Sie
 stehen weder für Erfolg noch für eine abgeschlossene oder verfügbare Aktion.
 Die Bedeutung wird immer durch die klare Überschrift, den Beschreibungstext
 und die beschriftete Aktion vermittelt und darf nicht allein aus der Farbe

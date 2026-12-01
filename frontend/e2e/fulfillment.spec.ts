@@ -69,9 +69,11 @@ test.describe('Fulfillment route', () => {
       await page.goto('/erfuellen');
       const pictures = page.locator('.wish-entry__image');
       await expect(pictures).toHaveCount(5);
+      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(245, 182, 211)');
+      await expect(page.locator('.app-header')).toHaveCSS('background-color', 'rgb(245, 182, 211)');
       await expect(page.locator('.fulfillment-order')).toHaveCSS(
         'background-color',
-        'rgb(245, 182, 211)',
+        'rgb(240, 226, 223)',
       );
       for (const wish of await page.locator('.wish-entry').all()) {
         await expect(wish).toHaveCSS('background-color', 'rgb(255, 255, 255)');

@@ -44,11 +44,12 @@
 
 .home-choice--submit {
   --gl-link-color: var(--gl-link-on-tint);
-  background: var(--mat-sys-primary-container);
+  background: var(--gl-wish-list-container);
 }
 
 .home-choice--fulfill {
-  background: var(--mat-sys-surface);
+  --gl-link-color: var(--gl-link-on-tint);
+  background: var(--gl-wish-list-container);
 }
 
 .home-faq {
