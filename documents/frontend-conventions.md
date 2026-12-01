@@ -104,14 +104,79 @@ itemClick = output<Registration>();
 store/
 ├── app.state.ts              # Root state interface
 ├── registrations/
+│   ├── form/                  # Form model and form-specific types
+│   ├── data/                  # Backend data model and data-specific types
 │   ├── registrations.actions.ts
 │   ├── registrations.feature.ts
 │   ├── registrations.effects.ts
-│   └── registrations.state.ts
+│   └── registrations.state.ts # Includes form and data
 ├── donations/
 │   └── ...
 └── ...
 ```
+
+### Feature state with form and data
+
+Every new feature state keeps all form values under `form` and all domain data
+loaded from the backend under `data`. The state must not scatter form
+fields or backend entities across unrelated top-level properties.
+
+```typescript
+export interface RegistrationForm {
+  email: string;
+  language: string;
+}
+
+export interface RegistrationData {
+  registrations: Registration[];
+}
+
+export interface RegistrationsState {
+  form: RegistrationForm;
+  data: RegistrationData;
+  loadStatus: 'initial' | 'loading' | 'loaded' | 'error';
+}
+
+export const registrationsFeature = createFeature({
+  name: 'registrations',
+  reducer: createReducer<RegistrationsState>(initialState),
+});
+
+// createFeature generates these selectors from the state property names:
+// registrationsFeature.selectForm
+// registrationsFeature.selectData
+```
+
+The generated `selectForm` and `selectData` selectors are the standard
+selectors for these state areas. If they are exported as standalone selectors,
+use the names `selectForm` and `selectData`.
+
+Pages normally select the complete form instead of selecting each field:
+
+```typescript
+readonly form = this.store.selectSignal(selectForm);
+```
+
+The form is updated through one feature-wide action. Every component that
+changes a field dispatches the same event with only the changed fields:
+
+```typescript
+export const RegistrationsActions = createActionGroup({
+  source: 'Registrations',
+  events: {
+    'Form Changed': props<{ changes: Partial<RegistrationForm> }>(),
+  },
+});
+
+on(RegistrationsActions.formChanged, (state, { changes }) => ({
+  ...state,
+  form: { ...state.form, ...changes },
+}));
+```
+
+Do not create a separate action or selector for every form field. The data flow
+is `control change → formChanged({ changes }) → reducer merge → selectForm →
+form presentation`. A separate draft object outside `form` is not allowed.
 
 ## Functional Effects Pattern
 
