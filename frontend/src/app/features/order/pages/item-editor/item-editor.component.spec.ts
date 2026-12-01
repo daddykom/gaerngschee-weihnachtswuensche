@@ -76,12 +76,14 @@ describe('ItemEditorComponent', () => {
           initialState: {
             order: {
               status: 'loaded',
-              order,
-              year: 2026,
-              fairgateStatus: null,
-              fairgateUserExists: false,
-              childrenCount: 0,
-              adultsCount: 1,
+              data: {
+                order,
+                year: 2026,
+                fairgateStatus: null,
+                fairgateUserExists: false,
+                childrenCount: 0,
+                adultsCount: 1,
+              },
               form: {
                 password: '',
                 passwordConfirmation: '',

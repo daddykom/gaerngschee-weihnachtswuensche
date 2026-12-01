@@ -22,18 +22,20 @@ describe('OrderComponent', () => {
           initialState: {
             order: {
               status: 'loaded',
-              order: {
-                id: 'order-1',
-                status: 'draft',
-                originalText: 'Meine ursprüngliche Situation',
-                currentText: 'Meine Situation',
-                items: [{ id: 'item-1', status: 'submitted' }],
+              data: {
+                order: {
+                  id: 'order-1',
+                  status: 'draft',
+                  originalText: 'Meine ursprüngliche Situation',
+                  currentText: 'Meine Situation',
+                  items: [{ id: 'item-1', status: 'submitted' }],
+                },
+                year: 2026,
+                fairgateStatus: null,
+                fairgateUserExists: false,
+                childrenCount: 0,
+                adultsCount: 1,
               },
-              year: 2026,
-              fairgateStatus: null,
-              fairgateUserExists: false,
-              childrenCount: 0,
-              adultsCount: 1,
               form: {
                 password: '',
                 passwordConfirmation: '',
@@ -218,12 +220,14 @@ describe('OrderComponent', () => {
     store.setState({
       order: {
         status: 'loaded',
-        order: null,
-        year: 2026,
-        fairgateStatus: null,
-        fairgateUserExists: false,
-        childrenCount: 0,
-        adultsCount: 1,
+        data: {
+          order: null,
+          year: 2026,
+          fairgateStatus: null,
+          fairgateUserExists: false,
+          childrenCount: 0,
+          adultsCount: 1,
+        },
         form: {
           password: '',
           passwordConfirmation: '',

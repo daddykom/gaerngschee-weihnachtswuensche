@@ -34,14 +34,9 @@ import {
 import { NotificationActions } from '../../../../store/notification/notification.actions';
 import { OrderActions } from '../../../../store/order/order.actions';
 import {
+  orderFeature,
   selectOrder,
-  selectOrderAdultsCount,
-  selectOrderChildrenCount,
-  selectOrderFairgateUserExists,
-  selectOrderForm,
   selectOrderItemFeedback,
-  selectOrderSaveStatus,
-  selectOrderStatus,
 } from '../../../../store/order/order.feature';
 
 @Component({
@@ -63,14 +58,15 @@ export class OrderComponent {
   private readonly store = inject(Store);
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
-  readonly status = this.store.selectSignal(selectOrderStatus);
-  readonly saving = this.store.selectSignal(selectOrderSaveStatus);
+  readonly status = this.store.selectSignal(orderFeature.selectStatus);
+  readonly saving = this.store.selectSignal(orderFeature.selectSaveStatus);
+  private readonly data = this.store.selectSignal(orderFeature.selectData);
   readonly order = this.store.selectSignal(selectOrder);
   readonly itemFeedback = this.store.selectSignal(selectOrderItemFeedback);
-  readonly fairgateUserExists = this.store.selectSignal(selectOrderFairgateUserExists);
-  readonly fairgateAdultsCount = this.store.selectSignal(selectOrderAdultsCount);
-  readonly fairgateChildrenCount = this.store.selectSignal(selectOrderChildrenCount);
-  readonly storeForm = this.store.selectSignal(selectOrderForm);
+  readonly fairgateUserExists = computed(() => this.data().fairgateUserExists);
+  readonly fairgateAdultsCount = computed(() => this.data().adultsCount);
+  readonly fairgateChildrenCount = computed(() => this.data().childrenCount);
+  readonly storeForm = this.store.selectSignal(orderFeature.selectForm);
   readonly firstAccess = computed(() => this.order() === null);
   readonly canEdit = computed(() => {
     const currentOrder = this.order();

@@ -10,12 +10,14 @@ export const orderFeature = createFeature({
     on(OrderActions.loadSuccess, (state, { overview }) => ({
       ...state,
       status: 'loaded',
-      order: overview.order,
-      year: overview.year,
-      fairgateStatus: overview.fairgateStatus,
-      fairgateUserExists: overview.fairgateUserExists,
-      childrenCount: overview.childrenCount,
-      adultsCount: overview.adultsCount,
+      data: {
+        order: overview.order,
+        year: overview.year,
+        fairgateStatus: overview.fairgateStatus,
+        fairgateUserExists: overview.fairgateUserExists,
+        childrenCount: overview.childrenCount,
+        adultsCount: overview.adultsCount,
+      },
       form: {
         ...state.form,
         adultsCount: overview.order?.adultsCount ?? overview.adultsCount,
@@ -60,7 +62,7 @@ export const orderFeature = createFeature({
     })),
     on(OrderActions.saveSuccess, (state, { result }) => ({
       ...state,
-      order: result.order,
+      data: { ...state.data, order: result.order },
       saveStatus: 'success',
       saveErrorCode: null,
     })),
@@ -77,17 +79,23 @@ export const {
   reducer: orderReducer,
   selectOrderState,
   selectStatus: selectOrderStatus,
-  selectOrder,
-  selectYear: selectOrderYear,
-  selectFairgateStatus: selectOrderFairgateStatus,
-  selectFairgateUserExists: selectOrderFairgateUserExists,
-  selectChildrenCount: selectOrderChildrenCount,
-  selectAdultsCount: selectOrderAdultsCount,
-  selectForm: selectOrderForm,
+  selectForm,
+  selectData,
   selectErrorCode: selectOrderErrorCode,
   selectSaveStatus: selectOrderSaveStatus,
   selectSaveErrorCode: selectOrderSaveErrorCode,
 } = orderFeature;
+
+export const selectOrder = createSelector(selectData, (data) => data.order);
+export const selectOrderYear = createSelector(selectData, (data) => data.year);
+export const selectOrderFairgateStatus = createSelector(selectData, (data) => data.fairgateStatus);
+export const selectOrderFairgateUserExists = createSelector(
+  selectData,
+  (data) => data.fairgateUserExists,
+);
+export const selectOrderChildrenCount = createSelector(selectData, (data) => data.childrenCount);
+export const selectOrderAdultsCount = createSelector(selectData, (data) => data.adultsCount);
+export const selectOrderForm = selectForm;
 
 export const selectOrderItemFeedback = createSelector(
   selectOrder,
