@@ -24,7 +24,8 @@ E-Mail bestätigt und bleibt bis zur Bestätigung zehn Minuten vorläufig.
   Nachrichten preis; dies gilt auch für die bisherigen Begründungsfelder
   `original_reason` und `current_reason`.
 - Die Wunschnummer wird im Format `<Bestellnummer>-<Wunschnummer>` angezeigt
-- Die Liste kann nach Kategorie und korrigierten Texten durchsucht werden
+- Die Liste kann nach Kategorie, Personentyp (`adult`/`child`) und korrigierten
+  Texten durchsucht werden
 - Erfüller wählt genau einen Weihnachtswunsch aus
 
 ### Wunschbilder in der öffentlichen Liste

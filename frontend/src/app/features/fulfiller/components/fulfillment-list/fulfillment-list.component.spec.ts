@@ -66,6 +66,81 @@ describe('FulfillmentListComponent', () => {
     );
   });
 
+  it('marks child gifts and vouchers while keeping adult categories unchanged', async () => {
+    fixture.componentRef.setInput('orders', [
+      {
+        id: 'order-1',
+        year: 2026,
+        orderNumber: 12,
+        currentText: null,
+        items: [
+          {
+            id: 'item-gift-child',
+            itemNumber: 1,
+            wishNumber: '12-1',
+            category: 'gift',
+            personType: 'child',
+            title: 'Child gift',
+            currentDescription: 'Description',
+            fulfillmentStatus: 'available',
+            reservedAt: null,
+            reservationExpiresAt: null,
+          },
+          {
+            id: 'item-voucher-child',
+            itemNumber: 2,
+            wishNumber: '12-2',
+            category: 'voucher',
+            personType: 'child',
+            title: 'Child voucher',
+            currentDescription: 'Description',
+            fulfillmentStatus: 'available',
+            reservedAt: null,
+            reservationExpiresAt: null,
+          },
+          {
+            id: 'item-gift-adult',
+            itemNumber: 3,
+            wishNumber: '12-3',
+            category: 'gift',
+            personType: 'adult',
+            title: 'Adult gift',
+            currentDescription: 'Description',
+            fulfillmentStatus: 'available',
+            reservedAt: null,
+            reservationExpiresAt: null,
+          },
+          {
+            id: 'item-voucher-adult',
+            itemNumber: 4,
+            wishNumber: '12-4',
+            category: 'voucher',
+            personType: 'adult',
+            title: 'Adult voucher',
+            currentDescription: 'Description',
+            fulfillmentStatus: 'available',
+            reservedAt: null,
+            reservationExpiresAt: null,
+          },
+        ],
+      },
+    ]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const categories = Array.from(
+      fixture.nativeElement.querySelectorAll('.wish-entry strong'),
+      (element: HTMLElement) => element.textContent.trim(),
+    );
+
+    expect(categories).toEqual([
+      'app.fulfiller.wishDetails.categories.giftChild',
+      'app.fulfiller.wishDetails.categories.voucherChild',
+      'app.fulfiller.wishDetails.categories.gift',
+      'app.fulfiller.wishDetails.categories.voucher',
+    ]);
+  });
+
   it('selects a stored wish image and reports failure without retrying a failed fallback', async () => {
     const wish = {
       id: 'item-1',

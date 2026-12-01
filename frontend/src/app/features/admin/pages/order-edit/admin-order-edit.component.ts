@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { form, FormField, min, required } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -19,6 +26,7 @@ import { AdminOrdersActions } from '../../../../store/admin-orders/admin-orders.
 import {
   selectAdminOrders,
   selectAdminOrdersActiveOrderId,
+  selectAdminOrderSearchForm,
   selectAdminOrdersForm,
   selectAdminOrdersSaveStatus,
 } from '../../../../store/admin-orders/admin-orders.feature';
@@ -47,6 +55,7 @@ export class AdminOrderEditComponent {
   readonly orders = this.store.selectSignal(selectAdminOrders);
   readonly saveStatus = this.store.selectSignal(selectAdminOrdersSaveStatus);
   readonly storeForm = this.store.selectSignal(selectAdminOrdersForm);
+  private readonly searchForm = this.store.selectSignal(selectAdminOrderSearchForm);
   private readonly activeOrderId = this.store.selectSignal(selectAdminOrdersActiveOrderId);
   readonly order = signal<AdminOrder | null>(null);
   readonly formModel = signal<AdminOrderFormValue>({
@@ -64,6 +73,11 @@ export class AdminOrderEditComponent {
     required(schema.childrenCount);
     min(schema.childrenCount, 0);
   });
+  readonly visibleItems = computed(() =>
+    this.searchForm().onlyWithoutFulfiller
+      ? this.formModel().items.filter((item) => !item.fulfillerEmail)
+      : this.formModel().items,
+  );
   readonly statusOptions: AdminOrderFormStatus[] = [
     'unchanged',
     ...ORDER_STATUS_WORKFLOW.slice(0, 5),

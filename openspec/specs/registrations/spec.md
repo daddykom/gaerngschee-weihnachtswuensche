@@ -74,6 +74,34 @@ interface Child {
 - Anmeldungen können jederzeit angepasst werden
 - Anmeldung wird über Fairgate geprüft
 
+### Admin-Filter für Wünsche ohne Erfüller
+
+- Die Admin-Übersicht bietet die standardmässig deaktivierte Checkbox
+  „Nur Wünsche ohne Erfüller“.
+- Aktiviert zeigt sie nur Wunschzettel mit mindestens einem Wunsch ohne
+  zugeordnete Erfüller-E-Mail. Ein noch nicht eingegangenes Geschenk mit
+  zugeordnetem Erfüller zählt nicht dazu.
+- Die Wunschzahlen zählen ausschliesslich die gefilterten Wünsche.
+  Auch in der anschliessenden Wunschzettelbearbeitung werden nur diese
+  Wünsche angezeigt.
+- Der Filter wird lokal im bestehenden Suchformular-Store gehalten und
+  mit E-Mail-, Zettelnummer-, Status- und Kategoriefiltern kombiniert.
+  Navigation zur Bearbeitung und zurück behält ihn bei.
+- Der vollständige Wunschzettel bleibt unverändert im Store und im
+  Bearbeitungsformular. Ausgeblendete Wünsche werden weiterhin gespeichert,
+  nicht entfernt. Deaktivieren stellt die vollständige Anzeige innerhalb
+  der übrigen Filter wieder her.
+
+### Gespeicherte Statusauswahl in der Admin-Übersicht
+
+- Die Auswahl im Statusfilter wird lokal im Browser gespeichert und beim
+  nächsten App-Start vor dem Laden der Übersicht wiederhergestellt,
+  auch nach Abmelden oder Schliessen des Browsers.
+- Eine leere Auswahl wird ebenfalls gespeichert. Ohne gespeicherte Auswahl
+  oder bei ungültigen Speicherdaten gelten `released` und `in_review`.
+- Blockierter Browser-Speicher darf die Übersicht und das Filtern nicht
+  verhindern. Andere Filterwerte werden nicht dauerhaft gespeichert.
+
 ### Rückmeldung und Textprüfung auf dem Wunschzettel
 
 - Bei bestehenden Wunschzetteln zeigt `/bestellung` den ursprünglichen

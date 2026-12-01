@@ -28,7 +28,7 @@ html {
       on-tertiary: #ffffff,
       tertiary-container: #b3d5f2,
       on-tertiary-container: #173446,
-      background: #f0e2df,
+      background: #f5b6d3,
       on-background: #212121,
       surface: #ffffff,
       surface-bright: #ffffff,
@@ -91,6 +91,7 @@ a {
 
 :root {
   --gl-card-shadow: 0 0.125rem 0.5rem rgb(33 33 33 / 12%);
+  --gl-wish-list-container: #f0e2df;
   --gl-link-on-tint: #a00510;
   --gl-link-color: var(--gl-link-on-tint);
   --gl-space-sm: 0.5rem;

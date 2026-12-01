@@ -36,7 +36,7 @@ describe('released public wishes', () => {
     expect(list).not.toHaveBeenCalled();
     actions$.next(actions.wishStatusesUpdated({ items: [item] }));
     await expect(result).resolves.toEqual(actions.loadSuccess({ orders: [] }));
-    expect(list).toHaveBeenCalledWith('coat', 'gift');
+    expect(list).toHaveBeenCalledWith('coat', 'gift', '');
     const subscription = TestBed.runInInjectionContext(() =>
       fulfillerOrdersEffects.reloadReleasedWishesEffect(),
     ).subscribe();

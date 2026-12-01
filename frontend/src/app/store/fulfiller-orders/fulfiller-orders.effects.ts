@@ -14,12 +14,14 @@ import {
   timer,
   withLatestFrom,
 } from 'rxjs';
+import { OrderItemPersonType } from '../../shared/models/order.model';
 import { FulfillerOrdersService } from '../../shared/services/fulfiller-orders.service';
 import { NotificationActions } from '../notification/notification.actions';
 import { FulfillerOrdersActions } from './fulfiller-orders.actions';
 import {
   selectFulfillerOrders,
   selectFulfillerOrdersCategory,
+  selectFulfillerOrdersPersonType,
   selectFulfillerOrdersSearch,
   selectFulfillerReservationForm,
 } from './fulfiller-orders.feature';
@@ -33,8 +35,9 @@ const loadOrders = (
   service: FulfillerOrdersService,
   search: string,
   category: 'gift' | 'voucher' | '',
+  personType: OrderItemPersonType | '',
 ) =>
-  service.list(search, category).pipe(
+  service.list(search, category, personType).pipe(
     map(({ orders = [] }) => FulfillerOrdersActions.loadSuccess({ orders })),
     catchError((error: HttpErrorResponse) =>
       of(FulfillerOrdersActions.loadFailure({ errorCode: errorCode(error) })),
@@ -48,8 +51,11 @@ export const loadFulfillerOrdersEffect = createEffect(
       withLatestFrom(
         store.select(selectFulfillerOrdersSearch),
         store.select(selectFulfillerOrdersCategory),
+        store.select(selectFulfillerOrdersPersonType),
       ),
-      switchMap(([, search, category]) => loadOrders(service, search, category)),
+      switchMap(([, search, category, personType]) =>
+        loadOrders(service, search, category, personType),
+      ),
     ),
   { functional: true },
 );
@@ -57,19 +63,27 @@ export const loadFulfillerOrdersEffect = createEffect(
 export const filterFulfillerOrdersEffect = createEffect(
   (actions$ = inject(Actions), store = inject(Store), service = inject(FulfillerOrdersService)) =>
     actions$.pipe(
-      ofType(FulfillerOrdersActions.searchChanged, FulfillerOrdersActions.categoryChanged),
+      ofType(
+        FulfillerOrdersActions.searchChanged,
+        FulfillerOrdersActions.categoryChanged,
+        FulfillerOrdersActions.personTypeChanged,
+      ),
       debounceTime(350),
       withLatestFrom(
         store.select(selectFulfillerOrdersSearch),
         store.select(selectFulfillerOrdersCategory),
+        store.select(selectFulfillerOrdersPersonType),
       ),
       filter(
         ([action, search]) =>
           action.type === FulfillerOrdersActions.categoryChanged.type ||
+          action.type === FulfillerOrdersActions.personTypeChanged.type ||
           search.trim() === '' ||
           search.trim().length >= 3,
       ),
-      switchMap(([, search, category]) => loadOrders(service, search, category)),
+      switchMap(([, search, category, personType]) =>
+        loadOrders(service, search, category, personType),
+      ),
     ),
   { functional: true },
 );
@@ -168,6 +182,7 @@ export const fulfillerOrdersEffects = {
           store.select(selectFulfillerOrders),
           store.select(selectFulfillerOrdersSearch),
           store.select(selectFulfillerOrdersCategory),
+          store.select(selectFulfillerOrdersPersonType),
         ),
         filter(([{ items }, orders]) =>
           items.some(
@@ -176,7 +191,9 @@ export const fulfillerOrdersEffects = {
               !orders.some((order) => order.items.some((current) => current.id === item.id)),
           ),
         ),
-        switchMap(([, , search, category]) => loadOrders(service, search, category)),
+        switchMap(([, , search, category, personType]) =>
+          loadOrders(service, search, category, personType),
+        ),
       ),
     { functional: true },
   ),

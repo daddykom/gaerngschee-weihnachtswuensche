@@ -27,6 +27,18 @@
           }
         </mat-select>
       </mat-form-field>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'app.fulfiller.filters.personType' | translate }}</mat-label>
+        <mat-select [value]="personType()" (selectionChange)="personTypeChanged.emit($event.value)">
+          <mat-option value="">{{ 'app.fulfiller.filters.allPersonTypes' | translate }}</mat-option>
+          @for (option of personTypes; track option) {
+            <mat-option [value]="option">
+              {{ 'app.fulfiller.filters.personTypes.' + option | translate }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
     </div>
     @if (search().trim().length > 0 && search().trim().length < 3) {
       <p role="status">{{ 'app.fulfiller.filters.minimumSearchLength' | translate }}</p>
@@ -89,7 +101,9 @@
                         }
                         <p>
                           <strong>{{
-                            'app.fulfiller.wishDetails.categories.' + wish.category | translate
+                            'app.fulfiller.wishDetails.categories.' +
+                              wish.category +
+                              (wish.personType === 'child' ? 'Child' : '') | translate
                           }}</strong>
                         </p>
                         @if (wish.giftLink) {

@@ -10,6 +10,7 @@ import {
   FulfillerOrder,
   FulfillerWish,
 } from '../../../../shared/models/fulfiller-order.model';
+import { OrderItemPersonType } from '../../../../shared/models/order.model';
 import { FulfillerOrdersLoadStatus } from '../../../../store/fulfiller-orders/fulfiller-orders.state';
 
 @Component({
@@ -30,9 +31,11 @@ export class FulfillmentListComponent {
   readonly orders = input<FulfillerOrder[]>([]);
   readonly search = input('');
   readonly category = input<FulfillerCategory | ''>('');
+  readonly personType = input<OrderItemPersonType | ''>('');
   readonly loadStatus = input<FulfillerOrdersLoadStatus>('initial');
   readonly searchChanged = output<string>();
   readonly categoryChanged = output<FulfillerCategory | ''>();
+  readonly personTypeChanged = output<OrderItemPersonType | ''>();
   readonly reserve = output<FulfillerWish>();
   readonly imageBaseUrl = input('');
   readonly imageFailed = output<{ itemId: string; imagePath: string }>();
@@ -42,4 +45,5 @@ export class FulfillmentListComponent {
   }
 
   readonly categories: FulfillerCategory[] = ['gift', 'voucher'];
+  readonly personTypes: OrderItemPersonType[] = ['adult', 'child'];
 }

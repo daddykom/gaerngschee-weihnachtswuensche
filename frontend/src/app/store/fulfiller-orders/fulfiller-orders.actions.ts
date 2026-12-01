@@ -4,6 +4,7 @@ import {
   FulfillerOrder,
   FulfillerWishStatusUpdate,
 } from '../../shared/models/fulfiller-order.model';
+import { OrderItemPersonType } from '../../shared/models/order.model';
 
 export const FulfillerOrdersActions = createActionGroup({
   source: 'Fulfiller Orders',
@@ -11,6 +12,7 @@ export const FulfillerOrdersActions = createActionGroup({
     Load: emptyProps(),
     'Search Changed': props<{ search: string }>(),
     'Category Changed': props<{ category: FulfillerCategory | '' }>(),
+    'Person Type Changed': props<{ personType: OrderItemPersonType | '' }>(),
     'Load Success': props<{ orders: FulfillerOrder[] }>(),
     'Load Failure': props<{ errorCode: string }>(),
     'Image Load Failed': props<{ itemId: string; imagePath: string }>(),

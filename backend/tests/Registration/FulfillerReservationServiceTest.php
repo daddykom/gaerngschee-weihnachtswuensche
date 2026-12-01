@@ -19,9 +19,9 @@ final class FulfillerReservationServiceTest extends TestCase
         $pdo = TestDatabase::create();
         $pdo->exec("INSERT INTO orders (id, user_id, year, status, order_number) VALUES ('order-1', 'user-1', 2026, 'definitive', 12)");
         $pdo->exec("INSERT INTO order_items
-            (id, order_id, category, original_title, current_title, original_description, current_description,
+            (id, order_id, category, person_type, original_title, current_title, original_description, current_description,
              original_reason, current_reason, personal_message, gift_link, status, publication_status, fulfillment_status, item_number)
-            VALUES ('item-1', 'order-1', 'gift', 'Private original title', 'Edited title', 'Private original description',
+            VALUES ('item-1', 'order-1', 'gift', 'child', 'Private original title', 'Edited title', 'Private original description',
                     'Edited description', 'Private original reason', 'Private legacy message', 'Private team message',
                     'https://example.com/gift', 'approved', 'approved', 'available', 1)");
         $repository = new FulfillerReservationRepository($pdo);
@@ -30,6 +30,7 @@ final class FulfillerReservationServiceTest extends TestCase
             self::assertSame('Edited title', $wish['title']);
             self::assertSame('Edited description', $wish['currentDescription']);
             self::assertSame('https://example.com/gift', $wish['giftLink']);
+            self::assertSame('child', $wish['personType']);
             foreach (['originalTitle', 'originalDescription', 'originalReason', 'currentReason', 'personalMessage'] as $field) {
                 self::assertArrayNotHasKey($field, $wish);
             }
@@ -41,6 +42,27 @@ final class FulfillerReservationServiceTest extends TestCase
         }
         self::assertCount(1, $repository->findPublicOrders('Edited title'));
         self::assertCount(1, $repository->findPublicOrders('Edited description'));
+    }
+
+    public function testPublicWishListCanBeFilteredByPersonType(): void
+    {
+        $pdo = TestDatabase::create();
+        $pdo->exec("INSERT INTO orders (id, user_id, year, status, order_number) VALUES ('order-1', 'user-1', 2026, 'definitive', 12)");
+        $pdo->exec(
+            "INSERT INTO order_items
+                (id, order_id, category, person_type, original_description, current_description,
+                 status, publication_status, fulfillment_status, item_number)
+             VALUES ('adult-item', 'order-1', 'gift', 'adult', 'Adult wish', 'Adult wish',
+                     'approved', 'approved', 'available', 1),
+                    ('child-item', 'order-1', 'gift', 'child', 'Child wish', 'Child wish',
+                     'approved', 'approved', 'available', 2)",
+        );
+
+        $repository = new FulfillerReservationRepository($pdo);
+
+        self::assertSame(['adult-item'], array_column($repository->findPublicOrders(null, null, 'adult')[0]['items'], 'id'));
+        self::assertSame(['child-item'], array_column($repository->findPublicOrders(null, null, 'child')[0]['items'], 'id'));
+        self::assertCount(2, $repository->findPublicOrders()[0]['items']);
     }
 
     public function testReservationIsHeldAndCanBeConfirmedWithItsToken(): void

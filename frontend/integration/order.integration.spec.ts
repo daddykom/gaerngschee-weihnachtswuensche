@@ -164,6 +164,7 @@ test('returns order and wish feedback to the requester after an admin review', a
     await page.getByRole('combobox', { name: 'Status', exact: true }).click();
     await page.getByRole('option', { name: 'Entwurf', exact: true }).click();
     await page.keyboard.press('Escape');
+    await expect(page.getByRole('status')).toBeVisible();
     await page.locator(`a[href="/admin/orders/${draft.id}/edit"]`).click();
     await page
       .getByRole('textbox', { name: 'Aktueller Order-Text', exact: true })

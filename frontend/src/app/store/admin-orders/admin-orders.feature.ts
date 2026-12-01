@@ -91,13 +91,21 @@ export const adminOrdersFeature = createFeature({
     selectFilteredOrders: createSelector(selectOrders, selectSearchForm, (orders, searchForm) => {
       const search = searchForm.email.trim().toLowerCase();
       const orderNumber = searchForm.orderNumber.trim();
-      return orders.filter(
+      const matchingOrders = orders.filter(
         (order) =>
           (order.requesterEmail.toLowerCase().includes(search) ||
             order.items.some((item) => item.fulfillerEmail?.toLowerCase().includes(search))) &&
           (orderNumber === '' ||
             (/^\d+$/.test(orderNumber) && order.orderNumber === Number(orderNumber))),
       );
+      return searchForm.onlyWithoutFulfiller
+        ? matchingOrders
+            .map((order) => ({
+              ...order,
+              items: order.items.filter((item) => !item.fulfillerEmail),
+            }))
+            .filter((order) => order.items.length > 0)
+        : matchingOrders;
     }),
   }),
 });

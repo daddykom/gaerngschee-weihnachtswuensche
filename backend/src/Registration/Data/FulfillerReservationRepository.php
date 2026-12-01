@@ -119,7 +119,7 @@ final class FulfillerReservationRepository
     public function findPublicWish(string $itemId): ?array
     {
         $statement = $this->pdo->prepare(
-            "SELECT items.id, items.item_number, items.category, items.current_title, items.current_description,
+            "SELECT items.id, items.item_number, items.category, items.person_type, items.current_title, items.current_description,
                       items.gift_link, images.id AS image_id,
                     items.fulfillment_status, items.reserved_at, items.reservation_expires_at,
                     orders.id AS order_id, orders.year, orders.order_number
@@ -135,8 +135,11 @@ final class FulfillerReservationRepository
     }
 
     /** @return list<array<string, mixed>> */
-    public function findPublicOrders(?string $search = null, ?string $category = null): array
-    {
+    public function findPublicOrders(
+        ?string $search = null,
+        ?string $category = null,
+        ?string $personType = null,
+    ): array {
         $conditions = [
             "orders.status = 'definitive'",
             "items.publication_status = 'approved'",
@@ -147,6 +150,10 @@ final class FulfillerReservationRepository
         if ($category !== null) {
             $conditions[] = 'items.category = :category';
             $parameters['category'] = $category;
+        }
+        if ($personType !== null) {
+            $conditions[] = 'items.person_type = :person_type';
+            $parameters['person_type'] = $personType;
         }
         if ($search !== null && trim($search) !== '') {
             $conditions[] = '(
@@ -162,7 +169,7 @@ final class FulfillerReservationRepository
 
         $statement = $this->pdo->prepare(
             'SELECT orders.id, orders.year, orders.order_number, orders.current_text,
-                    items.id AS item_id, items.item_number, items.category, items.current_title, items.current_description,
+                    items.id AS item_id, items.item_number, items.category, items.person_type, items.current_title, items.current_description,
                       items.gift_link, images.id AS image_id,
                     items.fulfillment_status, items.reserved_at, items.reservation_expires_at
              FROM orders
@@ -224,6 +231,7 @@ final class FulfillerReservationRepository
             'itemNumber' => (int) $item['item_number'],
             'wishNumber' => $orderNumber . '-' . (int) $item['item_number'],
             'category' => (string) $item['category'],
+            'personType' => $item['person_type'] ?? null,
             'title' => (string) ($item['current_title'] ?? $item['current_description']),
             'currentDescription' => (string) $item['current_description'],
             'giftLink' => $item['gift_link'] ?? null,

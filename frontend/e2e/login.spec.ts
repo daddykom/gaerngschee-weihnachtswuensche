@@ -1,7 +1,28 @@
+import { loginAsAdmin } from './support/admin-orders';
 import { expectTranslatedText } from './support/assertions';
 import { expect, test } from './support/test';
 
 test.describe('Login route', () => {
+  test('keeps the saved overview statuses after logout and a new login', async ({ page }) => {
+    await page.route('http://localhost:8083/auth/logout', (route) =>
+      route.fulfill({ status: 204 }),
+    );
+    await loginAsAdmin(page);
+    const remove = page.getByRole('button', { name: /Statusfilter entfernen/ });
+    await remove.first().click();
+    await expect(remove).toHaveCount(1);
+    await page.getByRole('button', { name: 'Administrationsmenü öffnen' }).click();
+    await page.getByRole('menuitem', { name: 'Abmelden' }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await page.reload();
+    await loginAsAdmin(page);
+    await expect(remove).toHaveCount(1);
+    await expectTranslatedText(
+      page.locator('mat-chip-row'),
+      'app.admin.overview.statuses.in_review',
+    );
+  });
+
   test.beforeEach(async ({ page }) => {
     await page.route('http://localhost:8083/auth/session-status', async (route) => {
       await route.fulfill({

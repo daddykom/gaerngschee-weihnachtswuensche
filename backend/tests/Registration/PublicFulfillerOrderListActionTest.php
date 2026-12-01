@@ -47,6 +47,37 @@ final class PublicFulfillerOrderListActionTest extends TestCase
         self::assertCount(2, $body['orders'][0]['items']);
     }
 
+    public function testAppliesThePersonTypeFilter(): void
+    {
+        $pdo = TestDatabase::create();
+        $this->addConfiguration($pdo);
+        $pdo->exec("INSERT INTO orders (id, user_id, year, status) VALUES ('order-1', 'user-1', 2026, 'definitive')");
+        $pdo->exec(
+            "INSERT INTO order_items
+                (id, order_id, person_type, original_description, current_description, status, publication_status, fulfillment_status)
+             VALUES ('adult-item', 'order-1', 'adult', 'Adult wish', 'Adult wish', 'approved', 'approved', 'available'),
+                    ('child-item', 'order-1', 'child', 'Child wish', 'Child wish', 'approved', 'approved', 'available')",
+        );
+        $configs = new FrontendConfigRepository($pdo);
+        $action = new PublicFulfillerOrderListAction(
+            new FulfillerReservationRepository($pdo),
+            $configs,
+            new DateTimeImmutable('2026-08-31 12:00:00', new DateTimeZone('UTC')),
+            new FulfillerAvailabilityService($pdo, $configs),
+        );
+
+        $response = $action(
+            (new ServerRequestFactory())->createServerRequest(
+                'GET',
+                '/public/fulfiller/orders?personType=child',
+            ),
+            new Response(),
+        );
+
+        $body = json_decode((string) $response->getBody(), true);
+        self::assertSame(['child-item'], array_column($body['orders'][0]['items'], 'id'));
+    }
+
     private function addConfiguration(\PDO $pdo): void
     {
         foreach ([

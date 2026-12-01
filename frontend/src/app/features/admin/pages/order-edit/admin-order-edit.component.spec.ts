@@ -6,6 +6,7 @@ import { AdminOrder } from '../../../../shared/models/admin-order.model';
 import { AdminOrdersActions } from '../../../../store/admin-orders/admin-orders.actions';
 import {
   selectAdminOrdersActiveOrderId,
+  selectAdminOrderSearchForm,
   selectAdminOrdersForm,
 } from '../../../../store/admin-orders/admin-orders.feature';
 import { NavigationActions } from '../../../../store/navigation/navigation.actions';
@@ -67,6 +68,7 @@ describe('AdminOrderEditComponent', () => {
               orders: [order],
               statuses: [],
               categories: [],
+              searchForm: { email: '', orderNumber: '', onlyWithoutFulfiller: false },
               loadStatus: 'loaded',
               saveStatus: 'initial',
               errorCode: null,
@@ -90,6 +92,33 @@ describe('AdminOrderEditComponent', () => {
   });
 
   afterEach(() => store.resetSelectors());
+
+  it('hides assigned wishes without dropping them from the form or save payload', () => {
+    const originalItem = component.formModel().items[0];
+    const assigned = { ...originalItem, id: 'assigned', fulfillerEmail: 'giver@example.com' };
+    component.formModel.update((model) => ({ ...model, items: [originalItem, assigned] }));
+    const search = store.overrideSelector(selectAdminOrderSearchForm, {
+      email: '',
+      orderNumber: '',
+      onlyWithoutFulfiller: true,
+    });
+    store.refreshState();
+    fixture.detectChanges();
+    expect(component.visibleItems()).toEqual([originalItem]);
+    expect(fixture.nativeElement.querySelectorAll('.item-editor')).toHaveLength(1);
+    const dispatch = vi.spyOn(store, 'dispatch');
+    component.save();
+    expect(dispatch).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: AdminOrdersActions.save.type,
+        order: expect.objectContaining({ items: [originalItem, assigned] }),
+      }),
+    );
+    search.setResult({ email: '', orderNumber: '', onlyWithoutFulfiller: false });
+    store.refreshState();
+    fixture.detectChanges();
+    expect(component.visibleItems()).toEqual([originalItem, assigned]);
+  });
 
   it('restores the active form without replacing its feedback, text, status or wish edits', () => {
     const form = {

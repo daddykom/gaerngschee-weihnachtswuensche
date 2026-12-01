@@ -57,7 +57,7 @@
 
     <section class="gl-stack gl-stack--group" aria-labelledby="edit-items-heading">
       <h3 id="edit-items-heading">{{ 'app.admin.overview.itemsTitle' | translate }}</h3>
-      @for (item of formModel().items; track item.id) {
+      @for (item of visibleItems(); track item.id) {
         <article class="item-editor">
           <div class="item-editor__category">
             <span>

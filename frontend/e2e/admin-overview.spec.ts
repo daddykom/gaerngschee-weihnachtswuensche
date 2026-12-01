@@ -3,6 +3,120 @@ import { expectTranslatedText } from './support/assertions';
 import { expect, test } from './support/test';
 
 test.describe('Admin order overview route', () => {
+  test('restores status preferences after reload, including an empty selection, but not other searches', async ({
+    page,
+  }) => {
+    await loginAsAdmin(page);
+    let requestedStatuses: string[] = [];
+    await page.route('http://localhost:8083/admin/orders**', async (route) => {
+      requestedStatuses = new URL(route.request().url()).searchParams.getAll('status[]');
+      await route.fulfill({
+        json: { orders: [orderFixture()], statuses: requestedStatuses, categories: [] },
+      });
+    });
+    await page.goto('/admin/overview');
+    const remove = page.getByRole('button', { name: /Statusfilter entfernen/ });
+    await remove.first().click();
+    await remove.first().click();
+    await page.getByRole('combobox', { name: 'Status', exact: true }).click();
+    await page.getByRole('option').nth(4).click();
+    await page.keyboard.press('Escape');
+    await expect.poll(() => requestedStatuses).toEqual(['definitive']);
+    await page.getByRole('searchbox').fill('client@');
+    await page.getByRole('checkbox').check();
+    await page.reload();
+    await expect(remove).toHaveCount(1);
+    await expectTranslatedText(
+      page.locator('mat-chip-row'),
+      'app.admin.overview.statuses.definitive',
+    );
+    expect(requestedStatuses).toEqual(['definitive']);
+    await expect(page.getByRole('searchbox')).toHaveValue('');
+    await expect(page.getByRole('checkbox')).not.toBeChecked();
+    await remove.first().click();
+    await expect.poll(() => requestedStatuses).toEqual([]);
+    await page.reload();
+    await expect(page.getByRole('table')).toBeVisible();
+    await expect(remove).toHaveCount(0);
+    expect(requestedStatuses).toEqual([]);
+  });
+
+  test('uses default statuses when stored preferences are invalid', async ({ page }) => {
+    await loginAsAdmin(page);
+    let requestedStatuses: string[] = [];
+    await page.route('http://localhost:8083/admin/orders**', async (route) => {
+      requestedStatuses = new URL(route.request().url()).searchParams.getAll('status[]');
+      await route.fulfill({ json: { orders: [], statuses: requestedStatuses, categories: [] } });
+    });
+    await page.evaluate(() =>
+      localStorage.setItem('gaerngschee.admin-order-statuses', '["unknown"]'),
+    );
+    await page.goto('/admin/overview');
+    await expect(page.getByRole('button', { name: /Statusfilter entfernen/ })).toHaveCount(2);
+    expect(requestedStatuses).toEqual(['released', 'in_review']);
+  });
+
+  test('filters unassigned wishes locally, combines searches and restores all counts when disabled', async ({
+    page,
+  }) => {
+    await loginAsAdmin(page);
+    const base = orderFixture();
+    const item = (base['items'] as Record<string, unknown>[])[0];
+    let requests = 0;
+    await page.route('http://localhost:8083/admin/orders**', async (route) => {
+      requests++;
+      await route.fulfill({
+        json: {
+          orders: [
+            {
+              ...base,
+              orderNumber: 12,
+              items: [
+                { ...item, fulfillerEmail: null },
+                { ...item, id: 'assigned', fulfillerEmail: 'giver@example.com' },
+              ],
+            },
+            {
+              ...base,
+              id: 'assigned-order',
+              requesterEmail: 'assigned@example.com',
+              items: [{ ...item, fulfillerEmail: 'giver@example.com' }],
+            },
+            { ...base, id: 'empty-order', items: [] },
+          ],
+          statuses: ['released'],
+          categories: ['gift'],
+        },
+      });
+    });
+    await page.goto('/admin/overview');
+    const checkbox = page.getByRole('checkbox');
+    await expectTranslatedText(
+      page.locator('mat-checkbox'),
+      'app.admin.overview.filters.onlyWithoutFulfiller',
+    );
+    const rows = page.getByRole('table').getByRole('row');
+    const count = page.getByRole('status').locator('span');
+    await expect(rows).toHaveCount(4);
+    const before = requests;
+    await checkbox.check();
+    await expect(rows).toHaveCount(2);
+    await expect(count.first()).toContainText('1');
+    await expect(count.last()).toContainText('1');
+    await page.getByRole('searchbox').fill('missing');
+    await expect(rows).toHaveCount(1);
+    await expect(count.last()).toContainText('0');
+    await page.getByRole('searchbox').fill('client@');
+    await page.getByRole('textbox', { name: 'Zettelnummer suchen', exact: true }).fill('12');
+    await expect(rows).toHaveCount(2);
+    expect(requests).toBe(before);
+    await page.getByRole('searchbox').clear();
+    await page.getByRole('textbox', { name: 'Zettelnummer suchen', exact: true }).clear();
+    await checkbox.uncheck();
+    await expect(rows).toHaveCount(4);
+    await expect(count.last()).toContainText('3');
+  });
+
   for (const width of [320, 390, 768, 1040, 1280]) {
     test(`keeps filters, order details and actions inside the content at ${width}px`, async ({
       page,

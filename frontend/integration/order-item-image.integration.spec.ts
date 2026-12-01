@@ -154,11 +154,19 @@ test.describe('Admin wish image API', () => {
   test('stages images in the browser and persists upload and removal only after saving wish data', async ({
     page,
   }) => {
+    await page.evaluate(() => localStorage.removeItem('gaerngschee.admin-order-statuses'));
     await page.goto('/admin/overview');
     await page.getByRole('combobox', { name: 'Status', exact: true }).click();
+    const initialOrdersLoaded = page.waitForResponse(
+      (response) =>
+        response.url().includes('/admin/orders') && response.request().method() === 'GET',
+    );
     await page.getByRole('option', { name: 'Entwurf', exact: true }).click();
     await page.keyboard.press('Escape');
-    await page.locator(`a[href="/admin/orders/${fixture.orderId}/edit"]`).click();
+    await initialOrdersLoaded;
+    const orderEditLink = page.locator(`a[href="/admin/orders/${fixture.orderId}/edit"]`);
+    await expect(orderEditLink).toBeVisible();
+    await orderEditLink.click();
     await page
       .getByRole('textbox', { name: 'Aktueller Order-Text' })
       .fill('Image upload integration fixture');
@@ -189,11 +197,21 @@ test.describe('Admin wish image API', () => {
     await expect
       .poll(async () => (await (await page.request.get(`${imageUrl}/metadata`)).json()).revision)
       .toBe(1);
+    await page.evaluate(() => localStorage.removeItem('gaerngschee.admin-order-statuses'));
     await page.goto('/admin/overview');
     await page.getByRole('combobox', { name: 'Status', exact: true }).click();
+    const updatedOrdersLoaded = page.waitForResponse(
+      (response) =>
+        response.url().includes('/admin/orders') && response.request().method() === 'GET',
+    );
     await page.getByRole('option', { name: 'Entwurf', exact: true }).click();
     await page.keyboard.press('Escape');
-    await page.locator(`a[href="/admin/orders/${fixture.orderId}/edit"]`).click();
+    await updatedOrdersLoaded;
+    const orderEditLinkAfterUpload = page.locator(
+      `a[href="/admin/orders/${fixture.orderId}/edit"]`,
+    );
+    await expect(orderEditLinkAfterUpload).toBeVisible();
+    await orderEditLinkAfterUpload.click();
     await page
       .locator(`a[href="/admin/orders/${fixture.orderId}/edit/item/${fixture.itemId}"]`)
       .click();
@@ -224,6 +242,7 @@ test.describe('Admin wish image API', () => {
     await page.getByRole('combobox', { name: 'Status', exact: true }).click();
     await page.getByRole('option', { name: 'Entwurf', exact: true }).click();
     await page.keyboard.press('Escape');
+    await expect(page.getByRole('status')).toBeVisible();
     await page.locator(`a[href="/admin/orders/${fixture.orderId}/edit"]`).click();
     await page
       .getByRole('textbox', { name: 'Aktueller Order-Text' })
