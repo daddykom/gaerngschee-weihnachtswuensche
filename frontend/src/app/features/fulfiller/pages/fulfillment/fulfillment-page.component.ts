@@ -3,11 +3,13 @@ import { MatDialog } from '@angular/material/dialog';
 import { Store } from '@ngrx/store';
 import { environment } from '../../../../../environments/environment';
 import { FulfillerWish } from '../../../../shared/models/fulfiller-order.model';
+import { OrderItemPersonType } from '../../../../shared/models/order.model';
 import { FulfillerOrdersActions } from '../../../../store/fulfiller-orders/fulfiller-orders.actions';
 import {
   selectFulfillerOrders,
   selectFulfillerOrdersCategory,
   selectFulfillerOrdersLoadStatus,
+  selectFulfillerOrdersPersonType,
   selectFulfillerOrdersSearch,
 } from '../../../../store/fulfiller-orders/fulfiller-orders.feature';
 import { FulfillmentListComponent } from '../../components/fulfillment-list/fulfillment-list.component';
@@ -32,6 +34,7 @@ export class FulfillmentPageComponent {
   }
   readonly search = this.store.selectSignal(selectFulfillerOrdersSearch);
   readonly category = this.store.selectSignal(selectFulfillerOrdersCategory);
+  readonly personType = this.store.selectSignal(selectFulfillerOrdersPersonType);
   readonly loadStatus = this.store.selectSignal(selectFulfillerOrdersLoadStatus);
 
   constructor() {
@@ -44,6 +47,10 @@ export class FulfillmentPageComponent {
 
   categoryChanged(category: 'gift' | 'voucher' | ''): void {
     this.store.dispatch(FulfillerOrdersActions.categoryChanged({ category }));
+  }
+
+  personTypeChanged(personType: OrderItemPersonType | ''): void {
+    this.store.dispatch(FulfillerOrdersActions.personTypeChanged({ personType }));
   }
 
   reserve(wish: FulfillerWish): void {

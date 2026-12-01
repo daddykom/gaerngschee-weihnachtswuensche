@@ -452,6 +452,12 @@
         "categories": {
           "gift": "Geschenk",
           "voucher": "Gutschein"
+        },
+        "personType": "Personentyp",
+        "allPersonTypes": "Alle Personentypen",
+        "personTypes": {
+          "adult": "Erwachsene",
+          "child": "Kinder"
         }
       },
       "ordersTitle": "Wunschzettel",
