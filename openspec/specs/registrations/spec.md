@@ -92,6 +92,16 @@ interface Child {
   nicht entfernt. Deaktivieren stellt die vollständige Anzeige innerhalb
   der übrigen Filter wieder her.
 
+### Gespeicherte Statusauswahl in der Admin-Übersicht
+
+- Die Auswahl im Statusfilter wird lokal im Browser gespeichert und beim
+  nächsten App-Start vor dem Laden der Übersicht wiederhergestellt,
+  auch nach Abmelden oder Schliessen des Browsers.
+- Eine leere Auswahl wird ebenfalls gespeichert. Ohne gespeicherte Auswahl
+  oder bei ungültigen Speicherdaten gelten `released` und `in_review`.
+- Blockierter Browser-Speicher darf die Übersicht und das Filtern nicht
+  verhindern. Andere Filterwerte werden nicht dauerhaft gespeichert.
+
 ### Rückmeldung und Textprüfung auf dem Wunschzettel
 
 - Bei bestehenden Wunschzetteln zeigt `/bestellung` den ursprünglichen

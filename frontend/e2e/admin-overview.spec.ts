@@ -3,6 +3,59 @@ import { expectTranslatedText } from './support/assertions';
 import { expect, test } from './support/test';
 
 test.describe('Admin order overview route', () => {
+  test('restores status preferences after reload, including an empty selection, but not other searches', async ({
+    page,
+  }) => {
+    await loginAsAdmin(page);
+    let requestedStatuses: string[] = [];
+    await page.route('http://localhost:8083/admin/orders**', async (route) => {
+      requestedStatuses = new URL(route.request().url()).searchParams.getAll('status[]');
+      await route.fulfill({
+        json: { orders: [orderFixture()], statuses: requestedStatuses, categories: [] },
+      });
+    });
+    await page.goto('/admin/overview');
+    const remove = page.getByRole('button', { name: /Statusfilter entfernen/ });
+    await remove.first().click();
+    await remove.first().click();
+    await page.getByRole('combobox', { name: 'Status', exact: true }).click();
+    await page.getByRole('option').nth(4).click();
+    await page.keyboard.press('Escape');
+    await expect.poll(() => requestedStatuses).toEqual(['definitive']);
+    await page.getByRole('searchbox').fill('client@');
+    await page.getByRole('checkbox').check();
+    await page.reload();
+    await expect(remove).toHaveCount(1);
+    await expectTranslatedText(
+      page.locator('mat-chip-row'),
+      'app.admin.overview.statuses.definitive',
+    );
+    expect(requestedStatuses).toEqual(['definitive']);
+    await expect(page.getByRole('searchbox')).toHaveValue('');
+    await expect(page.getByRole('checkbox')).not.toBeChecked();
+    await remove.first().click();
+    await expect.poll(() => requestedStatuses).toEqual([]);
+    await page.reload();
+    await expect(page.getByRole('table')).toBeVisible();
+    await expect(remove).toHaveCount(0);
+    expect(requestedStatuses).toEqual([]);
+  });
+
+  test('uses default statuses when stored preferences are invalid', async ({ page }) => {
+    await loginAsAdmin(page);
+    let requestedStatuses: string[] = [];
+    await page.route('http://localhost:8083/admin/orders**', async (route) => {
+      requestedStatuses = new URL(route.request().url()).searchParams.getAll('status[]');
+      await route.fulfill({ json: { orders: [], statuses: requestedStatuses, categories: [] } });
+    });
+    await page.evaluate(() =>
+      localStorage.setItem('gaerngschee.admin-order-statuses', '["unknown"]'),
+    );
+    await page.goto('/admin/overview');
+    await expect(page.getByRole('button', { name: /Statusfilter entfernen/ })).toHaveCount(2);
+    expect(requestedStatuses).toEqual(['released', 'in_review']);
+  });
+
   test('filters unassigned wishes locally, combines searches and restores all counts when disabled', async ({
     page,
   }) => {

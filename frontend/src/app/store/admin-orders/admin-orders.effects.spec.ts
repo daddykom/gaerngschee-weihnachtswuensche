@@ -11,6 +11,7 @@ import { AdminOrdersActions } from './admin-orders.actions';
 import {
   loadAdminOrdersEffect,
   navigateBackAfterAdminOrderSaveEffect,
+  persistAdminOrderStatusesEffect,
   saveAdminOrderEffect,
 } from './admin-orders.effects';
 
@@ -70,6 +71,28 @@ describe('admin orders effects', () => {
     });
     actions$.next(AdminOrdersActions.filtersChanged({ statuses: [], categories: [] }));
     await expect(failure).resolves.toEqual(AdminOrdersActions.loadFailure({ errorCode: 'DENIED' }));
+  });
+
+  it('persists only status preferences, including an empty selection', () => {
+    const key = 'gaerngschee.admin-order-statuses';
+    localStorage.removeItem(key);
+    const subscription = TestBed.runInInjectionContext(() =>
+      persistAdminOrderStatusesEffect(),
+    ).subscribe();
+    try {
+      actions$.next(
+        AdminOrdersActions.filtersChanged({
+          statuses: ['definitive'],
+          categories: ['gift'],
+        }),
+      );
+      expect(JSON.parse(localStorage.getItem(key)!)).toEqual(['definitive']);
+      actions$.next(AdminOrdersActions.filtersChanged({ statuses: [], categories: [] }));
+      expect(JSON.parse(localStorage.getItem(key)!)).toEqual([]);
+    } finally {
+      subscription.unsubscribe();
+      localStorage.removeItem(key);
+    }
   });
 
   it('updates the complete order with the selected action and maps failures', async () => {

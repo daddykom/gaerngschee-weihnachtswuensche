@@ -10,8 +10,10 @@ import {
   of,
   switchMap,
   takeUntil,
+  tap,
   withLatestFrom,
 } from 'rxjs';
+import { persistAdminOrderStatuses } from '../../shared/services/admin-order-status-storage';
 import { AdminOrdersService } from '../../shared/services/admin-orders.service';
 import { OrderItemImagesService } from '../../shared/services/order-item-images.service';
 import { AuthActions } from '../auth/auth.actions';
@@ -108,6 +110,15 @@ export const adminItemImageErrorEffect = createEffect(
       ),
     ),
   { functional: true },
+);
+
+export const persistAdminOrderStatusesEffect = createEffect(
+  (actions$ = inject(Actions)) =>
+    actions$.pipe(
+      ofType(AdminOrdersActions.filtersChanged),
+      tap(({ statuses }) => persistAdminOrderStatuses(statuses)),
+    ),
+  { functional: true, dispatch: false },
 );
 
 export const loadAdminOrdersEffect = createEffect(
@@ -218,6 +229,7 @@ export const adminOrdersNotificationEffect = createEffect(
 );
 
 export const adminOrdersEffects = {
+  persistAdminOrderStatusesEffect,
   loadAdminItemImageEffect,
   refreshAdminItemImageEffect,
   adminItemImageErrorEffect,

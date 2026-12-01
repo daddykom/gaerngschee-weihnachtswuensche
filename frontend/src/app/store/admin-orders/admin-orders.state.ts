@@ -1,5 +1,6 @@
 import { AdminOrder, AdminOrderFormValue } from '../../shared/models/admin-order.model';
 import { OrderItemImageState } from '../../shared/models/order-item-image.model';
+import { loadPersistedAdminOrderStatuses } from '../../shared/services/admin-order-status-storage';
 
 export type AdminItemImageRequest =
   | { status: 'initial' }
@@ -38,7 +39,7 @@ export interface AdminOrdersState {
 export const initialState: AdminOrdersState = {
   itemImage: { status: 'initial' },
   orders: [],
-  statuses: ['released', 'in_review'],
+  statuses: loadPersistedAdminOrderStatuses() ?? ['released', 'in_review'],
   categories: [],
   searchForm: { email: '', orderNumber: '', onlyWithoutFulfiller: false },
   loadStatus: 'initial',
