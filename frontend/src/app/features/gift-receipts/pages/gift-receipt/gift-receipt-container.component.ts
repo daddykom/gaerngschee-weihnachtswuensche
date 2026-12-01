@@ -15,7 +15,7 @@ import { GiftReceiptViewComponent } from '../../components/gift-receipt-view/gif
 export class GiftReceiptContainerComponent {
   private readonly store = inject(Store);
   readonly storeForm = this.store.selectSignal(giftReceiptsFeature.selectForm);
-  readonly lookup = this.store.selectSignal(giftReceiptsFeature.selectLookup);
+  readonly data = this.store.selectSignal(giftReceiptsFeature.selectData);
   readonly receipt = this.store.selectSignal(giftReceiptsFeature.selectReceipt);
   readonly formModel = linkedSignal(() => this.storeForm());
   readonly searchForm = form(this.formModel, (schema) => {
