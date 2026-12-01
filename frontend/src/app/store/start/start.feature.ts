@@ -13,18 +13,18 @@ export const startFeature = createFeature({
     on(StartActions.submit, (state, { email, language }) => ({
       ...state,
       status: 'loading',
-      sent: null,
+      data: { ...state.data, sent: null },
       form: { ...state.form, email, language },
     })),
     on(StartActions.submitSuccess, (state, { sent }) => ({
       ...state,
       status: 'success',
-      sent,
+      data: { ...state.data, sent },
     })),
     on(StartActions.submitFailure, (state, { errorCode }) => ({
       ...state,
       status: 'error',
-      sent: false,
+      data: { ...state.data, sent: false },
       errorCode,
     })),
   ),
@@ -35,8 +35,8 @@ export const {
   reducer: startReducer,
   selectStartState,
   selectStatus: selectStartStatus,
-  selectSent: selectStartSent,
-  selectForm: selectStartForm,
+  selectForm,
+  selectData,
 } = startFeature;
 
 export const selectStartLoading = (state: { start: StartState }): boolean =>
