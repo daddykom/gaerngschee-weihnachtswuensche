@@ -8,7 +8,7 @@ import { OrderService } from '../../shared/services/order.service';
 import { AuthActions } from '../auth/auth.actions';
 import { NotificationActions } from '../notification/notification.actions';
 import { OrderActions } from './order.actions';
-import { selectOrderState } from './order.feature';
+import { orderFeature } from './order.feature';
 
 export const loadOrderEffect = createEffect(
   (actions$ = inject(Actions), orderService = inject(OrderService)) =>
@@ -79,11 +79,15 @@ export const orderFairgateNotificationEffect = createEffect(
   (actions$ = inject(Actions), store = inject(Store)) =>
     actions$.pipe(
       ofType(OrderActions.pageEntered),
-      withLatestFrom(store.select(selectOrderState)),
-      filter(([, state]) => state.status === 'loaded'),
-      map(([, overview]) => {
-        const status = overview.order?.status;
-        const feedback = overview.order?.adminNotes ?? '';
+      withLatestFrom(
+        store.select(orderFeature.selectStatus),
+        store.select(orderFeature.selectData),
+      ),
+      filter(([, status]) => status === 'loaded'),
+      map(([, , data]) => {
+        const order = data.order;
+        const status = order?.status;
+        const feedback = order?.adminNotes ?? '';
         if (status === 'changes_requested' || (status === 'draft' && feedback.trim() !== '')) {
           return NotificationActions.show({
             variant: 'warning',
@@ -107,7 +111,7 @@ export const orderFairgateNotificationEffect = createEffect(
           });
         }
 
-        return overview.fairgateUserExists
+        return data.fairgateUserExists
           ? NotificationActions.show({
               variant: 'info',
               titleKey: 'app.order.fairgate.validTitle',

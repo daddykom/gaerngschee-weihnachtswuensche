@@ -1,45 +1,35 @@
 import { createFeature, createReducer, on } from '@ngrx/store';
 import { AuthActions } from '../auth/auth.actions';
-
-export interface PasswordResetState {
-  requestForm: { email: string };
-  resetForm: { newPassword: string; passwordConfirmation: string };
-  requestStatus: 'initial' | 'loading' | 'success' | 'error';
-  requestSent: boolean;
-  resetStatus: 'initial' | 'loading' | 'success' | 'error';
-}
-
-const initialState: PasswordResetState = {
-  requestForm: { email: '' },
-  resetForm: { newPassword: '', passwordConfirmation: '' },
-  requestStatus: 'initial',
-  requestSent: false,
-  resetStatus: 'initial',
-};
+import { initialState, PasswordResetState } from './password-reset.state';
 
 export const passwordResetFeature = createFeature({
   name: 'passwordReset',
-  reducer: createReducer(
+  reducer: createReducer<PasswordResetState>(
     initialState,
-    on(AuthActions.passwordResetRequestFormChanged, (state, { email }) => ({
-      ...state,
-      requestForm: { email },
-    })),
     on(AuthActions.passwordResetFormChanged, (state, { changes }) => ({
       ...state,
-      resetForm: { ...state.resetForm, ...changes },
+      form: {
+        ...state.form,
+        request: changes.request
+          ? { ...state.form.request, ...changes.request }
+          : state.form.request,
+        reset: changes.reset ? { ...state.form.reset, ...changes.reset } : state.form.reset,
+      },
     })),
     on(AuthActions.passwordResetRequest, (state) => ({
       ...state,
       requestStatus: 'loading',
-      requestSent: false,
+      data: { ...state.data, requestSent: false },
     })),
     on(AuthActions.passwordResetRequestSuccess, (state) => ({
       ...state,
       requestStatus: 'success',
-      requestSent: true,
+      data: { ...state.data, requestSent: true },
     })),
-    on(AuthActions.passwordResetRequestFailure, (state) => ({ ...state, requestStatus: 'error' })),
+    on(AuthActions.passwordResetRequestFailure, (state) => ({
+      ...state,
+      requestStatus: 'error',
+    })),
     on(AuthActions.passwordReset, (state) => ({ ...state, resetStatus: 'loading' })),
     on(AuthActions.passwordResetSuccess, (state) => ({ ...state, resetStatus: 'success' })),
     on(AuthActions.passwordResetFailure, (state) => ({ ...state, resetStatus: 'error' })),
@@ -47,11 +37,10 @@ export const passwordResetFeature = createFeature({
 });
 
 export const {
+  selectForm,
+  selectData,
   selectRequestStatus: selectPasswordResetRequestStatus,
-  selectRequestForm: selectPasswordResetRequestForm,
-  selectResetForm: selectPasswordResetResetForm,
-  selectRequestSent: selectPasswordResetRequestSent,
-  selectResetStatus: selectPasswordResetStatus,
+  selectResetStatus: selectPasswordResetResetStatus,
 } = passwordResetFeature;
 
 export const selectPasswordResetRequestLoading = (state: {

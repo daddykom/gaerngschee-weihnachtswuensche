@@ -18,13 +18,7 @@ import { OrderItemPersonType } from '../../shared/models/order.model';
 import { FulfillerOrdersService } from '../../shared/services/fulfiller-orders.service';
 import { NotificationActions } from '../notification/notification.actions';
 import { FulfillerOrdersActions } from './fulfiller-orders.actions';
-import {
-  selectFulfillerOrders,
-  selectFulfillerOrdersCategory,
-  selectFulfillerOrdersPersonType,
-  selectFulfillerOrdersSearch,
-  selectFulfillerReservationForm,
-} from './fulfiller-orders.feature';
+import { fulfillerOrdersFeature } from './fulfiller-orders.feature';
 
 export const FULFILLER_AVAILABILITY_EVENT = 'fulfiller-wish-availability';
 
@@ -48,14 +42,8 @@ export const loadFulfillerOrdersEffect = createEffect(
   (actions$ = inject(Actions), store = inject(Store), service = inject(FulfillerOrdersService)) =>
     actions$.pipe(
       ofType(FulfillerOrdersActions.load),
-      withLatestFrom(
-        store.select(selectFulfillerOrdersSearch),
-        store.select(selectFulfillerOrdersCategory),
-        store.select(selectFulfillerOrdersPersonType),
-      ),
-      switchMap(([, search, category, personType]) =>
-        loadOrders(service, search, category, personType),
-      ),
+      withLatestFrom(store.select(fulfillerOrdersFeature.selectForm)),
+      switchMap(([, form]) => loadOrders(service, form.search, form.category, form.personType)),
     ),
   { functional: true },
 );
@@ -63,27 +51,20 @@ export const loadFulfillerOrdersEffect = createEffect(
 export const filterFulfillerOrdersEffect = createEffect(
   (actions$ = inject(Actions), store = inject(Store), service = inject(FulfillerOrdersService)) =>
     actions$.pipe(
-      ofType(
-        FulfillerOrdersActions.searchChanged,
-        FulfillerOrdersActions.categoryChanged,
-        FulfillerOrdersActions.personTypeChanged,
-      ),
+      ofType(FulfillerOrdersActions.formChanged),
       debounceTime(350),
-      withLatestFrom(
-        store.select(selectFulfillerOrdersSearch),
-        store.select(selectFulfillerOrdersCategory),
-        store.select(selectFulfillerOrdersPersonType),
-      ),
+      withLatestFrom(store.select(fulfillerOrdersFeature.selectForm)),
       filter(
-        ([action, search]) =>
-          action.type === FulfillerOrdersActions.categoryChanged.type ||
-          action.type === FulfillerOrdersActions.personTypeChanged.type ||
-          search.trim() === '' ||
-          search.trim().length >= 3,
+        ([action, form]) =>
+          (action.changes.search !== undefined ||
+            action.changes.category !== undefined ||
+            action.changes.personType !== undefined) &&
+          (action.changes.category !== undefined ||
+            action.changes.personType !== undefined ||
+            form.search.trim() === '' ||
+            form.search.trim().length >= 3),
       ),
-      switchMap(([, search, category, personType]) =>
-        loadOrders(service, search, category, personType),
-      ),
+      switchMap(([, form]) => loadOrders(service, form.search, form.category, form.personType)),
     ),
   { functional: true },
 );
@@ -92,17 +73,23 @@ export const requestFulfillerReservationEffect = createEffect(
   (actions$ = inject(Actions), store = inject(Store), service = inject(FulfillerOrdersService)) =>
     actions$.pipe(
       ofType(FulfillerOrdersActions.reservationSubmitted),
-      withLatestFrom(store.select(selectFulfillerReservationForm)),
-      filter(([, form]) => form.itemId !== null),
+      withLatestFrom(store.select(fulfillerOrdersFeature.selectForm)),
+      filter(([, form]) => form.reservation.itemId !== null),
       exhaustMap(([, form]) =>
-        service.requestReservation(form.itemId as string, form.email, form.privacyAccepted).pipe(
-          map(({ itemId, reservationExpiresAt }) =>
-            FulfillerOrdersActions.reservationRequestSuccess({ itemId, reservationExpiresAt }),
+        service
+          .requestReservation(
+            form.reservation.itemId as string,
+            form.reservation.email,
+            form.reservation.privacyAccepted,
+          )
+          .pipe(
+            map(({ itemId, reservationExpiresAt }) =>
+              FulfillerOrdersActions.reservationRequestSuccess({ itemId, reservationExpiresAt }),
+            ),
+            catchError((error: HttpErrorResponse) =>
+              of(FulfillerOrdersActions.reservationRequestFailure({ errorCode: errorCode(error) })),
+            ),
           ),
-          catchError((error: HttpErrorResponse) =>
-            of(FulfillerOrdersActions.reservationRequestFailure({ errorCode: errorCode(error) })),
-          ),
-        ),
       ),
     ),
   { functional: true },
@@ -179,21 +166,17 @@ export const fulfillerOrdersEffects = {
       actions$.pipe(
         ofType(FulfillerOrdersActions.wishStatusesUpdated),
         withLatestFrom(
-          store.select(selectFulfillerOrders),
-          store.select(selectFulfillerOrdersSearch),
-          store.select(selectFulfillerOrdersCategory),
-          store.select(selectFulfillerOrdersPersonType),
+          store.select(fulfillerOrdersFeature.selectData),
+          store.select(fulfillerOrdersFeature.selectForm),
         ),
-        filter(([{ items }, orders]) =>
+        filter(([{ items }, data]) =>
           items.some(
             (item) =>
               item.fulfillmentStatus === 'available' &&
-              !orders.some((order) => order.items.some((current) => current.id === item.id)),
+              !data.orders.some((order) => order.items.some((current) => current.id === item.id)),
           ),
         ),
-        switchMap(([, , search, category, personType]) =>
-          loadOrders(service, search, category, personType),
-        ),
+        switchMap(([, , form]) => loadOrders(service, form.search, form.category, form.personType)),
       ),
     { functional: true },
   ),

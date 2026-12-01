@@ -13,7 +13,7 @@
     <mat-form-field appearance="outline">
       <mat-label>{{ 'app.admin.emailTest.template' | translate }}</mat-label>
       <mat-select [value]="model().template" (selectionChange)="selectTemplate($event.value)">
-        @for (template of templates(); track template.id) {
+        @for (template of data().templates; track template.id) {
           <mat-option [value]="template.id">{{ templateLabel(template) | translate }}</mat-option>
         }
       </mat-select>

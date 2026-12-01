@@ -10,7 +10,7 @@ describe('giftReceiptsFeature', () => {
       initialState,
       GiftReceiptsActions.receiptFailed({ errorCode: 'RECEIPT_CONFIRMATION_REQUIRED', result }),
     );
-    expect(failed.lookup).toEqual({ status: 'loaded', result });
+    expect(failed.data.lookup).toEqual({ status: 'loaded', result });
     expect(failed.receipt).toEqual({ status: 'error', errorCode: 'RECEIPT_CONFIRMATION_REQUIRED' });
     expect(
       giftReceiptsFeature.reducer(failed, GiftReceiptsActions.receiptCancelled()).receipt.status,
@@ -27,9 +27,9 @@ describe('giftReceiptsFeature', () => {
       GiftReceiptsActions.formChanged({ changes: { giftNumber: '12-3' } }),
     );
     expect(changed.form).toEqual({ giftNumber: '12-3' });
-    expect(changed.lookup).toEqual({ status: 'initial' });
+    expect(changed.data.lookup).toEqual({ status: 'initial' });
     expect(initialState.form.giftNumber).toBe('');
-    expect(loaded.lookup).toEqual({ status: 'loaded', result });
+    expect(loaded.data.lookup).toEqual({ status: 'loaded', result });
   });
 
   it('models search loading, success and failure explicitly without changing the form', () => {
@@ -38,18 +38,18 @@ describe('giftReceiptsFeature', () => {
       state,
       GiftReceiptsActions.searchSubmitted({ giftNumber: '12-3' }),
     );
-    expect(loading.lookup).toEqual({ status: 'loading' });
+    expect(loading.data.lookup).toEqual({ status: 'loading' });
     const result = { selectedItemId: 'item-3' } as GiftReceiptResult;
     const loaded = giftReceiptsFeature.reducer(
       loading,
       GiftReceiptsActions.searchSucceeded({ result }),
     );
-    expect(loaded.lookup).toEqual({ status: 'loaded', result });
+    expect(loaded.data.lookup).toEqual({ status: 'loaded', result });
     const error = giftReceiptsFeature.reducer(
       loading,
       GiftReceiptsActions.searchFailed({ errorCode: 'GIFT_NOT_FOUND' }),
     );
-    expect(error.lookup).toEqual({ status: 'error', errorCode: 'GIFT_NOT_FOUND' });
+    expect(error.data.lookup).toEqual({ status: 'error', errorCode: 'GIFT_NOT_FOUND' });
     expect(error.form).toEqual(state.form);
   });
 });

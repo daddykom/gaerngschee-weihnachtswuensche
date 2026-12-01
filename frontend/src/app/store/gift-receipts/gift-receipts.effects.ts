@@ -75,8 +75,9 @@ export const confirmGiftReceiptEffect = createEffect(
   (actions$ = inject(Actions), store = inject(Store), dialog = inject(MatDialog)) =>
     actions$.pipe(
       ofType(GiftReceiptsActions.receiptRequested),
-      withLatestFrom(store.select(giftReceiptsFeature.selectLookup)),
-      exhaustMap(([, lookup]) => {
+      withLatestFrom(store.select(giftReceiptsFeature.selectData)),
+      exhaustMap(([, data]) => {
+        const lookup = data.lookup;
         const confirmation = lookup.status === 'loaded' ? receiptConfirmation(lookup.result) : null;
         if (!confirmation) return of(GiftReceiptsActions.receiptCancelled());
         if (!confirmation.confirmUnreserved && !confirmation.confirmPickup)

@@ -1,5 +1,5 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
-import { EmailTestForm, EmailTestTemplate } from '../../shared/services/email-test.service';
+import { EmailTestForm, EmailTestTemplate } from './email-test.state';
 
 export const EmailTestActions = createActionGroup({
   source: 'Email Test',

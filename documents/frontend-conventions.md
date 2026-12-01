@@ -104,12 +104,10 @@ itemClick = output<Registration>();
 store/
 ├── app.state.ts              # Root state interface
 ├── registrations/
-│   ├── form/                  # Form model and form-specific types
-│   ├── data/                  # Backend data model and data-specific types
 │   ├── registrations.actions.ts
 │   ├── registrations.feature.ts
 │   ├── registrations.effects.ts
-│   └── registrations.state.ts # Includes form and data
+│   └── registrations.state.ts # Form, data and process state
 ├── donations/
 │   └── ...
 └── ...
@@ -118,8 +116,11 @@ store/
 ### Feature state with form and data
 
 Every new feature state keeps all form values under `form` and all domain data
-loaded from the backend under `data`. The state must not scatter form
-fields or backend entities across unrelated top-level properties.
+loaded from the backend under `data`. The `FeatureForm` and `FeatureData`
+interfaces are defined in the feature's `<feature>.state.ts`; separate
+`form/` or `data/` model directories are not used for these state types. The
+state must not scatter form fields or backend entities across unrelated
+top-level properties.
 
 ```typescript
 export interface RegistrationForm {

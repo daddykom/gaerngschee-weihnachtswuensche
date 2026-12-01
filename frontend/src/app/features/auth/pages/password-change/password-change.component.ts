@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   ElementRef,
   inject,
@@ -16,8 +17,8 @@ import { ControlErrorComponent } from '../../../../shared/components/control-err
 import { inputLimits } from '../../../../shared/constants/input-limits';
 import { AuthActions } from '../../../../store/auth/auth.actions';
 import {
+  authFeature,
   selectAuthEmail,
-  selectAuthPasswordChangeForm,
   selectAuthPasswordChangeLoading,
 } from '../../../../store/auth/auth.feature';
 
@@ -32,7 +33,8 @@ export class PasswordChange {
   private readonly store = inject(Store);
   readonly submitting = this.store.selectSignal(selectAuthPasswordChangeLoading);
   readonly email = this.store.selectSignal(selectAuthEmail);
-  readonly storeForm = this.store.selectSignal(selectAuthPasswordChangeForm);
+  private readonly formState = this.store.selectSignal(authFeature.selectForm);
+  readonly storeForm = computed(() => this.formState().passwordChange);
 
   readonly passwordChangeModel = signal({ newPassword: '', passwordConfirmation: '' });
   private readonly newPasswordInput = viewChild<ElementRef<HTMLInputElement>>('newPasswordInput');
@@ -77,7 +79,7 @@ export class PasswordChange {
         changes.passwordConfirmation = currentModel.passwordConfirmation;
       }
       if (Object.keys(changes).length > 0) {
-        this.store.dispatch(AuthActions.passwordChangeFormChanged({ changes }));
+        this.store.dispatch(AuthActions.formChanged({ changes: { passwordChange: changes } }));
         previousModel = { ...currentModel };
       }
     });

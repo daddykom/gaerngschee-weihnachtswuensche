@@ -14,18 +14,17 @@ describe('admin user filters', () => {
       updated_at: null,
     }),
   );
+  const data = { ...initialState.data, users };
 
   it('shows all groups with empty filters', () => {
-    expect(adminUsersFeature.selectFilteredUsers.projector(users, initialState.filters)).toEqual(
-      users,
-    );
+    expect(adminUsersFeature.selectFilteredUsers.projector(data, initialState.form)).toEqual(users);
   });
 
   it('matches email substrings ignoring case and surrounding whitespace', () => {
     expect(
-      adminUsersFeature.selectFilteredUsers.projector(users, {
-        email: '  ADMIN@EXAMPLE  ',
-        group: '',
+      adminUsersFeature.selectFilteredUsers.projector(data, {
+        filters: { email: '  ADMIN@EXAMPLE  ', group: '' },
+        editor: initialState.form.editor,
       }),
     ).toEqual([users[0]]);
   });
@@ -33,37 +32,45 @@ describe('admin user filters', () => {
   it.each(['admin', 'user', 'wunschbesteller', 'wunscherfueller'] as const)(
     'filters the %s group',
     (group) => {
-      expect(adminUsersFeature.selectFilteredUsers.projector(users, { email: '', group })).toEqual(
-        users.filter((user) => user.group === group),
-      );
+      expect(
+        adminUsersFeature.selectFilteredUsers.projector(data, {
+          filters: { email: '', group },
+          editor: initialState.form.editor,
+        }),
+      ).toEqual(users.filter((user) => user.group === group));
     },
   );
 
   it('combines both filters and returns no results for a mismatch', () => {
     expect(
-      adminUsersFeature.selectFilteredUsers.projector(users, {
-        email: '@example.com',
-        group: 'wunschbesteller',
+      adminUsersFeature.selectFilteredUsers.projector(data, {
+        filters: { email: '@example.com', group: 'wunschbesteller' },
+        editor: initialState.form.editor,
       }),
     ).toEqual([users[2]]);
     expect(
-      adminUsersFeature.selectFilteredUsers.projector(users, { email: 'admin', group: 'user' }),
+      adminUsersFeature.selectFilteredUsers.projector(data, {
+        filters: { email: 'admin', group: 'user' },
+        editor: initialState.form.editor,
+      }),
     ).toEqual([]);
   });
 
   it('updates only changed fields immutably and retains filters when the list reloads', () => {
     const state = adminUsersFeature.reducer(
       initialState,
-      AdminUsersActions.filtersChanged({ changes: { email: 'example' } }),
+      AdminUsersActions.formChanged({ changes: { filters: { email: 'example', group: '' } } }),
     );
     const filtered = adminUsersFeature.reducer(
       state,
-      AdminUsersActions.filtersChanged({ changes: { group: 'user' } }),
+      AdminUsersActions.formChanged({
+        changes: { filters: { email: 'example', group: 'user' } },
+      }),
     );
-    expect(filtered.filters).toEqual({ email: 'example', group: 'user' });
-    expect(initialState.filters).toEqual({ email: '', group: '' });
+    expect(filtered.form.filters).toEqual({ email: 'example', group: 'user' });
+    expect(initialState.form.filters).toEqual({ email: '', group: '' });
     expect(
-      adminUsersFeature.reducer(filtered, AdminUsersActions.loadSuccess({ users })).filters,
-    ).toEqual(filtered.filters);
+      adminUsersFeature.reducer(filtered, AdminUsersActions.loadSuccess({ users })).form.filters,
+    ).toEqual(filtered.form.filters);
   });
 });

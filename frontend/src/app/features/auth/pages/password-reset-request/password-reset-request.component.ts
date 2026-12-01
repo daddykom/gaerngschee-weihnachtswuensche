@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { email, form, FormField, maxLength, required } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
@@ -8,9 +15,8 @@ import { ControlErrorComponent } from '../../../../shared/components/control-err
 import { inputLimits } from '../../../../shared/constants/input-limits';
 import { AuthActions } from '../../../../store/auth/auth.actions';
 import {
-  selectPasswordResetRequestForm,
+  passwordResetFeature,
   selectPasswordResetRequestLoading,
-  selectPasswordResetRequestSent,
 } from '../../../../store/password-reset/password-reset.feature';
 
 @Component({
@@ -23,8 +29,11 @@ import {
 export class PasswordResetRequestComponent {
   private readonly store = inject(Store);
   readonly loading = this.store.selectSignal(selectPasswordResetRequestLoading);
-  readonly sent = this.store.selectSignal(selectPasswordResetRequestSent);
-  readonly storeForm = this.store.selectSignal(selectPasswordResetRequestForm);
+  readonly sent = computed(
+    () => this.store.selectSignal(passwordResetFeature.selectData)().requestSent,
+  );
+  private readonly formState = this.store.selectSignal(passwordResetFeature.selectForm);
+  readonly storeForm = computed(() => this.formState().request);
   readonly model = signal({ email: '' });
   readonly passwordResetRequestForm = form(this.model, (schema) => {
     required(schema.email);
@@ -49,7 +58,9 @@ export class PasswordResetRequestComponent {
       }
       const email = this.model().email;
       if (email !== previousEmail) {
-        this.store.dispatch(AuthActions.passwordResetRequestFormChanged({ email }));
+        this.store.dispatch(
+          AuthActions.passwordResetFormChanged({ changes: { request: { email } } }),
+        );
         previousEmail = email;
       }
     });

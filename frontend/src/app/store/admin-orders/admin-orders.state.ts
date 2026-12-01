@@ -23,28 +23,44 @@ export interface AdminOrderSearchForm {
   onlyWithoutFulfiller: boolean;
 }
 
-export interface AdminOrdersState {
-  itemImage: AdminItemImageRequest;
-  orders: AdminOrder[];
+export interface AdminOrdersFilters {
   statuses: string[];
   categories: string[];
-  searchForm: AdminOrderSearchForm;
+}
+
+export interface AdminOrdersForm {
+  search: AdminOrderSearchForm;
+  filters: AdminOrdersFilters;
+  editor: AdminOrderFormValue | null;
+}
+
+export interface AdminOrdersData {
+  orders: AdminOrder[];
+}
+
+export interface AdminOrdersState {
+  itemImage: AdminItemImageRequest;
+  form: AdminOrdersForm;
+  data: AdminOrdersData;
   loadStatus: AdminOrdersLoadStatus;
   saveStatus: AdminOrdersSaveStatus;
   errorCode: string | null;
   activeOrderId: string | null;
-  form: AdminOrderFormValue | null;
 }
 
 export const initialState: AdminOrdersState = {
   itemImage: { status: 'initial' },
-  orders: [],
-  statuses: loadPersistedAdminOrderStatuses() ?? ['released', 'in_review'],
-  categories: [],
-  searchForm: { email: '', orderNumber: '', onlyWithoutFulfiller: false },
+  form: {
+    search: { email: '', orderNumber: '', onlyWithoutFulfiller: false },
+    filters: {
+      statuses: loadPersistedAdminOrderStatuses() ?? ['released', 'in_review'],
+      categories: [],
+    },
+    editor: null,
+  },
+  data: { orders: [] },
   loadStatus: 'initial',
   saveStatus: 'initial',
   errorCode: null,
   activeOrderId: null,
-  form: null,
 };

@@ -7,68 +7,82 @@ export const authFeature = createFeature({
   name: 'auth',
   reducer: createReducer<AuthState>(
     initialState,
-    on(AuthActions.loginFormChanged, (state, { changes }) => ({
+    on(AuthActions.formChanged, (state, { changes }) => ({
       ...state,
-      loginForm: { ...state.loginForm, ...changes },
+      form: {
+        ...state.form,
+        login: changes.login ? { ...state.form.login, ...changes.login } : state.form.login,
+        passwordChange: changes.passwordChange
+          ? { ...state.form.passwordChange, ...changes.passwordChange }
+          : state.form.passwordChange,
+      },
     })),
     on(AuthActions.login, (state, { email, password }) => ({
       ...state,
-      loginForm: { email, password },
+      form: { ...state.form, login: { email, password } },
       loading: true,
       errorCode: null,
-      email: null,
-      fairgateUserExists: null,
-      fairgateStatus: null,
-      childrenCount: null,
-      adultsCount: null,
-      salutation: null,
-      firstAccess: false,
+      data: {
+        ...state.data,
+        email: null,
+        fairgateUserExists: null,
+        fairgateStatus: null,
+        childrenCount: null,
+        adultsCount: null,
+        salutation: null,
+        firstAccess: false,
+      },
     })),
     on(AuthActions.checkEmail, (state) => ({
       ...state,
       emailCheckLoading: true,
       emailCheckMode: null,
-      emailCheckEmail: null,
-      emailCheckYear: null,
       emailCheckErrorCode: null,
+      data: { ...state.data, emailCheckEmail: null, emailCheckYear: null },
     })),
     on(AuthActions.checkEmailSuccess, (state, { email, mode, processingYear }) => ({
       ...state,
       emailCheckLoading: false,
       emailCheckMode: mode,
-      emailCheckEmail: email,
-      emailCheckYear: processingYear,
       emailCheckErrorCode: null,
+      data: { ...state.data, emailCheckEmail: email, emailCheckYear: processingYear },
     })),
     on(AuthActions.checkEmailFailure, (state, { errorCode }) => ({
       ...state,
       emailCheckLoading: false,
       emailCheckMode: null,
       emailCheckErrorCode: errorCode,
+      data: { ...state.data, emailCheckEmail: null },
     })),
     on(AuthActions.loginSuccess, (state, { userId, group, requiredPasswordReset, email }) => ({
       ...state,
-      userId,
-      group,
-      requiredPasswordReset,
       loading: false,
       errorCode: null,
-      email: email ?? state.email,
-      firstAccess: false,
+      data: {
+        ...state.data,
+        userId,
+        group,
+        requiredPasswordReset,
+        email: email ?? state.data.email,
+        firstAccess: false,
+      },
     })),
     on(AuthActions.loginFailure, (state, { errorCode }) => ({
       ...state,
-      userId: null,
-      group: null,
-      requiredPasswordReset: false,
       loading: false,
       errorCode,
-      email: null,
-      fairgateUserExists: null,
-      fairgateStatus: null,
-      childrenCount: null,
-      adultsCount: null,
-      salutation: null,
+      data: {
+        ...state.data,
+        userId: null,
+        group: null,
+        requiredPasswordReset: false,
+        email: null,
+        fairgateUserExists: null,
+        fairgateStatus: null,
+        childrenCount: null,
+        adultsCount: null,
+        salutation: null,
+      },
     })),
     on(AuthActions.registrationLogin, (state) => ({
       ...state,
@@ -77,41 +91,42 @@ export const authFeature = createFeature({
     })),
     on(AuthActions.registrationLoginSuccess, (state, result) => ({
       ...state,
-      userId: result.userId,
-      email: result.email,
-      group: result.group,
       registrationLoginLoading: false,
       registrationLoginErrorCode: null,
-      fairgateUserExists: result.fairgateUserExists,
-      fairgateStatus: result.fairgateStatus ?? null,
-      childrenCount: result.childrenCount,
-      adultsCount: result.adultsCount,
-      salutation: result.salutation,
-      firstAccess: result.firstAccess,
+      data: {
+        ...state.data,
+        userId: result.userId,
+        email: result.email,
+        group: result.group,
+        fairgateUserExists: result.fairgateUserExists,
+        fairgateStatus: result.fairgateStatus ?? null,
+        childrenCount: result.childrenCount,
+        adultsCount: result.adultsCount,
+        salutation: result.salutation,
+        firstAccess: result.firstAccess,
+      },
     })),
     on(AuthActions.registrationLoginFailure, (state, { errorCode }) => ({
       ...state,
-      userId: null,
-      group: null,
       registrationLoginLoading: false,
       registrationLoginErrorCode: errorCode,
-      fairgateUserExists: null,
-      fairgateStatus: null,
-      childrenCount: null,
-      adultsCount: null,
-      salutation: null,
-      firstAccess: false,
+      data: {
+        ...state.data,
+        userId: null,
+        group: null,
+        fairgateUserExists: null,
+        fairgateStatus: null,
+        childrenCount: null,
+        adultsCount: null,
+        salutation: null,
+        firstAccess: false,
+      },
     })),
     on(AuthActions.passwordChangeSuccess, (state) => ({
       ...state,
-      requiredPasswordReset: false,
       passwordChangeLoading: false,
       passwordChangeErrorCode: null,
-      firstAccess: false,
-    })),
-    on(AuthActions.passwordChangeFormChanged, (state, { changes }) => ({
-      ...state,
-      passwordChangeForm: { ...state.passwordChangeForm, ...changes },
+      data: { ...state.data, requiredPasswordReset: false, firstAccess: false },
     })),
     on(AuthActions.passwordChange, (state) => ({
       ...state,
@@ -127,15 +142,21 @@ export const authFeature = createFeature({
     on(AuthActions.logoutRequestedWithRedirect, () => loggedOutState),
     on(SessionActions.statusLoaded, (state, { expiresAt, secondsRemaining }) => ({
       ...state,
-      sessionExpiresAt: expiresAt,
-      sessionSecondsRemaining: secondsRemaining,
+      data: {
+        ...state.data,
+        sessionExpiresAt: expiresAt,
+        sessionSecondsRemaining: secondsRemaining,
+      },
       sessionWarningVisible: secondsRemaining <= 60,
     })),
     on(SessionActions.refreshRequested, (state) => ({ ...state, sessionRefreshLoading: true })),
     on(SessionActions.refreshSucceeded, (state, { expiresAt, secondsRemaining }) => ({
       ...state,
-      sessionExpiresAt: expiresAt,
-      sessionSecondsRemaining: secondsRemaining,
+      data: {
+        ...state.data,
+        sessionExpiresAt: expiresAt,
+        sessionSecondsRemaining: secondsRemaining,
+      },
       sessionWarningVisible: false,
       sessionRefreshLoading: false,
     })),
@@ -143,7 +164,7 @@ export const authFeature = createFeature({
     on(SessionActions.countdownStarted, (state) => ({ ...state, sessionWarningVisible: true })),
     on(SessionActions.countdownTick, (state, { secondsRemaining }) => ({
       ...state,
-      sessionSecondsRemaining: secondsRemaining,
+      data: { ...state.data, sessionSecondsRemaining: secondsRemaining },
     })),
     on(SessionActions.countdownStopped, (state) => ({ ...state, sessionWarningVisible: false })),
   ),
@@ -153,31 +174,40 @@ export const {
   name: authFeatureName,
   reducer: authReducer,
   selectAuthState,
-  selectUserId: selectAuthUserId,
-  selectGroup: selectAuthGroup,
-  selectRequiredPasswordReset: selectAuthRequiredPasswordReset,
+  selectForm,
+  selectData,
   selectPasswordChangeLoading: selectAuthPasswordChangeLoading,
   selectPasswordChangeErrorCode: selectAuthPasswordChangeErrorCode,
   selectLoading: selectAuthLoading,
   selectErrorCode: selectAuthErrorCode,
   selectRegistrationLoginLoading: selectAuthRegistrationLoginLoading,
   selectRegistrationLoginErrorCode: selectAuthRegistrationLoginErrorCode,
-  selectFirstAccess: selectAuthFirstAccess,
-  selectFairgateUserExists: selectAuthFairgateUserExists,
-  selectFairgateStatus: selectAuthFairgateStatus,
-  selectChildrenCount: selectAuthChildrenCount,
-  selectAdultsCount: selectAuthAdultsCount,
-  selectSalutation: selectAuthSalutation,
-  selectSessionExpiresAt: selectAuthSessionExpiresAt,
-  selectSessionSecondsRemaining: selectAuthSessionSecondsRemaining,
   selectSessionWarningVisible: selectAuthSessionWarningVisible,
   selectSessionRefreshLoading: selectAuthSessionRefreshLoading,
-  selectEmail: selectAuthEmail,
-  selectLoginForm: selectAuthLoginForm,
-  selectPasswordChangeForm: selectAuthPasswordChangeForm,
 } = authFeature;
 
+export const selectAuthUserId = (state: { auth: AuthState }) => state.auth.data.userId;
+export const selectAuthGroup = (state: { auth: AuthState }) => state.auth.data.group;
+export const selectAuthRequiredPasswordReset = (state: { auth: AuthState }) =>
+  state.auth.data.requiredPasswordReset;
 export const selectAuthEmailCheckLoading = authFeature.selectEmailCheckLoading;
 export const selectAuthEmailCheckMode = authFeature.selectEmailCheckMode;
-export const selectAuthEmailCheckEmail = authFeature.selectEmailCheckEmail;
-export const selectAuthEmailCheckYear = authFeature.selectEmailCheckYear;
+export const selectAuthEmailCheckEmail = (state: { auth: AuthState }) =>
+  state.auth.data.emailCheckEmail;
+export const selectAuthEmailCheckYear = (state: { auth: AuthState }) =>
+  state.auth.data.emailCheckYear;
+export const selectAuthEmailCheckErrorCode = authFeature.selectEmailCheckErrorCode;
+export const selectAuthFirstAccess = (state: { auth: AuthState }) => state.auth.data.firstAccess;
+export const selectAuthFairgateUserExists = (state: { auth: AuthState }) =>
+  state.auth.data.fairgateUserExists;
+export const selectAuthFairgateStatus = (state: { auth: AuthState }) =>
+  state.auth.data.fairgateStatus;
+export const selectAuthChildrenCount = (state: { auth: AuthState }) =>
+  state.auth.data.childrenCount;
+export const selectAuthAdultsCount = (state: { auth: AuthState }) => state.auth.data.adultsCount;
+export const selectAuthSalutation = (state: { auth: AuthState }) => state.auth.data.salutation;
+export const selectAuthSessionExpiresAt = (state: { auth: AuthState }) =>
+  state.auth.data.sessionExpiresAt;
+export const selectAuthSessionSecondsRemaining = (state: { auth: AuthState }) =>
+  state.auth.data.sessionSecondsRemaining;
+export const selectAuthEmail = (state: { auth: AuthState }) => state.auth.data.email;

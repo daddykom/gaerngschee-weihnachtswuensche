@@ -68,7 +68,9 @@ describe('App', () => {
     'does not check a persisted session when booting on %s before router navigation',
     (path) => {
       const store = TestBed.inject(MockStore);
-      store.setState({ auth: { ...authInitialState, group: 'wunschbesteller' } });
+      store.setState({
+        auth: { ...authInitialState, data: { ...authInitialState.data, group: 'wunschbesteller' } },
+      });
       vi.spyOn(TestBed.inject(Location), 'path').mockReturnValue(path);
       const dispatch = vi.spyOn(store, 'dispatch');
 
@@ -81,7 +83,9 @@ describe('App', () => {
 
   it('continues checking persisted sessions outside the link-login route', () => {
     const store = TestBed.inject(MockStore);
-    store.setState({ auth: { ...authInitialState, group: 'admin' } });
+    store.setState({
+      auth: { ...authInitialState, data: { ...authInitialState.data, group: 'admin' } },
+    });
     vi.spyOn(TestBed.inject(Location), 'path').mockReturnValue('/admin/overview');
     const dispatch = vi.spyOn(store, 'dispatch');
 
@@ -324,7 +328,10 @@ describe('App', () => {
               { selector: selectHasPendingImageTransfers, value: false },
             ],
             initialState: {
-              auth: { ...authInitialState, group: 'admin', email: 'admin@example.com' },
+              auth: {
+                ...authInitialState,
+                data: { ...authInitialState.data, group: 'admin', email: 'admin@example.com' },
+              },
               notification: { current: null },
             },
           }),

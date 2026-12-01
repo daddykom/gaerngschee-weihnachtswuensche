@@ -10,26 +10,36 @@ export interface FulfillerReservationForm {
   privacyAccepted: boolean;
 }
 
-export interface FulfillerOrdersState {
-  orders: FulfillerOrder[];
+export interface FulfillerOrdersForm {
   search: string;
   category: FulfillerCategory | '';
   personType: OrderItemPersonType | '';
+  reservation: FulfillerReservationForm;
+}
+
+export interface FulfillerOrdersData {
+  orders: FulfillerOrder[];
+}
+
+export interface FulfillerOrdersState {
+  form: FulfillerOrdersForm;
+  data: FulfillerOrdersData;
   loadStatus: FulfillerOrdersLoadStatus;
   errorCode: string | null;
-  reservationForm: FulfillerReservationForm;
   reservationStatus: FulfillerOrdersReserveStatus;
   reservationErrorCode: string | null;
 }
 
 export const initialState: FulfillerOrdersState = {
-  orders: [],
-  search: '',
-  category: '',
-  personType: '',
+  form: {
+    search: '',
+    category: '',
+    personType: '',
+    reservation: { itemId: null, email: '', privacyAccepted: false },
+  },
+  data: { orders: [] },
   loadStatus: 'initial',
   errorCode: null,
-  reservationForm: { itemId: null, email: '', privacyAccepted: false },
   reservationStatus: 'initial',
   reservationErrorCode: null,
 };

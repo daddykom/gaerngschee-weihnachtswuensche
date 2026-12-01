@@ -22,11 +22,11 @@ import { ControlErrorComponent } from '../../../../shared/components/control-err
 import { InfoBoxComponent } from '../../../../shared/components/info-box/info-box';
 import { inputLimits } from '../../../../shared/constants/input-limits';
 import { FulfillerWish } from '../../../../shared/models/fulfiller-order.model';
-import { selectFrontendPublicConfigs } from '../../../../store/frontend-config/frontend-config.feature';
+import { frontendConfigFeature } from '../../../../store/frontend-config/frontend-config.feature';
 import { FulfillerOrdersActions } from '../../../../store/fulfiller-orders/fulfiller-orders.actions';
 import {
+  fulfillerOrdersFeature,
   selectFulfillerReservationErrorCode,
-  selectFulfillerReservationForm,
   selectFulfillerReservationStatus,
 } from '../../../../store/fulfiller-orders/fulfiller-orders.feature';
 
@@ -55,8 +55,9 @@ export class FulfillerReservationDialog {
   private readonly privacyCheckbox = viewChild(MatCheckbox);
   private readonly privacyField = viewChild<ElementRef<HTMLElement>>('privacyField');
   readonly wish = inject<FulfillerWish>(MAT_DIALOG_DATA);
-  private readonly storeForm = this.store.selectSignal(selectFulfillerReservationForm);
-  private readonly publicConfigs = this.store.selectSignal(selectFrontendPublicConfigs);
+  private readonly featureForm = this.store.selectSignal(fulfillerOrdersFeature.selectForm);
+  private readonly storeForm = computed(() => this.featureForm().reservation);
+  private readonly configData = this.store.selectSignal(frontendConfigFeature.selectData);
   readonly status = this.store.selectSignal(selectFulfillerReservationStatus);
   readonly errorCode = this.store.selectSignal(selectFulfillerReservationErrorCode);
   readonly model = signal({ email: '', privacyAccepted: false });
@@ -88,7 +89,11 @@ export class FulfillerReservationDialog {
         current.email !== previous.email ||
         current.privacyAccepted !== previous.privacyAccepted
       ) {
-        this.store.dispatch(FulfillerOrdersActions.reservationFormChanged({ changes: current }));
+        this.store.dispatch(
+          FulfillerOrdersActions.formChanged({
+            changes: { reservation: { ...this.storeForm(), ...current } },
+          }),
+        );
         previous = current;
       }
     });
@@ -133,7 +138,7 @@ export class FulfillerReservationDialog {
   }
 
   private configValue(variableName: string): string {
-    const config = this.publicConfigs().find(
+    const config = this.configData().publicConfigs.find(
       (candidate) => candidate.variableName === variableName,
     );
     return typeof config?.value === 'string' ? config.value : '';

@@ -8,39 +8,46 @@ export const fulfillerOrdersFeature = createFeature({
     initialState,
     on(FulfillerOrdersActions.imageLoadFailed, (state, { itemId, imagePath }) => ({
       ...state,
-      orders: state.orders.map((order) => ({
-        ...order,
-        items: order.items.map((item) =>
-          item.id === itemId && item.imagePath === imagePath ? { ...item, imagePath: null } : item,
-        ),
-      })),
+      data: {
+        ...state.data,
+        orders: state.data.orders.map((order) => ({
+          ...order,
+          items: order.items.map((item) =>
+            item.id === itemId && item.imagePath === imagePath
+              ? { ...item, imagePath: null }
+              : item,
+          ),
+        })),
+      },
     })),
     on(FulfillerOrdersActions.load, (state) => ({
       ...state,
       loadStatus: 'loading',
       errorCode: null,
     })),
-    on(FulfillerOrdersActions.searchChanged, (state, { search }) => ({
+    on(FulfillerOrdersActions.formChanged, (state, { changes }) => ({
       ...state,
-      search,
-      loadStatus: search.trim().length >= 3 || search.trim() === '' ? 'loading' : state.loadStatus,
-      errorCode: null,
-    })),
-    on(FulfillerOrdersActions.categoryChanged, (state, { category }) => ({
-      ...state,
-      category,
-      loadStatus: 'loading',
-      errorCode: null,
-    })),
-    on(FulfillerOrdersActions.personTypeChanged, (state, { personType }) => ({
-      ...state,
-      personType,
-      loadStatus: 'loading',
+      form: {
+        ...state.form,
+        ...changes,
+        reservation: changes.reservation
+          ? { ...state.form.reservation, ...changes.reservation }
+          : state.form.reservation,
+      },
+      loadStatus:
+        (changes.search !== undefined ||
+          changes.category !== undefined ||
+          changes.personType !== undefined) &&
+        (changes.search === undefined ||
+          changes.search.trim().length >= 3 ||
+          changes.search.trim() === '')
+          ? 'loading'
+          : state.loadStatus,
       errorCode: null,
     })),
     on(FulfillerOrdersActions.loadSuccess, (state, { orders }) => ({
       ...state,
-      orders,
+      data: { ...state.data, orders },
       loadStatus: 'loaded',
       errorCode: null,
     })),
@@ -51,13 +58,12 @@ export const fulfillerOrdersFeature = createFeature({
     })),
     on(FulfillerOrdersActions.reservationStarted, (state, { itemId }) => ({
       ...state,
-      reservationForm: { itemId, email: '', privacyAccepted: false },
+      form: {
+        ...state.form,
+        reservation: { itemId, email: '', privacyAccepted: false },
+      },
       reservationStatus: 'initial' as const,
       reservationErrorCode: null,
-    })),
-    on(FulfillerOrdersActions.reservationFormChanged, (state, { changes }) => ({
-      ...state,
-      reservationForm: { ...state.reservationForm, ...changes },
     })),
     on(FulfillerOrdersActions.reservationSubmitted, (state) => ({
       ...state,
@@ -68,22 +74,25 @@ export const fulfillerOrdersFeature = createFeature({
       FulfillerOrdersActions.reservationRequestSuccess,
       (state, { itemId, reservationExpiresAt }) => ({
         ...state,
-        orders: state.orders.map((order) =>
-          !order.items.some((item) => item.id === itemId)
-            ? order
-            : {
-                ...order,
-                items: order.items.map((item) =>
-                  item.id === itemId
-                    ? {
-                        ...item,
-                        fulfillmentStatus: 'pending_confirmation' as const,
-                        reservationExpiresAt,
-                      }
-                    : item,
-                ),
-              },
-        ),
+        data: {
+          ...state.data,
+          orders: state.data.orders.map((order) =>
+            !order.items.some((item) => item.id === itemId)
+              ? order
+              : {
+                  ...order,
+                  items: order.items.map((item) =>
+                    item.id === itemId
+                      ? {
+                          ...item,
+                          fulfillmentStatus: 'pending_confirmation' as const,
+                          reservationExpiresAt,
+                        }
+                      : item,
+                  ),
+                },
+          ),
+        },
         reservationStatus: 'success' as const,
         reservationErrorCode: null,
       }),
@@ -95,31 +104,31 @@ export const fulfillerOrdersFeature = createFeature({
     })),
     on(FulfillerOrdersActions.wishStatusesUpdated, (state, { items }) => ({
       ...state,
-      orders: state.orders.map((order) => ({
-        ...order,
-        items: order.items.map((item) => {
-          const update = items.find((candidate) => candidate.id === item.id);
-          return update
-            ? {
-                ...item,
-                fulfillmentStatus: update.fulfillmentStatus,
-                reservedAt: update.reservedAt,
-                reservationExpiresAt: update.reservationExpiresAt,
-              }
-            : item;
-        }),
-      })),
+      data: {
+        ...state.data,
+        orders: state.data.orders.map((order) => ({
+          ...order,
+          items: order.items.map((item) => {
+            const update = items.find((candidate) => candidate.id === item.id);
+            return update
+              ? {
+                  ...item,
+                  fulfillmentStatus: update.fulfillmentStatus,
+                  reservedAt: update.reservedAt,
+                  reservationExpiresAt: update.reservationExpiresAt,
+                }
+              : item;
+          }),
+        })),
+      },
     })),
   ),
 });
 
 export const {
-  selectOrders: selectFulfillerOrders,
-  selectSearch: selectFulfillerOrdersSearch,
-  selectCategory: selectFulfillerOrdersCategory,
-  selectPersonType: selectFulfillerOrdersPersonType,
+  selectForm,
+  selectData,
   selectLoadStatus: selectFulfillerOrdersLoadStatus,
-  selectReservationForm: selectFulfillerReservationForm,
   selectReservationStatus: selectFulfillerReservationStatus,
   selectReservationErrorCode: selectFulfillerReservationErrorCode,
 } = fulfillerOrdersFeature;

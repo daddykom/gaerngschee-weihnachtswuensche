@@ -3,7 +3,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 import { FrontendConfig } from '../../../../shared/models/frontend-config.model';
 import { FrontendConfigActions } from '../../../../store/frontend-config/frontend-config.actions';
-import { selectFrontendConfigs } from '../../../../store/frontend-config/frontend-config.feature';
+import { frontendConfigFeature } from '../../../../store/frontend-config/frontend-config.feature';
 import { ConfigurationComponent } from './configuration.component';
 
 describe('ConfigurationComponent', () => {
@@ -67,7 +67,8 @@ describe('ConfigurationComponent', () => {
         provideMockStore({
           initialState: {
             frontendConfig: {
-              configs,
+              form: {},
+              data: { configs, publicConfigs: [] },
               loadStatus: 'success',
               saveStatus: 'initial',
               errorCode: null,
@@ -95,17 +96,20 @@ describe('ConfigurationComponent', () => {
   });
 
   it('renders pickup location as a textarea and accepts a free-text pickup date', async () => {
-    store.overrideSelector(selectFrontendConfigs, [
-      { ...configs[0], id: 'pickup-date', variableName: 'pickup_date', value: '', pattern: null },
-      {
-        ...configs[0],
-        id: 'pickup-location',
-        variableName: 'pickup_location',
-        inputType: 'textarea',
-        value: '',
-        pattern: null,
-      },
-    ]);
+    store.overrideSelector(frontendConfigFeature.selectData, {
+      configs: [
+        { ...configs[0], id: 'pickup-date', variableName: 'pickup_date', value: '', pattern: null },
+        {
+          ...configs[0],
+          id: 'pickup-location',
+          variableName: 'pickup_location',
+          inputType: 'textarea',
+          value: '',
+          pattern: null,
+        },
+      ],
+      publicConfigs: [],
+    });
     store.refreshState();
     fixture.detectChanges();
     await fixture.whenStable();
@@ -128,33 +132,36 @@ describe('ConfigurationComponent', () => {
   });
 
   it('chooses the editor by metadata rather than the configuration key', async () => {
-    store.overrideSelector(selectFrontendConfigs, [
-      {
-        ...configs[0],
-        id: 'plain',
-        variableName: 'pickup_location',
-        value: 'Single line',
-        pattern: null,
-        inputType: 'text',
-      },
-      {
-        ...configs[0],
-        id: 'multiline',
-        variableName: 'ANY_SETTING',
-        value: 'First\nSecond',
-        pattern: null,
-        inputType: 'textarea',
-      },
-      {
-        ...configs[0],
-        id: 'readonly-multiline',
-        variableName: 'READONLY_NOTES',
-        value: 'Read\nOnly',
-        pattern: null,
-        inputType: 'textarea',
-        canUpdate: false,
-      },
-    ]);
+    store.overrideSelector(frontendConfigFeature.selectData, {
+      configs: [
+        {
+          ...configs[0],
+          id: 'plain',
+          variableName: 'pickup_location',
+          value: 'Single line',
+          pattern: null,
+          inputType: 'text',
+        },
+        {
+          ...configs[0],
+          id: 'multiline',
+          variableName: 'ANY_SETTING',
+          value: 'First\nSecond',
+          pattern: null,
+          inputType: 'textarea',
+        },
+        {
+          ...configs[0],
+          id: 'readonly-multiline',
+          variableName: 'READONLY_NOTES',
+          value: 'Read\nOnly',
+          pattern: null,
+          inputType: 'textarea',
+          canUpdate: false,
+        },
+      ],
+      publicConfigs: [],
+    });
     store.refreshState();
     fixture.detectChanges();
     await fixture.whenStable();
@@ -170,10 +177,13 @@ describe('ConfigurationComponent', () => {
   });
 
   it('uses textarea metadata for editable and readonly list entries', async () => {
-    store.overrideSelector(selectFrontendConfigs, [
-      { ...configs[1], inputType: 'textarea' },
-      { ...configs[1], id: 'readonly-list', inputType: 'textarea', canUpdate: false },
-    ]);
+    store.overrideSelector(frontendConfigFeature.selectData, {
+      configs: [
+        { ...configs[1], inputType: 'textarea' },
+        { ...configs[1], id: 'readonly-list', inputType: 'textarea', canUpdate: false },
+      ],
+      publicConfigs: [],
+    });
     store.refreshState();
     fixture.detectChanges();
     await fixture.whenStable();
@@ -301,11 +311,11 @@ describe('ConfigurationComponent', () => {
   it('shows the loading state and does not render the form fields', () => {
     store.setState({
       frontendConfig: {
-        configs: [],
+        form: {},
+        data: { configs: [], publicConfigs: [] },
         loadStatus: 'loading',
         saveStatus: 'initial',
         errorCode: null,
-        publicConfigs: [],
         publicStatus: 'initial',
         publicErrorCode: null,
       },
@@ -321,7 +331,8 @@ describe('ConfigurationComponent', () => {
     component.model.set({});
     store.setState({
       frontendConfig: {
-        configs: [{ ...configs[0], value: null }],
+        form: {},
+        data: { configs: [{ ...configs[0], value: null }], publicConfigs: [] },
         loadStatus: 'success',
         saveStatus: 'initial',
         errorCode: null,
@@ -334,11 +345,11 @@ describe('ConfigurationComponent', () => {
 
     store.setState({
       frontendConfig: {
-        configs: [],
+        form: {},
+        data: { configs: [], publicConfigs: [] },
         loadStatus: 'success',
         saveStatus: 'initial',
         errorCode: null,
-        publicConfigs: [],
         publicStatus: 'initial',
         publicErrorCode: null,
       },
@@ -350,11 +361,11 @@ describe('ConfigurationComponent', () => {
   it('removes controls for configurations no longer in the store', async () => {
     store.setState({
       frontendConfig: {
-        configs: [configs[0]],
+        form: {},
+        data: { configs: [configs[0]], publicConfigs: [] },
         loadStatus: 'success',
         saveStatus: 'initial',
         errorCode: null,
-        publicConfigs: [],
         publicStatus: 'initial',
         publicErrorCode: null,
       },

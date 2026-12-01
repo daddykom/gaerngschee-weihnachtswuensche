@@ -17,11 +17,11 @@ import { ControlErrorComponent } from '../../../../shared/components/control-err
 import { inputLimits } from '../../../../shared/constants/input-limits';
 import { AuthActions } from '../../../../store/auth/auth.actions';
 import {
+  authFeature,
   selectAuthEmailCheckEmail,
   selectAuthEmailCheckLoading,
   selectAuthEmailCheckMode,
   selectAuthLoading,
-  selectAuthLoginForm,
 } from '../../../../store/auth/auth.feature';
 import { NavigationActions } from '../../../../store/navigation/navigation.actions';
 
@@ -40,7 +40,8 @@ export class Login implements OnInit {
   readonly emailCheckLoading = this.store.selectSignal(selectAuthEmailCheckLoading);
   readonly emailCheckMode = this.store.selectSignal(selectAuthEmailCheckMode);
   readonly emailCheckEmail = this.store.selectSignal(selectAuthEmailCheckEmail);
-  readonly storeForm = this.store.selectSignal(selectAuthLoginForm);
+  private readonly formState = this.store.selectSignal(authFeature.selectForm);
+  readonly storeForm = computed(() => this.formState().login);
 
   readonly loginModel = signal({ email: '', password: '' });
   readonly loginForm = form(this.loginModel, (schema) => {
@@ -72,7 +73,7 @@ export class Login implements OnInit {
       if (currentModel.password !== previousModel.password)
         changes.password = currentModel.password;
       if (Object.keys(changes).length > 0) {
-        this.store.dispatch(AuthActions.loginFormChanged({ changes }));
+        this.store.dispatch(AuthActions.formChanged({ changes: { login: changes } }));
         previousModel = { ...currentModel };
       }
     });
@@ -88,7 +89,7 @@ export class Login implements OnInit {
     const email = this.route.snapshot.queryParamMap.get('email');
     if (email) {
       this.loginModel.update((model) => ({ ...model, email }));
-      this.store.dispatch(AuthActions.loginFormChanged({ changes: { email } }));
+      this.store.dispatch(AuthActions.formChanged({ changes: { login: { email } } }));
     }
   }
 

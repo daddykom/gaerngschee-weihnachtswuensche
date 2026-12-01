@@ -19,8 +19,8 @@ import { InfoBoxComponent } from '../../../../shared/components/info-box/info-bo
 import { OrderItemFormValue, OrderItemPersonType } from '../../../../shared/models/order.model';
 import { OrderActions } from '../../../../store/order/order.actions';
 import {
+  orderFeature,
   selectOrder,
-  selectOrderForm,
   selectOrderItemFeedback,
 } from '../../../../store/order/order.feature';
 
@@ -44,7 +44,7 @@ export class ItemEditorComponent {
   private readonly store = inject(Store);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
-  private readonly orderFormState = this.store.selectSignal(selectOrderForm);
+  private readonly orderFormState = this.store.selectSignal(orderFeature.selectForm);
   private readonly itemId = this.route.snapshot.paramMap.get('itemId') ?? crypto.randomUUID();
   private readonly order = this.store.selectSignal(selectOrder);
   private readonly itemFeedback = this.store.selectSignal(selectOrderItemFeedback);

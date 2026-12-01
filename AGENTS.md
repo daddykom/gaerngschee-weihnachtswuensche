@@ -62,6 +62,9 @@ See: [documents/frontend-conventions.md](./documents/frontend-conventions.md#vie
   `form`-Struktur für alle Formulardaten und einer `data`-Struktur für die vom
   Backend gelesenen fachlichen Daten. Formular- und Backend-Daten dürfen nicht
   ungeordnet als parallele Feature-Felder abgelegt werden.
+- Die zugehörigen `FeatureForm`- und `FeatureData`-Typen werden gemeinsam in
+  `<feature>.state.ts` definiert. Dafür werden keine separaten `form/`- oder
+  `data/`-Modelldateien angelegt.
 - `createFeature` erhält die Properties `form` und `data`, sodass NgRx die
   Selektoren `selectForm` und `selectData` automatisch erzeugt. Diese
   automatisch erzeugten Selektoren sind zu verwenden; für einzelne

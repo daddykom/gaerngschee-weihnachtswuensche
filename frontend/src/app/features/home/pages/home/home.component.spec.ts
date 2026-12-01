@@ -3,6 +3,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 import { AuthActions } from '../../../../store/auth/auth.actions';
+import { initialState as authInitialState } from '../../../../store/auth/auth.state';
 import { HomeComponent } from './home.component';
 
 describe('HomeComponent', () => {
@@ -15,16 +16,36 @@ describe('HomeComponent', () => {
         provideTranslateService(),
         provideMockStore({
           initialState: {
-            auth: { group: null },
+            auth: {
+              data: {
+                userId: null,
+                group: null,
+                requiredPasswordReset: false,
+                emailCheckEmail: null,
+                emailCheckYear: null,
+                firstAccess: false,
+                fairgateUserExists: null,
+                fairgateStatus: null,
+                childrenCount: null,
+                adultsCount: null,
+                salutation: null,
+                sessionExpiresAt: null,
+                sessionSecondsRemaining: null,
+                email: null,
+              },
+            },
             frontendConfig: {
-              publicConfigs: [
-                { variableName: 'campaign_year', value: '2026' },
-                { variableName: 'campaign_start_date', value: '2000-01-01' },
-                { variableName: 'campaign_end_date', value: '2999-01-01' },
-                { variableName: 'fulfiller_start_date', value: '2000-01-01' },
-                { variableName: 'fulfiller_end_date', value: '2999-01-01' },
-                { variableName: 'fulfiller_availability_status', value: 'open' },
-              ],
+              data: {
+                configs: [],
+                publicConfigs: [
+                  { variableName: 'campaign_year', value: '2026' },
+                  { variableName: 'campaign_start_date', value: '2000-01-01' },
+                  { variableName: 'campaign_end_date', value: '2999-01-01' },
+                  { variableName: 'fulfiller_start_date', value: '2000-01-01' },
+                  { variableName: 'fulfiller_end_date', value: '2999-01-01' },
+                  { variableName: 'fulfiller_availability_status', value: 'open' },
+                ],
+              },
             },
           },
         }),
@@ -48,15 +69,19 @@ describe('HomeComponent', () => {
   it('shows the ended status when the backend reports an exhausted capacity', () => {
     const store = TestBed.inject(MockStore);
     store.setState({
+      auth: { data: { ...authInitialState.data, group: null } },
       frontendConfig: {
-        publicConfigs: [
-          { variableName: 'campaign_year', value: '2026' },
-          { variableName: 'campaign_start_date', value: '2000-01-01' },
-          { variableName: 'campaign_end_date', value: '2999-01-01' },
-          { variableName: 'fulfiller_start_date', value: '2000-01-01' },
-          { variableName: 'fulfiller_end_date', value: '2999-01-01' },
-          { variableName: 'fulfiller_availability_status', value: 'ended' },
-        ],
+        data: {
+          configs: [],
+          publicConfigs: [
+            { variableName: 'campaign_year', value: '2026' },
+            { variableName: 'campaign_start_date', value: '2000-01-01' },
+            { variableName: 'campaign_end_date', value: '2999-01-01' },
+            { variableName: 'fulfiller_start_date', value: '2000-01-01' },
+            { variableName: 'fulfiller_end_date', value: '2999-01-01' },
+            { variableName: 'fulfiller_availability_status', value: 'ended' },
+          ],
+        },
       },
     });
     fixture.detectChanges();
@@ -67,12 +92,16 @@ describe('HomeComponent', () => {
   it('does not start the campaign before the configured start date', () => {
     const store = TestBed.inject(MockStore);
     store.setState({
+      auth: { data: { ...authInitialState.data, group: null } },
       frontendConfig: {
-        publicConfigs: [
-          { variableName: 'campaign_year', value: '2026' },
-          { variableName: 'campaign_start_date', value: '2999-01-01' },
-          { variableName: 'campaign_end_date', value: '2999-12-31' },
-        ],
+        data: {
+          configs: [],
+          publicConfigs: [
+            { variableName: 'campaign_year', value: '2026' },
+            { variableName: 'campaign_start_date', value: '2999-01-01' },
+            { variableName: 'campaign_end_date', value: '2999-12-31' },
+          ],
+        },
       },
     });
     fixture.detectChanges();
@@ -83,13 +112,17 @@ describe('HomeComponent', () => {
   it('prefers the backend campaign availability status over the date range', () => {
     const store = TestBed.inject(MockStore);
     store.setState({
+      auth: { data: { ...authInitialState.data, group: null } },
       frontendConfig: {
-        publicConfigs: [
-          { variableName: 'campaign_year', value: '2026' },
-          { variableName: 'campaign_start_date', value: '2000-01-01' },
-          { variableName: 'campaign_end_date', value: '2999-01-01' },
-          { variableName: 'campaign_availability_status', value: 'capacity_reached' },
-        ],
+        data: {
+          configs: [],
+          publicConfigs: [
+            { variableName: 'campaign_year', value: '2026' },
+            { variableName: 'campaign_start_date', value: '2000-01-01' },
+            { variableName: 'campaign_end_date', value: '2999-01-01' },
+            { variableName: 'campaign_availability_status', value: 'capacity_reached' },
+          ],
+        },
       },
     });
     fixture.detectChanges();
@@ -100,13 +133,17 @@ describe('HomeComponent', () => {
   it('hides the submission link when the campaign capacity is reached', () => {
     const store = TestBed.inject(MockStore);
     store.setState({
+      auth: { data: { ...authInitialState.data, group: null } },
       frontendConfig: {
-        publicConfigs: [
-          { variableName: 'campaign_year', value: '2026' },
-          { variableName: 'campaign_start_date', value: '2000-01-01' },
-          { variableName: 'campaign_end_date', value: '2999-01-01' },
-          { variableName: 'campaign_availability_status', value: 'capacity_reached' },
-        ],
+        data: {
+          configs: [],
+          publicConfigs: [
+            { variableName: 'campaign_year', value: '2026' },
+            { variableName: 'campaign_start_date', value: '2000-01-01' },
+            { variableName: 'campaign_end_date', value: '2999-01-01' },
+            { variableName: 'campaign_availability_status', value: 'capacity_reached' },
+          ],
+        },
       },
     });
     fixture.detectChanges();
@@ -119,13 +156,16 @@ describe('HomeComponent', () => {
   it('dispatches logout for an authenticated user', () => {
     const store = TestBed.inject(MockStore);
     store.setState({
-      auth: { group: 'admin' },
+      auth: { data: { ...authInitialState.data, group: 'admin' } },
       frontendConfig: {
-        publicConfigs: [
-          { variableName: 'campaign_year', value: '2026' },
-          { variableName: 'campaign_start_date', value: '2000-01-01' },
-          { variableName: 'campaign_end_date', value: '2999-01-01' },
-        ],
+        data: {
+          configs: [],
+          publicConfigs: [
+            { variableName: 'campaign_year', value: '2026' },
+            { variableName: 'campaign_start_date', value: '2000-01-01' },
+            { variableName: 'campaign_end_date', value: '2999-01-01' },
+          ],
+        },
       },
     });
     const dispatch = vi.spyOn(store, 'dispatch');

@@ -17,9 +17,13 @@ describe('FulfillmentPageComponent', () => {
         provideMockStore({
           initialState: {
             fulfillerOrders: {
-              orders: [],
-              search: '',
-              category: '',
+              data: { orders: [] },
+              form: {
+                search: '',
+                category: '',
+                personType: '',
+                reservation: { itemId: null, email: '', privacyAccepted: false },
+              },
               loadStatus: 'loaded',
               errorCode: null,
             },

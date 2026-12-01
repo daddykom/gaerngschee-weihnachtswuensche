@@ -4,7 +4,6 @@ import {
   frontendConfigFeature,
   selectFrontendConfigLoading,
   selectFrontendConfigSaving,
-  selectFrontendConfigs,
 } from './frontend-config.feature';
 import { initialState } from './frontend-config.state';
 
@@ -29,13 +28,13 @@ describe('frontendConfigFeature', () => {
       initialState,
       FrontendConfigActions.loadSuccess({ configs: [config] }),
     );
-    expect(loaded.configs).toEqual([config]);
+    expect(loaded.data.configs).toEqual([config]);
     expect(loaded.form).toEqual({ notes: 'First\nSecond' });
     const saved = frontendConfigFeature.reducer(
       loaded,
       FrontendConfigActions.saveSuccess({ configs: [config] }),
     );
-    expect(saved.configs).toEqual([config]);
+    expect(saved.data.configs).toEqual([config]);
     expect(saved.form).toEqual({ notes: 'First\nSecond' });
   });
 
@@ -44,14 +43,16 @@ describe('frontendConfigFeature', () => {
     const state = {
       frontendConfig: {
         ...initialState,
-        configs: [{ id: 'site_name' } as never],
-        publicConfigs: [{ variableName: 'fairgate_url', value: 'https://fairgate.example' }],
+        data: {
+          configs: [{ id: 'site_name' } as never],
+          publicConfigs: [{ variableName: 'fairgate_url', value: 'https://fairgate.example' }],
+        },
         loadStatus: 'loading' as const,
         saveStatus: 'loading' as const,
       },
     };
-    expect(selectFrontendConfigs(state)).toEqual([{ id: 'site_name' }]);
-    expect(frontendConfigFeature.selectPublicConfigs(state)).toEqual([
+    expect(frontendConfigFeature.selectData(state).configs).toEqual([{ id: 'site_name' }]);
+    expect(frontendConfigFeature.selectData(state).publicConfigs).toEqual([
       { variableName: 'fairgate_url', value: 'https://fairgate.example' },
     ]);
     expect(selectFrontendConfigLoading(state)).toBe(true);
@@ -67,7 +68,7 @@ describe('frontendConfigFeature', () => {
       frontendConfigFeature.reducer(
         { ...initialState, loadStatus: 'loading' },
         FrontendConfigActions.loadSuccess({ configs: [config] }),
-      ).configs,
+      ).data.configs,
     ).toEqual([config]);
     expect(
       frontendConfigFeature.reducer(
@@ -83,7 +84,7 @@ describe('frontendConfigFeature', () => {
       frontendConfigFeature.reducer(
         { ...initialState, saveStatus: 'loading' },
         FrontendConfigActions.saveSuccess({ configs: [config] }),
-      ).configs,
+      ).data.configs,
     ).toEqual([config]);
     expect(
       frontendConfigFeature.reducer(

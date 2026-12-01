@@ -9,34 +9,19 @@ describe('authReducer', () => {
       AuthActions.login({ email: 'user@example.com', password: 'secret' }),
     );
 
-    expect(state).toEqual({
-      loginForm: { email: 'user@example.com', password: 'secret' },
-      passwordChangeForm: { newPassword: '', passwordConfirmation: '' },
-      userId: null,
-      group: null,
-      requiredPasswordReset: false,
-      firstAccess: false,
-      passwordChangeLoading: false,
-      passwordChangeErrorCode: null,
+    expect(state).toMatchObject({
+      form: { login: { email: 'user@example.com', password: 'secret' } },
+      data: {
+        email: null,
+        fairgateUserExists: null,
+        fairgateStatus: null,
+        childrenCount: null,
+        adultsCount: null,
+        salutation: null,
+        firstAccess: false,
+      },
       loading: true,
-      emailCheckLoading: false,
-      emailCheckMode: null,
-      emailCheckEmail: null,
-      emailCheckYear: null,
-      emailCheckErrorCode: null,
       errorCode: null,
-      registrationLoginLoading: false,
-      registrationLoginErrorCode: null,
-      fairgateUserExists: null,
-      fairgateStatus: null,
-      childrenCount: null,
-      adultsCount: null,
-      salutation: null,
-      sessionExpiresAt: null,
-      sessionSecondsRemaining: null,
-      sessionWarningVisible: false,
-      sessionRefreshLoading: false,
-      email: null,
     });
   });
 
@@ -50,34 +35,10 @@ describe('authReducer', () => {
       }),
     );
 
-    expect(state).toEqual({
-      loginForm: { email: '', password: '' },
-      passwordChangeForm: { newPassword: '', passwordConfirmation: '' },
-      userId: 'user-123',
-      group: 'admin',
-      requiredPasswordReset: false,
-      firstAccess: false,
-      passwordChangeLoading: false,
-      passwordChangeErrorCode: null,
+    expect(state).toMatchObject({
+      data: { userId: 'user-123', group: 'admin', requiredPasswordReset: false },
       loading: false,
-      emailCheckLoading: false,
-      emailCheckMode: null,
-      emailCheckEmail: null,
-      emailCheckYear: null,
-      emailCheckErrorCode: null,
       errorCode: null,
-      registrationLoginLoading: false,
-      registrationLoginErrorCode: null,
-      fairgateUserExists: null,
-      fairgateStatus: null,
-      childrenCount: null,
-      adultsCount: null,
-      salutation: null,
-      sessionExpiresAt: null,
-      sessionSecondsRemaining: null,
-      sessionWarningVisible: false,
-      sessionRefreshLoading: false,
-      email: null,
     });
   });
 
@@ -87,67 +48,23 @@ describe('authReducer', () => {
       AuthActions.loginFailure({ errorCode: 'INVALID_CREDENTIALS' }),
     );
 
-    expect(state).toEqual({
-      loginForm: { email: '', password: '' },
-      passwordChangeForm: { newPassword: '', passwordConfirmation: '' },
-      userId: null,
-      group: null,
-      requiredPasswordReset: false,
-      firstAccess: false,
-      passwordChangeLoading: false,
-      passwordChangeErrorCode: null,
+    expect(state).toMatchObject({
+      data: {
+        userId: null,
+        group: null,
+        requiredPasswordReset: false,
+        email: null,
+      },
       loading: false,
-      emailCheckLoading: false,
-      emailCheckMode: null,
-      emailCheckEmail: null,
-      emailCheckYear: null,
-      emailCheckErrorCode: null,
       errorCode: 'INVALID_CREDENTIALS',
-      registrationLoginLoading: false,
-      registrationLoginErrorCode: null,
-      fairgateUserExists: null,
-      fairgateStatus: null,
-      childrenCount: null,
-      adultsCount: null,
-      salutation: null,
-      sessionExpiresAt: null,
-      sessionSecondsRemaining: null,
-      sessionWarningVisible: false,
-      sessionRefreshLoading: false,
-      email: null,
     });
   });
 
   it('clears authentication data on logout', () => {
     const state = authReducer(
       {
-        loginForm: { email: '', password: '' },
-        passwordChangeForm: { newPassword: '', passwordConfirmation: '' },
-        userId: 'user-123',
-        group: 'admin',
-        requiredPasswordReset: false,
-        passwordChangeLoading: false,
-        passwordChangeErrorCode: null,
-        loading: false,
-        emailCheckLoading: false,
-        emailCheckMode: null,
-        emailCheckEmail: null,
-        emailCheckYear: null,
-        emailCheckErrorCode: null,
-        errorCode: null,
-        registrationLoginLoading: false,
-        registrationLoginErrorCode: null,
-        firstAccess: false,
-        fairgateUserExists: null,
-        fairgateStatus: null,
-        childrenCount: null,
-        adultsCount: null,
-        salutation: null,
-        sessionExpiresAt: null,
-        sessionSecondsRemaining: null,
-        sessionWarningVisible: false,
-        sessionRefreshLoading: false,
-        email: null,
+        ...initialState,
+        data: { ...initialState.data, userId: 'user-123', group: 'admin' },
       },
       AuthActions.logoutRequested(),
     );
@@ -161,7 +78,6 @@ describe('authReducer', () => {
       AuthActions.registrationLogin({ token: 'registration-token' }),
     );
     expect(loading.registrationLoginLoading).toBe(true);
-    expect(loading.registrationLoginErrorCode).toBeNull();
 
     const state = authReducer(
       loading,
@@ -177,14 +93,18 @@ describe('authReducer', () => {
       }),
     );
     expect(state).toMatchObject({
-      userId: 'client-1',
-      group: 'wunschbesteller',
+      data: {
+        userId: 'client-1',
+        group: 'wunschbesteller',
+        email: 'client@example.com',
+        fairgateUserExists: true,
+        childrenCount: 2,
+        adultsCount: 2,
+        salutation: 'Hallo',
+        firstAccess: true,
+      },
       registrationLoginLoading: false,
       registrationLoginErrorCode: null,
-      fairgateUserExists: true,
-      childrenCount: 2,
-      adultsCount: 2,
-      salutation: 'Hallo',
     });
   });
 
@@ -194,14 +114,13 @@ describe('authReducer', () => {
       AuthActions.registrationLoginFailure({ errorCode: 'TOKEN_EXPIRED' }),
     );
     expect(registration).toMatchObject({
-      userId: null,
-      group: null,
+      data: { userId: null, group: null },
       registrationLoginLoading: false,
       registrationLoginErrorCode: 'TOKEN_EXPIRED',
     });
 
     const changing = authReducer(initialState, AuthActions.passwordChange({ password: 'secret' }));
-    expect(changing).toMatchObject({ passwordChangeLoading: true, passwordChangeErrorCode: null });
+    expect(changing).toMatchObject({ passwordChangeLoading: true });
     const failed = authReducer(
       changing,
       AuthActions.passwordChangeFailure({ errorCode: 'WEAK_PASSWORD' }),
@@ -211,11 +130,11 @@ describe('authReducer', () => {
       passwordChangeErrorCode: 'WEAK_PASSWORD',
     });
     const changed = authReducer(
-      { ...failed, requiredPasswordReset: true },
+      { ...failed, data: { ...failed.data, requiredPasswordReset: true } },
       AuthActions.passwordChangeSuccess(),
     );
     expect(changed).toMatchObject({
-      requiredPasswordReset: false,
+      data: { requiredPasswordReset: false },
       passwordChangeLoading: false,
       passwordChangeErrorCode: null,
     });

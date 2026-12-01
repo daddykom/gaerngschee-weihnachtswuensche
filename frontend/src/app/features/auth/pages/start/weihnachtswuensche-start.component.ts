@@ -11,7 +11,7 @@ import { ControlErrorComponent } from '../../../../shared/components/control-err
 import { InfoBoxComponent } from '../../../../shared/components/info-box/info-box';
 import { inputLimits } from '../../../../shared/constants/input-limits';
 import { StartActions } from '../../../../store/start/start.actions';
-import { selectStartForm } from '../../../../store/start/start.feature';
+import { startFeature } from '../../../../store/start/start.feature';
 
 @Component({
   selector: 'app-weihnachtswuensche-start',
@@ -33,7 +33,7 @@ import { selectStartForm } from '../../../../store/start/start.feature';
 export class WeihnachtswuenscheStartComponent {
   private readonly store = inject(Store);
   private readonly translate = inject(TranslateService);
-  private readonly storeForm = this.store.selectSignal(selectStartForm);
+  private readonly storeForm = this.store.selectSignal(startFeature.selectForm);
 
   readonly model = signal({
     email: '',

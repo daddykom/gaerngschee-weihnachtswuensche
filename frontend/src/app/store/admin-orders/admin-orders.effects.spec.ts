@@ -29,9 +29,12 @@ describe('admin orders effects', () => {
         provideMockStore({
           initialState: {
             adminOrders: {
-              orders: [],
-              statuses: ['released'],
-              categories: ['gift'],
+              data: { orders: [] },
+              form: {
+                search: { email: '', orderNumber: '', onlyWithoutFulfiller: false },
+                filters: { statuses: ['released'], categories: ['gift'] },
+                editor: null,
+              },
               loadStatus: 'loaded',
               saveStatus: 'initial',
               errorCode: null,
@@ -61,15 +64,20 @@ describe('admin orders effects', () => {
     const failure = firstValueFrom(TestBed.runInInjectionContext(() => loadAdminOrdersEffect()));
     store.setState({
       adminOrders: {
-        orders: [],
-        statuses: [],
-        categories: [],
+        data: { orders: [] },
+        form: {
+          search: { email: '', orderNumber: '', onlyWithoutFulfiller: false },
+          filters: { statuses: [], categories: [] },
+          editor: null,
+        },
         loadStatus: 'loading',
         saveStatus: 'initial',
         errorCode: null,
       },
     });
-    actions$.next(AdminOrdersActions.filtersChanged({ statuses: [], categories: [] }));
+    actions$.next(
+      AdminOrdersActions.formChanged({ changes: { filters: { statuses: [], categories: [] } } }),
+    );
     await expect(failure).resolves.toEqual(AdminOrdersActions.loadFailure({ errorCode: 'DENIED' }));
   });
 
@@ -81,13 +89,14 @@ describe('admin orders effects', () => {
     ).subscribe();
     try {
       actions$.next(
-        AdminOrdersActions.filtersChanged({
-          statuses: ['definitive'],
-          categories: ['gift'],
+        AdminOrdersActions.formChanged({
+          changes: { filters: { statuses: ['definitive'], categories: ['gift'] } },
         }),
       );
       expect(JSON.parse(localStorage.getItem(key)!)).toEqual(['definitive']);
-      actions$.next(AdminOrdersActions.filtersChanged({ statuses: [], categories: [] }));
+      actions$.next(
+        AdminOrdersActions.formChanged({ changes: { filters: { statuses: [], categories: [] } } }),
+      );
       expect(JSON.parse(localStorage.getItem(key)!)).toEqual([]);
     } finally {
       subscription.unsubscribe();

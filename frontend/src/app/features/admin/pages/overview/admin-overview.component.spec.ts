@@ -19,10 +19,12 @@ describe('AdminOverviewComponent', () => {
         provideMockStore({
           initialState: {
             adminOrders: {
-              orders: [],
-              statuses: ['definitive'],
-              categories: ['gift'],
-              searchForm: { email: '', orderNumber: '', onlyWithoutFulfiller: false },
+              data: { orders: [] },
+              form: {
+                search: { email: '', orderNumber: '', onlyWithoutFulfiller: false },
+                filters: { statuses: ['definitive'], categories: ['gift'] },
+                editor: null,
+              },
               loadStatus: 'loaded',
               saveStatus: 'initial',
               errorCode: null,
@@ -81,9 +83,8 @@ describe('AdminOverviewComponent', () => {
     component.statusChanged(['completed']);
 
     expect(dispatch).toHaveBeenLastCalledWith(
-      AdminOrdersActions.filtersChanged({
-        statuses: ['completed'],
-        categories: ['gift'],
+      AdminOrdersActions.formChanged({
+        changes: { filters: { statuses: ['completed'], categories: ['gift'] } },
       }),
     );
   });
@@ -97,7 +98,11 @@ describe('AdminOverviewComponent', () => {
     fixture.detectChanges();
 
     expect(dispatch).toHaveBeenCalledWith(
-      AdminOrdersActions.searchFormChanged({ changes: { email: 'EXAMPLE' } }),
+      AdminOrdersActions.formChanged({
+        changes: {
+          search: { email: 'EXAMPLE', orderNumber: '', onlyWithoutFulfiller: false },
+        },
+      }),
     );
   });
 
@@ -110,7 +115,11 @@ describe('AdminOverviewComponent', () => {
     fixture.detectChanges();
 
     expect(dispatch).toHaveBeenCalledWith(
-      AdminOrdersActions.searchFormChanged({ changes: { onlyWithoutFulfiller: true } }),
+      AdminOrdersActions.formChanged({
+        changes: {
+          search: { email: '', orderNumber: '', onlyWithoutFulfiller: true },
+        },
+      }),
     );
   });
 
@@ -124,7 +133,11 @@ describe('AdminOverviewComponent', () => {
     fixture.detectChanges();
 
     expect(dispatch).toHaveBeenCalledWith(
-      AdminOrdersActions.searchFormChanged({ changes: { orderNumber: '12' } }),
+      AdminOrdersActions.formChanged({
+        changes: {
+          search: { email: '', orderNumber: '12', onlyWithoutFulfiller: false },
+        },
+      }),
     );
   });
 });

@@ -5,9 +5,9 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { AdminOrder, AdminOrderFormValue } from '../../../../shared/models/admin-order.model';
 import { AdminOrdersActions } from '../../../../store/admin-orders/admin-orders.actions';
 import {
+  adminOrdersFeature,
   selectAdminItemImage,
   selectAdminOrdersActiveOrderId,
-  selectAdminOrdersForm,
 } from '../../../../store/admin-orders/admin-orders.feature';
 import { selectImageTransfers } from '../../../../store/image-transfers/image-transfers.feature';
 import { NavigationActions } from '../../../../store/navigation/navigation.actions';
@@ -85,14 +85,16 @@ describe('AdminOrderItemEditComponent', () => {
           ],
           initialState: {
             adminOrders: {
-              orders: [order],
-              statuses: [],
-              categories: [],
+              data: { orders: [order] },
+              form: {
+                search: { email: '', orderNumber: '', onlyWithoutFulfiller: false },
+                filters: { statuses: [], categories: [] },
+                editor: form,
+              },
               loadStatus: 'loaded',
               saveStatus: 'initial',
               errorCode: null,
               activeOrderId: order.id,
-              form,
             },
           },
         }),
@@ -132,7 +134,11 @@ describe('AdminOrderItemEditComponent', () => {
         },
       ],
     };
-    store.overrideSelector(selectAdminOrdersForm, existingForm);
+    store.overrideSelector(adminOrdersFeature.selectForm, {
+      search: { email: '', orderNumber: '', onlyWithoutFulfiller: false },
+      filters: { statuses: [], categories: [] },
+      editor: existingForm,
+    });
     const dispatch = vi.spyOn(store, 'dispatch');
     fixture.destroy();
     fixture = TestBed.createComponent(AdminOrderItemEditComponent);
@@ -151,10 +157,13 @@ describe('AdminOrderItemEditComponent', () => {
       AdminOrdersActions.formChanged({
         orderId: order.id,
         changes: {
-          items: [
-            { ...existingForm.items[0], currentTitle: 'New first edit' },
-            existingForm.items[1],
-          ],
+          editor: {
+            ...existingForm,
+            items: [
+              { ...existingForm.items[0], currentTitle: 'New first edit' },
+              existingForm.items[1],
+            ],
+          },
         },
       }),
     );
@@ -164,9 +173,13 @@ describe('AdminOrderItemEditComponent', () => {
 
   it('initializes from the stored order when the active form belongs to another order', () => {
     store.overrideSelector(selectAdminOrdersActiveOrderId, 'another-order');
-    store.overrideSelector(selectAdminOrdersForm, {
-      ...form,
-      items: form.items.map((item) => ({ ...item, currentTitle: 'Wrong order title' })),
+    store.overrideSelector(adminOrdersFeature.selectForm, {
+      search: { email: '', orderNumber: '', onlyWithoutFulfiller: false },
+      filters: { statuses: [], categories: [] },
+      editor: {
+        ...form,
+        items: form.items.map((item) => ({ ...item, currentTitle: 'Wrong order title' })),
+      },
     });
     const dispatch = vi.spyOn(store, 'dispatch');
     fixture.destroy();
@@ -201,7 +214,10 @@ describe('AdminOrderItemEditComponent', () => {
       AdminOrdersActions.formChanged({
         orderId: order.id,
         changes: {
-          items: [{ ...form.items[0], imageChange: { operation: 'replace', revision: 3, file } }],
+          editor: {
+            ...form,
+            items: [{ ...form.items[0], imageChange: { operation: 'replace', revision: 3, file } }],
+          },
         },
       }),
     );

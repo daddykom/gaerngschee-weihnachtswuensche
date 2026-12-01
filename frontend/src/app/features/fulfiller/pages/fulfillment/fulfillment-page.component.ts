@@ -1,17 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Store } from '@ngrx/store';
 import { environment } from '../../../../../environments/environment';
 import { FulfillerWish } from '../../../../shared/models/fulfiller-order.model';
 import { OrderItemPersonType } from '../../../../shared/models/order.model';
 import { FulfillerOrdersActions } from '../../../../store/fulfiller-orders/fulfiller-orders.actions';
-import {
-  selectFulfillerOrders,
-  selectFulfillerOrdersCategory,
-  selectFulfillerOrdersLoadStatus,
-  selectFulfillerOrdersPersonType,
-  selectFulfillerOrdersSearch,
-} from '../../../../store/fulfiller-orders/fulfiller-orders.feature';
+import { fulfillerOrdersFeature } from '../../../../store/fulfiller-orders/fulfiller-orders.feature';
 import { FulfillmentListComponent } from '../../components/fulfillment-list/fulfillment-list.component';
 import { FulfillerReservationDialog } from '../../components/reservation-dialog/fulfiller-reservation-dialog';
 
@@ -26,31 +20,33 @@ export class FulfillmentPageComponent {
   private readonly store = inject(Store);
   private readonly dialog = inject(MatDialog);
 
-  readonly orders = this.store.selectSignal(selectFulfillerOrders);
+  private readonly data = this.store.selectSignal(fulfillerOrdersFeature.selectData);
+  private readonly formState = this.store.selectSignal(fulfillerOrdersFeature.selectForm);
+  readonly orders = computed(() => this.data().orders);
   readonly imageBaseUrl = environment.apiUrl;
 
   imageFailed(event: { itemId: string; imagePath: string }): void {
     this.store.dispatch(FulfillerOrdersActions.imageLoadFailed(event));
   }
-  readonly search = this.store.selectSignal(selectFulfillerOrdersSearch);
-  readonly category = this.store.selectSignal(selectFulfillerOrdersCategory);
-  readonly personType = this.store.selectSignal(selectFulfillerOrdersPersonType);
-  readonly loadStatus = this.store.selectSignal(selectFulfillerOrdersLoadStatus);
+  readonly search = computed(() => this.formState().search);
+  readonly category = computed(() => this.formState().category);
+  readonly personType = computed(() => this.formState().personType);
+  readonly loadStatus = this.store.selectSignal(fulfillerOrdersFeature.selectLoadStatus);
 
   constructor() {
     this.store.dispatch(FulfillerOrdersActions.pollingStarted());
   }
 
   searchChanged(search: string): void {
-    this.store.dispatch(FulfillerOrdersActions.searchChanged({ search }));
+    this.store.dispatch(FulfillerOrdersActions.formChanged({ changes: { search: search } }));
   }
 
   categoryChanged(category: 'gift' | 'voucher' | ''): void {
-    this.store.dispatch(FulfillerOrdersActions.categoryChanged({ category }));
+    this.store.dispatch(FulfillerOrdersActions.formChanged({ changes: { category } }));
   }
 
   personTypeChanged(personType: OrderItemPersonType | ''): void {
-    this.store.dispatch(FulfillerOrdersActions.personTypeChanged({ personType }));
+    this.store.dispatch(FulfillerOrdersActions.formChanged({ changes: { personType } }));
   }
 
   reserve(wish: FulfillerWish): void {

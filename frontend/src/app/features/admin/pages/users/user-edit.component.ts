@@ -11,10 +11,9 @@ import { ControlErrorComponent } from '../../../../shared/components/control-err
 import { inputLimits } from '../../../../shared/constants/input-limits';
 import { AdminUsersActions } from '../../../../store/admin-users/admin-users.actions';
 import {
+  adminUsersFeature,
   selectAdminUsersDetailLoading,
-  selectAdminUsersForm,
   selectAdminUsersSaving,
-  selectAdminUsersSelectedUser,
 } from '../../../../store/admin-users/admin-users.feature';
 import { AdminUserForm } from '../../../../store/admin-users/admin-users.state';
 import { selectAuthGroup } from '../../../../store/auth/auth.feature';
@@ -42,8 +41,8 @@ export class UserEditComponent {
   readonly isAdmin = computed(() => this.authGroup() === 'admin');
   readonly saving = this.store.selectSignal(selectAdminUsersSaving);
   readonly loading = this.store.selectSignal(selectAdminUsersDetailLoading);
-  readonly selectedUser = this.store.selectSignal(selectAdminUsersSelectedUser);
-  readonly storeForm = this.store.selectSignal(selectAdminUsersForm);
+  readonly data = this.store.selectSignal(adminUsersFeature.selectData);
+  readonly storeForm = this.store.selectSignal(adminUsersFeature.selectForm);
   readonly userId = this.route.snapshot.paramMap.get('userId');
   readonly isProfile = this.route.snapshot.routeConfig?.path === 'user/profile';
   readonly isNew = this.route.snapshot.routeConfig?.path === 'new';
@@ -69,7 +68,7 @@ export class UserEditComponent {
     let initialized = false;
     let previousModel = this.model();
     effect(() => {
-      const user = this.selectedUser();
+      const user = this.data().selectedUser;
       if (user === null || this.isNew) {
         return;
       }
@@ -86,8 +85,8 @@ export class UserEditComponent {
     effect(() => {
       const storeForm = this.storeForm();
       if (!initialized && (this.isNew || storeForm !== undefined)) {
-        this.model.set({ ...storeForm });
-        previousModel = { ...storeForm };
+        this.model.set({ ...storeForm.editor });
+        previousModel = { ...storeForm.editor };
         initialized = true;
       }
     });
@@ -103,7 +102,7 @@ export class UserEditComponent {
         changes.requiredPasswordReset = currentModel.requiredPasswordReset;
       }
       if (Object.keys(changes).length > 0) {
-        this.store.dispatch(AdminUsersActions.formChanged({ changes }));
+        this.store.dispatch(AdminUsersActions.formChanged({ changes: { editor: currentModel } }));
         previousModel = { ...currentModel };
       }
     });
@@ -116,7 +115,7 @@ export class UserEditComponent {
       return;
     }
 
-    const value = this.storeForm() ?? this.model();
+    const value = this.storeForm().editor;
     if (this.isNew) {
       this.store.dispatch(AdminUsersActions.create({ email: value.email, group: value.group }));
       return;

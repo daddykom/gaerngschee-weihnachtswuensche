@@ -2,23 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-
-export interface EmailTestField {
-  key: string;
-  type: 'text' | 'textarea' | 'url' | 'email' | 'number';
-  required: boolean;
-}
-
-export interface EmailTestTemplate {
-  id: string;
-  fields: EmailTestField[];
-}
-
-export interface EmailTestForm {
-  recipient: string;
-  template: string;
-  parameters: Record<string, string>;
-}
+import { EmailTestForm, EmailTestTemplate } from '../../store/email-test/email-test.state';
 
 @Injectable({ providedIn: 'root' })
 export class EmailTestService {

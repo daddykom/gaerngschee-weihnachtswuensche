@@ -5,9 +5,8 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { AdminOrder } from '../../../../shared/models/admin-order.model';
 import { AdminOrdersActions } from '../../../../store/admin-orders/admin-orders.actions';
 import {
+  adminOrdersFeature,
   selectAdminOrdersActiveOrderId,
-  selectAdminOrderSearchForm,
-  selectAdminOrdersForm,
 } from '../../../../store/admin-orders/admin-orders.feature';
 import { NavigationActions } from '../../../../store/navigation/navigation.actions';
 import { NotificationActions } from '../../../../store/notification/notification.actions';
@@ -65,10 +64,12 @@ describe('AdminOrderEditComponent', () => {
         provideMockStore({
           initialState: {
             adminOrders: {
-              orders: [order],
-              statuses: [],
-              categories: [],
-              searchForm: { email: '', orderNumber: '', onlyWithoutFulfiller: false },
+              data: { orders: [order] },
+              form: {
+                search: { email: '', orderNumber: '', onlyWithoutFulfiller: false },
+                filters: { statuses: [], categories: [] },
+                editor: null,
+              },
               loadStatus: 'loaded',
               saveStatus: 'initial',
               errorCode: null,
@@ -97,10 +98,10 @@ describe('AdminOrderEditComponent', () => {
     const originalItem = component.formModel().items[0];
     const assigned = { ...originalItem, id: 'assigned', fulfillerEmail: 'giver@example.com' };
     component.formModel.update((model) => ({ ...model, items: [originalItem, assigned] }));
-    const search = store.overrideSelector(selectAdminOrderSearchForm, {
-      email: '',
-      orderNumber: '',
-      onlyWithoutFulfiller: true,
+    const featureForm = store.overrideSelector(adminOrdersFeature.selectForm, {
+      search: { email: '', orderNumber: '', onlyWithoutFulfiller: true },
+      filters: { statuses: [], categories: [] },
+      editor: null,
     });
     store.refreshState();
     fixture.detectChanges();
@@ -114,7 +115,11 @@ describe('AdminOrderEditComponent', () => {
         order: expect.objectContaining({ items: [originalItem, assigned] }),
       }),
     );
-    search.setResult({ email: '', orderNumber: '', onlyWithoutFulfiller: false });
+    featureForm.setResult({
+      search: { email: '', orderNumber: '', onlyWithoutFulfiller: false },
+      filters: { statuses: [], categories: [] },
+      editor: null,
+    });
     store.refreshState();
     fixture.detectChanges();
     expect(component.visibleItems()).toEqual([originalItem, assigned]);
@@ -134,7 +139,11 @@ describe('AdminOrderEditComponent', () => {
       })),
     };
     store.overrideSelector(selectAdminOrdersActiveOrderId, order.id);
-    store.overrideSelector(selectAdminOrdersForm, form);
+    store.overrideSelector(adminOrdersFeature.selectForm, {
+      search: { email: '', orderNumber: '', onlyWithoutFulfiller: false },
+      filters: { statuses: [], categories: [] },
+      editor: form,
+    });
     const dispatch = vi.spyOn(store, 'dispatch');
     fixture.destroy();
     fixture = TestBed.createComponent(AdminOrderEditComponent);
@@ -176,9 +185,10 @@ describe('AdminOrderEditComponent', () => {
 
   it('does not reuse a form belonging to another order', () => {
     store.overrideSelector(selectAdminOrdersActiveOrderId, 'another-order');
-    store.overrideSelector(selectAdminOrdersForm, {
-      ...component.formModel(),
-      adminNotes: 'Another order feedback',
+    store.overrideSelector(adminOrdersFeature.selectForm, {
+      search: { email: '', orderNumber: '', onlyWithoutFulfiller: false },
+      filters: { statuses: [], categories: [] },
+      editor: { ...component.formModel(), adminNotes: 'Another order feedback' },
     });
     const dispatch = vi.spyOn(store, 'dispatch');
     fixture.destroy();
@@ -257,9 +267,13 @@ describe('AdminOrderEditComponent', () => {
         expect.objectContaining({
           type: AdminOrdersActions.formChanged.type,
           changes: expect.objectContaining({
-            items: [
-              expect.objectContaining({ imageChange: { operation: 'replace', revision: 0, file } }),
-            ],
+            editor: expect.objectContaining({
+              items: [
+                expect.objectContaining({
+                  imageChange: { operation: 'replace', revision: 0, file },
+                }),
+              ],
+            }),
           }),
         }),
       );

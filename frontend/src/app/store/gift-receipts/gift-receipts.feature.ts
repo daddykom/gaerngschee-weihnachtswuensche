@@ -9,21 +9,21 @@ export const giftReceiptsFeature = createFeature({
     on(GiftReceiptsActions.formChanged, (state, { changes }) => ({
       ...state,
       form: { ...state.form, ...changes },
-      lookup: { status: 'initial' },
+      data: { lookup: { status: 'initial' } },
       receipt: { status: 'initial' },
     })),
     on(GiftReceiptsActions.searchSubmitted, (state) => ({
       ...state,
-      lookup: { status: 'loading' },
+      data: { lookup: { status: 'loading' } },
       receipt: { status: 'initial' },
     })),
     on(GiftReceiptsActions.searchSucceeded, (state, { result }) => ({
       ...state,
-      lookup: { status: 'loaded', result },
+      data: { lookup: { status: 'loaded', result } },
     })),
     on(GiftReceiptsActions.searchFailed, (state, { errorCode }) => ({
       ...state,
-      lookup: { status: 'error', errorCode },
+      data: { lookup: { status: 'error', errorCode } },
     })),
     on(GiftReceiptsActions.receiptRequested, (state) => ({
       ...state,
@@ -39,12 +39,14 @@ export const giftReceiptsFeature = createFeature({
     })),
     on(GiftReceiptsActions.receiptSucceeded, (state, { response }) => ({
       ...state,
-      lookup: { status: 'loaded', result: response },
+      data: { lookup: { status: 'loaded', result: response } },
       receipt: { status: 'saved' },
     })),
     on(GiftReceiptsActions.receiptFailed, (state, { errorCode, result }) => ({
       ...state,
-      lookup: result ? { status: 'loaded', result } : state.lookup,
+      data: {
+        lookup: result ? { status: 'loaded', result } : state.data.lookup,
+      },
       receipt: { status: 'error', errorCode },
     })),
   ),

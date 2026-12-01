@@ -11,6 +11,26 @@ describe('Login', () => {
 
   const initialState = {
     auth: {
+      form: {
+        login: { email: '', password: '' },
+        passwordChange: { newPassword: '', passwordConfirmation: '' },
+      },
+      data: {
+        userId: null,
+        group: null,
+        requiredPasswordReset: false,
+        emailCheckEmail: null,
+        emailCheckYear: null,
+        firstAccess: false,
+        fairgateUserExists: null,
+        fairgateStatus: null,
+        childrenCount: null,
+        adultsCount: null,
+        salutation: null,
+        sessionExpiresAt: null,
+        sessionSecondsRemaining: null,
+        email: null,
+      },
       group: null,
       loading: false,
       emailCheckLoading: false,
@@ -40,8 +60,12 @@ describe('Login', () => {
     store.setState({
       auth: {
         ...initialState.auth,
+        form: {
+          ...initialState.auth.form,
+          login: { email: 'user@example.com', password: 'secret' },
+        },
         emailCheckMode: 'password',
-        emailCheckEmail: 'user@example.com',
+        data: { ...initialState.auth.data, emailCheckEmail: 'user@example.com' },
       },
     });
     fixture.detectChanges();
@@ -81,7 +105,11 @@ describe('Login', () => {
 
   it('dispatches forgot password when the link is clicked', () => {
     store.setState({
-      auth: { ...initialState.auth, emailCheckMode: 'password', emailCheckEmail: '' },
+      auth: {
+        ...initialState.auth,
+        emailCheckMode: 'password',
+        data: { ...initialState.auth.data, emailCheckEmail: '' },
+      },
     });
     fixture.detectChanges();
     const forgotPassword = fixture.nativeElement.querySelector('.forgot-password-link');

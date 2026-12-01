@@ -11,9 +11,9 @@ describe('startReducer', () => {
 
     expect(state).toEqual({
       status: 'loading',
-      sent: null,
       errorCode: null,
       form: { email: 'person@example.com', privacyAccepted: false, language: 'de' },
+      data: { sent: null },
     });
   });
 
@@ -21,18 +21,18 @@ describe('startReducer', () => {
     const state = startReducer(
       {
         status: 'loading',
-        sent: null,
         errorCode: null,
         form: { email: '', privacyAccepted: false, language: 'de' },
+        data: { sent: null },
       },
       StartActions.submitSuccess({ sent: true }),
     );
 
     expect(state).toEqual({
       status: 'success',
-      sent: true,
       errorCode: null,
       form: { email: '', privacyAccepted: false, language: 'de' },
+      data: { sent: true },
     });
   });
 
@@ -40,18 +40,18 @@ describe('startReducer', () => {
     const state = startReducer(
       {
         status: 'loading',
-        sent: null,
         errorCode: null,
         form: { email: '', privacyAccepted: false, language: 'de' },
+        data: { sent: null },
       },
       StartActions.submitFailure({ errorCode: 'CAMPAIGN_CAPACITY_REACHED' }),
     );
 
     expect(state).toEqual({
       status: 'error',
-      sent: false,
       errorCode: 'CAMPAIGN_CAPACITY_REACHED',
       form: { email: '', privacyAccepted: false, language: 'de' },
+      data: { sent: false },
     });
   });
 });

@@ -31,10 +31,13 @@ describe('FulfillerReservationDialog', () => {
           initialState: {
             frontendConfig: {
               ...frontendConfigState,
-              publicConfigs: [
-                { variableName: 'fulfiller_handover_date', value: '17.–19. Dezember 2026' },
-                { variableName: 'fulfiller_handover_location', value: 'Saal A\nHauptstrasse 1' },
-              ],
+              data: {
+                ...frontendConfigState.data,
+                publicConfigs: [
+                  { variableName: 'fulfiller_handover_date', value: '17.–19. Dezember 2026' },
+                  { variableName: 'fulfiller_handover_location', value: 'Saal A\nHauptstrasse 1' },
+                ],
+              },
             },
             fulfillerOrders: fulfillerOrdersState,
           },

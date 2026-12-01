@@ -5,7 +5,7 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { NotificationActions } from '../../../../store/notification/notification.actions';
 import { OrderActions } from '../../../../store/order/order.actions';
-import { selectOrder, selectOrderForm } from '../../../../store/order/order.feature';
+import { orderFeature, selectOrder } from '../../../../store/order/order.feature';
 import { OrderComponent } from './order.component';
 
 describe('OrderComponent', () => {
@@ -22,18 +22,20 @@ describe('OrderComponent', () => {
           initialState: {
             order: {
               status: 'loaded',
-              order: {
-                id: 'order-1',
-                status: 'draft',
-                originalText: 'Meine ursprüngliche Situation',
-                currentText: 'Meine Situation',
-                items: [{ id: 'item-1', status: 'submitted' }],
+              data: {
+                order: {
+                  id: 'order-1',
+                  status: 'draft',
+                  originalText: 'Meine ursprüngliche Situation',
+                  currentText: 'Meine Situation',
+                  items: [{ id: 'item-1', status: 'submitted' }],
+                },
+                year: 2026,
+                fairgateStatus: null,
+                fairgateUserExists: false,
+                childrenCount: 0,
+                adultsCount: 1,
               },
-              year: 2026,
-              fairgateStatus: null,
-              fairgateUserExists: false,
-              childrenCount: 0,
-              adultsCount: 1,
               form: {
                 password: '',
                 passwordConfirmation: '',
@@ -84,7 +86,7 @@ describe('OrderComponent', () => {
   });
 
   it('does not show a personal message column or its content in the wish table', () => {
-    store.overrideSelector(selectOrderForm, {
+    store.overrideSelector(orderFeature.selectForm, {
       ...component.storeForm(),
       items: component.storeForm().items.map((item) => ({
         ...item,
@@ -218,12 +220,14 @@ describe('OrderComponent', () => {
     store.setState({
       order: {
         status: 'loaded',
-        order: null,
-        year: 2026,
-        fairgateStatus: null,
-        fairgateUserExists: false,
-        childrenCount: 0,
-        adultsCount: 1,
+        data: {
+          order: null,
+          year: 2026,
+          fairgateStatus: null,
+          fairgateUserExists: false,
+          childrenCount: 0,
+          adultsCount: 1,
+        },
         form: {
           password: '',
           passwordConfirmation: '',
@@ -259,7 +263,7 @@ describe('OrderComponent', () => {
       ...component.storeForm(),
       items: component.storeForm().items.map((item) => ({ ...item, description: 'A warm coat' })),
     };
-    store.overrideSelector(selectOrderForm, validForm);
+    store.overrideSelector(orderFeature.selectForm, validForm);
     store.refreshState();
     component.formModel.set(validForm);
     fixture.detectChanges();

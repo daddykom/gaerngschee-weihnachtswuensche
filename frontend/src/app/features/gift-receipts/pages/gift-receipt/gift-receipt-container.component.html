@@ -1,6 +1,6 @@
 <app-gift-receipt-view
   [searchForm]="searchForm"
-  [lookup]="lookup()"
+  [lookup]="data().lookup"
   [receiptStatus]="receipt().status"
   (searchSubmitted)="search()"
   (receiptRequested)="receive()"

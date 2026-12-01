@@ -1,6 +1,6 @@
 import { Order } from '../../shared/models/order.model';
 import { OrderActions } from './order.actions';
-import { orderFeature, selectOrderItemFeedback } from './order.feature';
+import { orderFeature, selectOrder, selectOrderItemFeedback } from './order.feature';
 import { initialState } from './order.state';
 
 describe('orderFeature', () => {
@@ -64,7 +64,7 @@ describe('orderFeature', () => {
       }),
     );
 
-    const selected = orderFeature.selectOrder({ order: loaded });
+    const selected = selectOrder({ order: loaded });
     expect(selected?.adminNotes).toBe(orderNotes);
     expect(selected?.items[0].adminNotes).toBe(itemNotes);
     expect(loaded.form.text).toBe('Edited family text');
@@ -83,7 +83,7 @@ describe('orderFeature', () => {
         changes: { description: 'Requester wish text' },
       }),
     );
-    expect(orderFeature.selectOrder({ order: changedItem })).toBe(order);
+    expect(selectOrder({ order: changedItem })).toBe(order);
 
     const saved = orderFeature.reducer(
       changedItem,
@@ -91,8 +91,8 @@ describe('orderFeature', () => {
         result: { order: { ...order, status: 'draft' }, status: 'draft', fairgateUserExists: true },
       }),
     );
-    expect(saved.order?.adminNotes).toBe(orderNotes);
-    expect(saved.order?.items[0].adminNotes).toBe(itemNotes);
+    expect(saved.data.order?.adminNotes).toBe(orderNotes);
+    expect(saved.data.order?.items[0].adminNotes).toBe(itemNotes);
     expect(saved.form).toBe(changedItem.form);
   });
 
@@ -108,7 +108,7 @@ describe('orderFeature', () => {
       saving,
       OrderActions.saveSuccess({ result: { order, status: 'draft', fairgateUserExists: true } }),
     );
-    expect(saved.order).toBe(order);
+    expect(saved.data.order).toBe(order);
     expect(saved.form).toBe(form);
     expect(saved.saveStatus).toBe('success');
   });

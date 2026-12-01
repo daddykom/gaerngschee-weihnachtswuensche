@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   ElementRef,
   inject,
@@ -17,8 +18,8 @@ import { ControlErrorComponent } from '../../../../shared/components/control-err
 import { inputLimits } from '../../../../shared/constants/input-limits';
 import { AuthActions } from '../../../../store/auth/auth.actions';
 import {
+  passwordResetFeature,
   selectPasswordResetLoading,
-  selectPasswordResetResetForm,
 } from '../../../../store/password-reset/password-reset.feature';
 
 @Component({
@@ -35,7 +36,8 @@ export class PasswordResetComponent {
   readonly token = this.route.snapshot.queryParamMap.get('token') ?? '';
   readonly email = this.route.snapshot.queryParamMap.get('email') ?? '';
   readonly loading = this.store.selectSignal(selectPasswordResetLoading);
-  readonly storeForm = this.store.selectSignal(selectPasswordResetResetForm);
+  private readonly formState = this.store.selectSignal(passwordResetFeature.selectForm);
+  readonly storeForm = computed(() => this.formState().reset);
   readonly model = signal({ newPassword: '', passwordConfirmation: '' });
   private readonly newPasswordInput = viewChild<ElementRef<HTMLInputElement>>('newPasswordInput');
   private readonly passwordConfirmationInput = viewChild<ElementRef<HTMLInputElement>>(
@@ -79,7 +81,7 @@ export class PasswordResetComponent {
         changes.passwordConfirmation = currentModel.passwordConfirmation;
       }
       if (Object.keys(changes).length > 0) {
-        this.store.dispatch(AuthActions.passwordResetFormChanged({ changes }));
+        this.store.dispatch(AuthActions.passwordResetFormChanged({ changes: { reset: changes } }));
         previousModel = { ...currentModel };
       }
     });

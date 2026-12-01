@@ -10,7 +10,7 @@ export const emailTestFeature = createFeature({
     on(EmailTestActions.loadSuccess, (state, { templates }) => ({
       ...state,
       status: 'loaded',
-      templates,
+      data: { templates },
       errorCode: null,
       form:
         state.form.template || templates.length === 0
@@ -52,7 +52,7 @@ export const emailTestFeature = createFeature({
 export const {
   name: emailTestFeatureName,
   selectStatus: selectEmailTestStatus,
-  selectTemplates: selectEmailTestTemplates,
   selectForm: selectEmailTestForm,
+  selectData: selectEmailTestData,
   selectErrorCode: selectEmailTestErrorCode,
 } = emailTestFeature;

@@ -5,9 +5,11 @@ export type ConfigRequestStatus = 'initial' | 'loading' | 'success' | 'error';
 export type FrontendConfigForm = Record<string, string | string[]>;
 
 export interface FrontendConfigState {
-  configs: FrontendConfig[];
   form: FrontendConfigForm;
-  publicConfigs: PublicFrontendConfig[];
+  data: {
+    configs: FrontendConfig[];
+    publicConfigs: PublicFrontendConfig[];
+  };
   loadStatus: ConfigRequestStatus;
   saveStatus: ConfigRequestStatus;
   errorCode: string | null;
@@ -16,9 +18,8 @@ export interface FrontendConfigState {
 }
 
 export const initialState: FrontendConfigState = {
-  configs: [],
   form: {},
-  publicConfigs: [],
+  data: { configs: [], publicConfigs: [] },
   loadStatus: 'initial',
   saveStatus: 'initial',
   errorCode: null,

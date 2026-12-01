@@ -13,7 +13,7 @@ export const frontendConfigFeature = createFeature({
     })),
     on(FrontendConfigActions.loadSuccess, (state, { configs }) => ({
       ...state,
-      configs,
+      data: { ...state.data, configs },
       form: configs.reduce<FrontendConfigForm>(
         (form, config) => ({
           ...form,
@@ -30,7 +30,9 @@ export const frontendConfigFeature = createFeature({
     })),
     on(FrontendConfigActions.formChanged, (state, { changes }) => ({
       ...state,
-      form: { ...state.form, ...changes },
+      form: Object.fromEntries(
+        Object.entries({ ...state.form, ...changes }).filter(([, value]) => value !== undefined),
+      ) as FrontendConfigForm,
     })),
     on(FrontendConfigActions.save, (state) => ({
       ...state,
@@ -39,7 +41,7 @@ export const frontendConfigFeature = createFeature({
     })),
     on(FrontendConfigActions.saveSuccess, (state, { configs }) => ({
       ...state,
-      configs,
+      data: { ...state.data, configs },
       form: configs.reduce<FrontendConfigForm>(
         (form, config) => ({
           ...form,
@@ -61,7 +63,7 @@ export const frontendConfigFeature = createFeature({
     })),
     on(FrontendConfigActions.loadPublicSuccess, (state, { configs }) => ({
       ...state,
-      publicConfigs: configs,
+      data: { ...state.data, publicConfigs: configs },
       publicStatus: 'loaded',
       publicErrorCode: null,
     })),
@@ -76,9 +78,8 @@ export const frontendConfigFeature = createFeature({
 export const {
   name: frontendConfigFeatureName,
   reducer: frontendConfigReducer,
-  selectConfigs: selectFrontendConfigs,
-  selectForm: selectFrontendConfigForm,
-  selectPublicConfigs: selectFrontendPublicConfigs,
+  selectForm,
+  selectData,
   selectLoadStatus: selectFrontendConfigLoadStatus,
   selectSaveStatus: selectFrontendConfigSaveStatus,
   selectPublicStatus: selectFrontendPublicConfigStatus,

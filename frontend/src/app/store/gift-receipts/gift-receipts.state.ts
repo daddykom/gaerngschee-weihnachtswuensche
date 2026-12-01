@@ -10,9 +10,13 @@ export type GiftReceiptLookup =
   | { status: 'loaded'; result: GiftReceiptResult }
   | { status: 'error'; errorCode: string };
 
+export interface GiftReceiptData {
+  lookup: GiftReceiptLookup;
+}
+
 export interface GiftReceiptsState {
   form: GiftReceiptForm;
-  lookup: GiftReceiptLookup;
+  data: GiftReceiptData;
   receipt:
     | { status: 'initial' | 'confirming' | 'saving' | 'saved' }
     | { status: 'error'; errorCode: string };
@@ -20,6 +24,6 @@ export interface GiftReceiptsState {
 
 export const initialState: GiftReceiptsState = {
   form: { giftNumber: '' },
-  lookup: { status: 'initial' },
+  data: { lookup: { status: 'initial' } },
   receipt: { status: 'initial' },
 };

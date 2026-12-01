@@ -16,7 +16,12 @@ describe('released public wishes', () => {
       providers: [
         provideMockActions(() => actions$),
         provideMockStore({
-          initialState: { fulfillerOrders: { ...initialState, search: 'coat', category: 'gift' } },
+          initialState: {
+            fulfillerOrders: {
+              ...initialState,
+              form: { ...initialState.form, search: 'coat', category: 'gift' },
+            },
+          },
         }),
         { provide: FulfillerOrdersService, useValue: { list } },
       ],
@@ -41,7 +46,10 @@ describe('released public wishes', () => {
       fulfillerOrdersEffects.reloadReleasedWishesEffect(),
     ).subscribe();
     TestBed.inject(MockStore).setState({
-      fulfillerOrders: { ...initialState, orders: [{ id: 'order-1', items: [item] }] },
+      fulfillerOrders: {
+        ...initialState,
+        data: { orders: [{ id: 'order-1', items: [item] }] },
+      },
     });
     actions$.next(actions.wishStatusesUpdated({ items: [item] }));
     expect(list).toHaveBeenCalledTimes(1);

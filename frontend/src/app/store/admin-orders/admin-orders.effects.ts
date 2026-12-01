@@ -4,6 +4,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import {
   catchError,
+  filter,
   map,
   mergeMap,
   Observable,
@@ -24,11 +25,7 @@ import { QueuedImageTransfer } from '../image-transfers/image-transfers.state';
 import { NavigationActions } from '../navigation/navigation.actions';
 import { NotificationActions } from '../notification/notification.actions';
 import { AdminOrdersActions } from './admin-orders.actions';
-import {
-  selectAdminItemImage,
-  selectAdminOrderCategories,
-  selectAdminOrderStatuses,
-} from './admin-orders.feature';
+import { adminOrdersFeature, selectAdminItemImage } from './admin-orders.feature';
 
 const errorCode = (error: HttpErrorResponse): string =>
   typeof error.error?.error?.code === 'string' ? error.error.error.code : 'REQUEST_FAILED';
@@ -115,8 +112,9 @@ export const adminItemImageErrorEffect = createEffect(
 export const persistAdminOrderStatusesEffect = createEffect(
   (actions$ = inject(Actions)) =>
     actions$.pipe(
-      ofType(AdminOrdersActions.filtersChanged),
-      tap(({ statuses }) => persistAdminOrderStatuses(statuses)),
+      ofType(AdminOrdersActions.formChanged),
+      filter(({ orderId, changes }) => orderId === undefined && changes.filters !== undefined),
+      tap(({ changes }) => persistAdminOrderStatuses(changes.filters!.statuses)),
     ),
   { functional: true, dispatch: false },
 );
@@ -124,13 +122,15 @@ export const persistAdminOrderStatusesEffect = createEffect(
 export const loadAdminOrdersEffect = createEffect(
   (actions$ = inject(Actions), store = inject(Store), service = inject(AdminOrdersService)) =>
     actions$.pipe(
-      ofType(AdminOrdersActions.load, AdminOrdersActions.filtersChanged),
-      withLatestFrom(
-        store.select(selectAdminOrderStatuses),
-        store.select(selectAdminOrderCategories),
+      ofType(AdminOrdersActions.load, AdminOrdersActions.formChanged),
+      filter(
+        (action) =>
+          action.type === AdminOrdersActions.load.type ||
+          (action.orderId === undefined && action.changes.filters !== undefined),
       ),
-      switchMap(([, statuses, categories]) =>
-        service.list(statuses, categories).pipe(
+      withLatestFrom(store.select(adminOrdersFeature.selectForm)),
+      switchMap(([, form]) =>
+        service.list(form.filters.statuses, form.filters.categories).pipe(
           map(({ orders = [] }) => AdminOrdersActions.loadSuccess({ orders })),
           catchError((error: HttpErrorResponse) =>
             of(AdminOrdersActions.loadFailure({ errorCode: errorCode(error) })),
