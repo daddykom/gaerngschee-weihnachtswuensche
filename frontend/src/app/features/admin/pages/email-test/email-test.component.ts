@@ -8,17 +8,13 @@ import { Store } from '@ngrx/store';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ControlErrorComponent } from '../../../../shared/components/control-error/control-error';
 import { inputLimits } from '../../../../shared/constants/input-limits';
+import { EmailTestActions } from '../../../../store/email-test/email-test.actions';
+import { emailTestFeature } from '../../../../store/email-test/email-test.feature';
 import {
   EmailTestField,
   EmailTestForm,
   EmailTestTemplate,
-} from '../../../../shared/services/email-test.service';
-import { EmailTestActions } from '../../../../store/email-test/email-test.actions';
-import {
-  selectEmailTestForm,
-  selectEmailTestStatus,
-  selectEmailTestTemplates,
-} from '../../../../store/email-test/email-test.feature';
+} from '../../../../store/email-test/email-test.state';
 
 @Component({
   selector: 'app-admin-email-test',
@@ -36,9 +32,9 @@ import {
 })
 export class EmailTestComponent {
   private readonly store = inject(Store);
-  private readonly storeForm = this.store.selectSignal(selectEmailTestForm);
-  readonly templates = this.store.selectSignal(selectEmailTestTemplates);
-  readonly status = this.store.selectSignal(selectEmailTestStatus);
+  private readonly storeForm = this.store.selectSignal(emailTestFeature.selectForm);
+  readonly data = this.store.selectSignal(emailTestFeature.selectData);
+  readonly status = this.store.selectSignal(emailTestFeature.selectStatus);
   readonly model = signal<EmailTestForm>({ recipient: '', template: '', parameters: {} });
   readonly form = form(this.model, (schema) => {
     required(schema.recipient);
@@ -72,7 +68,7 @@ export class EmailTestComponent {
   }
 
   selectedTemplate(): EmailTestTemplate | undefined {
-    return this.templates().find((template) => template.id === this.model().template);
+    return this.data().templates.find((template) => template.id === this.model().template);
   }
 
   parameterField(key: string): FieldTree<string> {
@@ -92,7 +88,7 @@ export class EmailTestComponent {
   }
 
   selectTemplate(template: string): void {
-    const definition = this.templates().find((item) => item.id === template);
+    const definition = this.data().templates.find((item) => item.id === template);
     const parameters = (definition?.fields ?? []).reduce<Record<string, string>>(
       (values, field) => ({ ...values, [field.key]: this.parameterValue(field.key) }),
       {},
