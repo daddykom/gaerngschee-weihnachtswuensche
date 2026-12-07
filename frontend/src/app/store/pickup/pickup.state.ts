@@ -13,7 +13,14 @@ export type PickupLookup =
 
 export interface PickupData {
   lookup: PickupLookup;
+  delivery: PickupDelivery;
 }
+
+export type PickupDelivery =
+  | { status: 'initial' }
+  | { status: 'saving' }
+  | { status: 'success'; mailStatus: 'sent' | 'pending' }
+  | { status: 'error'; errorCode: string };
 
 export interface PickupState {
   form: PickupForm;
@@ -22,5 +29,5 @@ export interface PickupState {
 
 export const initialState: PickupState = {
   form: { orderNumber: '', token: null },
-  data: { lookup: { status: 'initial' } },
+  data: { lookup: { status: 'initial' }, delivery: { status: 'initial' } },
 };

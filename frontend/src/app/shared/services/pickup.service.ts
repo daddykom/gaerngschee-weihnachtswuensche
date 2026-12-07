@@ -21,4 +21,24 @@ export class PickupService {
       { withCredentials: true },
     );
   }
+
+  deliverByOrderNumber(
+    orderNumber: string,
+  ): Observable<{ deliveryStatus: 'delivered'; mailStatus: 'sent' | 'pending' }> {
+    return this.http.post<{ deliveryStatus: 'delivered'; mailStatus: 'sent' | 'pending' }>(
+      `${environment.apiUrl}/user/pickups/${encodeURIComponent(orderNumber)}/deliver`,
+      {},
+      { withCredentials: true },
+    );
+  }
+
+  deliverByToken(
+    token: string,
+  ): Observable<{ deliveryStatus: 'delivered'; mailStatus: 'sent' | 'pending' }> {
+    return this.http.post<{ deliveryStatus: 'delivered'; mailStatus: 'sent' | 'pending' }>(
+      `${environment.apiUrl}/user/pickups/token/${encodeURIComponent(token)}/deliver`,
+      {},
+      { withCredentials: true },
+    );
+  }
 }

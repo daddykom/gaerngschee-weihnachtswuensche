@@ -1,10 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
 import { catchError, filter, map, of, switchMap, takeUntil } from 'rxjs';
 import { PickupService } from '../../shared/services/pickup.service';
 import { NotificationActions } from '../notification/notification.actions';
 import { PickupActions } from './pickup.actions';
+import { pickupFeature } from './pickup.feature';
 
 const errorCode = (error: HttpErrorResponse): string =>
   typeof error.error?.error?.code === 'string' ? error.error.error.code : 'REQUEST_FAILED';
@@ -67,9 +69,46 @@ export const showFairgateUnavailableEffect = createEffect(
   { functional: true },
 );
 
+export const deliverPickupEffect = createEffect(
+  (actions$ = inject(Actions), service = inject(PickupService), store = inject(Store)) =>
+    actions$.pipe(
+      ofType(PickupActions.deliveryRequested),
+      switchMap(() => {
+        const form = store.selectSignal(pickupFeature.selectForm)();
+        const request = form.token
+          ? service.deliverByToken(form.token)
+          : service.deliverByOrderNumber(form.orderNumber);
+        return request.pipe(
+          map(({ mailStatus }) => PickupActions.deliverySucceeded({ mailStatus })),
+          catchError((error: HttpErrorResponse) =>
+            of(PickupActions.deliveryFailed({ errorCode: errorCode(error) })),
+          ),
+        );
+      }),
+    ),
+  { functional: true },
+);
+
+export const showPickupDeliveryErrorEffect = createEffect(
+  (actions$ = inject(Actions)) =>
+    actions$.pipe(
+      ofType(PickupActions.deliveryFailed),
+      map(({ errorCode }) =>
+        NotificationActions.show({
+          variant: 'error',
+          titleKey: 'app.pickup.deliveryErrorTitle',
+          messageKey: `app.pickup.errors.${errorCode === 'PICKUP_NOT_READY' ? errorCode : 'REQUEST_FAILED'}`,
+        }),
+      ),
+    ),
+  { functional: true },
+);
+
 export const pickupEffects = {
   searchPickupEffect,
   clearPickupNotificationEffect,
   showPickupSearchErrorEffect,
   showFairgateUnavailableEffect,
+  deliverPickupEffect,
+  showPickupDeliveryErrorEffect,
 };

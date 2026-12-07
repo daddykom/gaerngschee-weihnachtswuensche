@@ -32,4 +32,26 @@ describe('pickupFeature', () => {
     );
     expect(failed.data.lookup).toEqual({ status: 'error', errorCode: 'PICKUP_NOT_FOUND' });
   });
+
+  it('marks a successful delivery without replacing the loaded order', () => {
+    const loaded = pickupFeature.reducer(
+      initialState,
+      PickupActions.searchSucceeded({
+        result: {
+          order: { id: 'order', deliveryStatus: 'ready' },
+        } as never,
+      }),
+    );
+
+    const delivered = pickupFeature.reducer(
+      loaded,
+      PickupActions.deliverySucceeded({ mailStatus: 'sent' }),
+    );
+
+    expect(delivered.data.lookup).toMatchObject({
+      status: 'loaded',
+      result: { order: { id: 'order', deliveryStatus: 'delivered' } },
+    });
+    expect(delivered.data.delivery).toEqual({ status: 'success', mailStatus: 'sent' });
+  });
 });

@@ -85,4 +85,26 @@ test.describe('Pickup route', () => {
     await expectTranslatedText(page.getByRole('alert'), 'app.pickup.fairgateUnavailableTitle');
     await expect(page.getByText('A warm coat')).toBeVisible();
   });
+
+  test('confirms complete delivery and updates the displayed status', async ({ page }) => {
+    await persistRole(page, 'user');
+    await page.route('http://localhost:8083/user/pickups/12', async (route) => {
+      await route.fulfill({ json: result });
+    });
+    await page.route('http://localhost:8083/user/pickups/12/deliver', async (route) => {
+      await route.fulfill({ json: { deliveryStatus: 'delivered', mailStatus: 'sent' } });
+    });
+
+    await page.goto('/user/pickups');
+    await page.getByRole('textbox').fill('12');
+    await page.locator('form').getByRole('button').click();
+    await page.getByRole('button', { name: 'Ausliefern' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Ausliefern' }).click();
+
+    await expectTranslatedText(
+      page.getByText(/Auslieferungsstatus:/),
+      'app.pickup.statuses.delivered',
+    );
+    await expectTranslatedText(page.getByRole('status'), 'app.pickup.alreadyDelivered');
+  });
 });

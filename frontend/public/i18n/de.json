@@ -1115,6 +1115,12 @@
       "campaignYear": "Kampagnenjahr: {{ year }}",
       "client": "Bezüger/in",
       "deliveryStatus": "Auslieferungsstatus",
+      "deliver": "Ausliefern",
+      "cancel": "Abbrechen",
+      "deliverTitle": "Wunschzettel ausliefern",
+      "identityQuestion": "Hast du den Ausweis überprüft?",
+      "alreadyDelivered": "Dieser Wunschzettel wurde bereits ausgeliefert.",
+      "deliveryErrorTitle": "Auslieferung",
       "statuses": {
         "ready": "Bereit zur Abholung",
         "delivered": "Ausgeliefert"
@@ -1132,6 +1138,7 @@
       },
       "errors": {
         "PICKUP_NOT_FOUND": "Im aktuellen Kampagnenjahr wurde kein passender Wunschzettel gefunden.",
+        "PICKUP_NOT_READY": "Der Wunschzettel ist noch nicht vollständig eingetroffen und kann deshalb nicht ausgeliefert werden.",
         "INVALID_PICKUP_LOOKUP": "Die Sucheingabe ist ungültig.",
         "REQUEST_FAILED": "Der Wunschzettel konnte nicht geladen werden. Bitte versuche es erneut."
       }

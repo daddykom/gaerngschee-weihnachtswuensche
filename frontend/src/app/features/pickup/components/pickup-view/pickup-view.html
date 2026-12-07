@@ -43,6 +43,20 @@
       <strong>{{ 'app.pickup.deliveryStatus' | translate }}:</strong>
       {{ 'app.pickup.statuses.' + currentLookup.result.order.deliveryStatus | translate }}
     </p>
+    @if (currentLookup.result.order.deliveryStatus === 'ready') {
+    <div class="gl-cluster">
+      <button
+        mat-flat-button
+        type="button"
+        [disabled]="currentLookup.result.order.items.length === 0"
+        (click)="deliveryRequested.emit()"
+      >
+        {{ 'app.pickup.deliver' | translate }}
+      </button>
+    </div>
+    } @if (currentLookup.result.order.deliveryStatus === 'delivered') {
+    <p role="status">{{ 'app.pickup.alreadyDelivered' | translate }}</p>
+    }
     <ul class="list-as-form gl-stack">
       @for (item of currentLookup.result.order.items; track item.id) {
       <li>

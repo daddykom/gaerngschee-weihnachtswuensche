@@ -42,5 +42,8 @@ interface EmailSenderInterface
     /** @param array<string, mixed> $order */
     public function renderOrderConfirmation(array $order, string $mailStatus): array;
 
+    /** @param array{year: int, orderNumber: int} $order @param list<array{wishNumber: string, title: string, currentDescription: string}> $wishes */
+    public function renderPickupDeliveryNotification(array $order, array $wishes): array;
+
     public function sendStoredEmail(string $recipient, string $subject, string $html, string $text): void;
 }

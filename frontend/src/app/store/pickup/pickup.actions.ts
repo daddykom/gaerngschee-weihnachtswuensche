@@ -1,4 +1,4 @@
-import { createActionGroup, props } from '@ngrx/store';
+import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import { PickupForm } from './pickup.state';
 
 export const PickupActions = createActionGroup({
@@ -10,5 +10,8 @@ export const PickupActions = createActionGroup({
       result: import('../../shared/models/pickup.model').PickupLookupResult;
     }>(),
     'Search Failed': props<{ errorCode: string }>(),
+    'Delivery Requested': emptyProps(),
+    'Delivery Succeeded': props<{ mailStatus: 'sent' | 'pending' }>(),
+    'Delivery Failed': props<{ errorCode: string }>(),
   },
 });

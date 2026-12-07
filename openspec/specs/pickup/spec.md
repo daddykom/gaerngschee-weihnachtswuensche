@@ -108,8 +108,8 @@ Vorgangs eindeutig.
 | Delivery lookup and Fairgate enrichment | ✓ Implemented |
 | Delivery history | ✓ Implemented |
 | Read-only pickup page and QR entry | ✓ Implemented |
-| Pickup confirmation | ✗ Not implemented |
-| Delivery email | ✗ Not implemented |
+| Pickup confirmation | ✓ Implemented |
+| Delivery email | ✓ Implemented |
 | Admin-only undo | ✗ Not implemented |
 
 ## Umsetzungsschritte und aktueller Stand
@@ -135,7 +135,7 @@ Vorgangs eindeutig.
 5. **Auslieferungsbestätigung per E-Mail – offen.**
    HTML-/Klartextvorlage, Übersetzungen, Admin-Testauswahl und gespeicherte
    Wunschdaten für eine Bestätigungsmail werden ergänzt und getestet.
-6. **Auslieferung bestätigen und E-Mail versenden – offen.**
+6. **Auslieferung bestätigen und E-Mail versenden – abgeschlossen.**
    Vollständiger Geschenkeingang, Berechtigungen, atomare Speicherung,
    Idempotenz, Mail-Queue, unmittelbarer Versand und Fairgate-Ausfall werden
    implementiert und integriert getestet.

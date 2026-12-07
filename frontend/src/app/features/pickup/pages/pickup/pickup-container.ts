@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, effect, inject, linkedSignal } from '@angular/core';
 import { form, required, validate } from '@angular/forms/signals';
+import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute } from '@angular/router';
 import { Store } from '@ngrx/store';
+import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { PickupActions } from '../../../../store/pickup/pickup.actions';
 import { pickupFeature } from '../../../../store/pickup/pickup.feature';
 import { PickupViewComponent } from '../../components/pickup-view/pickup-view';
@@ -16,6 +18,7 @@ import { PickupViewComponent } from '../../components/pickup-view/pickup-view';
 export class PickupContainerComponent {
   private readonly store = inject(Store);
   private readonly route = inject(ActivatedRoute);
+  private readonly dialog = inject(MatDialog);
   readonly storeForm = this.store.selectSignal(pickupFeature.selectForm);
   readonly data = this.store.selectSignal(pickupFeature.selectData);
   readonly formModel = linkedSignal(() => this.storeForm());
@@ -58,5 +61,21 @@ export class PickupContainerComponent {
         }),
       );
     }
+  }
+
+  deliver(): void {
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      data: {
+        title: 'app.pickup.deliverTitle',
+        message: 'app.pickup.identityQuestion',
+        confirmLabel: 'app.pickup.deliver',
+        cancelLabel: 'app.pickup.cancel',
+      },
+    });
+    dialogRef.afterClosed().subscribe((confirmed) => {
+      if (confirmed === true) {
+        this.store.dispatch(PickupActions.deliveryRequested());
+      }
+    });
   }
 }
