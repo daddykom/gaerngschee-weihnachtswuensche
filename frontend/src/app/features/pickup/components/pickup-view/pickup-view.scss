@@ -3,8 +3,17 @@
   min-width: 0;
 }
 
+section > p {
+  margin: 0;
+}
+
 .pickup-item {
   border: 1px solid var(--mat-sys-outline);
   padding: var(--gl-space-md);
   overflow-wrap: anywhere;
+
+  > h3,
+  > p {
+    margin: 0;
+  }
 }
