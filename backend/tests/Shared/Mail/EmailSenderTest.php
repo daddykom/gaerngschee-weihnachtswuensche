@@ -34,6 +34,8 @@ final class EmailSenderTest extends TestCase
             $mailer = $this->createMock(MailerInterface::class);
             $mailer->expects(self::once())->method('send')->with(self::callback(static function (Email $email) use ($template): bool {
                 $html = $email->getHtmlBody();
+                self::assertStringNotContainsString('app.mail.', $html, $template);
+                self::assertStringNotContainsString('app.mail.', $email->getTextBody(), $template);
                 foreach (['#f0e2df', '#ffffff', '#f5b6d3', '#212121'] as $color) {
                     self::assertStringContainsString($color, $html, $template);
                 }
