@@ -50,7 +50,7 @@ final class PickupLookupRoutesTest extends TestCase
             new PickupLookupAction(
                 new PickupLookupRepository($pdo),
                 new FrontendConfigRepository($pdo),
-                new class implements FairgateContactProvider {
+                new class () implements FairgateContactProvider {
                     public function hasContactByEmail(string $email, string $membership): bool
                     {
                         return false;

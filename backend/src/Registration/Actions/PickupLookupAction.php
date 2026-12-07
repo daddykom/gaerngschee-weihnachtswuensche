@@ -20,10 +20,9 @@ final class PickupLookupAction
         private readonly ?PickupLookupRepository   $pickups = null,
         private readonly ?FrontendConfigRepository $config = null,
         private readonly ?FairgateContactProvider  $fairgate = null,
-    )
-    {
+    ) {
     }
-    
+
     public function __invoke(ServerRequestInterface $request, ResponseInterface $response, array $args = []): ResponseInterface
     {
         $repository = $this->pickups ?? new PickupLookupRepository(Database::getConnection());
@@ -32,7 +31,7 @@ final class PickupLookupAction
         if (is_string($number) && preg_match('/^[1-9][0-9]{0,9}$/D', $number) === 1 && (int)$number <= 2147483647) {
             $year = ($this->config ?? new FrontendConfigRepository(Database::getConnection()))->findCampaignYear();
             $lookup = $repository->findByOrderNumber($year, (int)$number);
-        } else if (isset($args['token']) && is_string($args['token']) && preg_match('/^[a-f0-9]{64}$/D', $args['token']) === 1) {
+        } elseif (isset($args['token']) && is_string($args['token']) && preg_match('/^[a-f0-9]{64}$/D', $args['token']) === 1) {
             $lookup = $repository->findByToken($args['token']);
             $year = is_array($lookup) ? (int)$lookup['order']['year'] : null;
         } else {

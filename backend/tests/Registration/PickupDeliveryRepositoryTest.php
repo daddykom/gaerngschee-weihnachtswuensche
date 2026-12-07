@@ -54,7 +54,8 @@ final class PickupDeliveryRepositoryTest extends TestCase
         $this->insertOrder($pdo, 'order-1', 'client-1', 'client@example.com', 'ready_for_pickup');
         $this->insertItem($pdo, 'item-1', 'order-1', 1, 'Coat', 'Warm coat');
         $repository = new PickupDeliveryRepository($pdo);
-        $first = $repository->deliverByOrderNumber(2026, 12, 'staff-1', $this->message(...), static function (array $email): void {});
+        $first = $repository->deliverByOrderNumber(2026, 12, 'staff-1', $this->message(...), static function (array $email): void {
+        });
         $second = $repository->deliverByOrderNumber(
             2026,
             12,
@@ -79,7 +80,8 @@ final class PickupDeliveryRepositoryTest extends TestCase
 
         $this->expectException(PickupDeliveryException::class);
         $this->expectExceptionMessage('PICKUP_NOT_READY');
-        (new PickupDeliveryRepository($pdo))->deliverByOrderNumber(2026, 12, 'staff-1', $this->message(...), static function (array $email): void {});
+        (new PickupDeliveryRepository($pdo))->deliverByOrderNumber(2026, 12, 'staff-1', $this->message(...), static function (array $email): void {
+        });
     }
 
     public function testKeepsTheConfirmationQueuedWhenImmediateSendingFails(): void
@@ -133,7 +135,8 @@ final class PickupDeliveryRepositoryTest extends TestCase
             12,
             'staff-1',
             $this->message(...),
-            static function (array $email): void {},
+            static function (array $email): void {
+            },
         );
 
         self::assertSame('sent', $redelivery['mailStatus']);

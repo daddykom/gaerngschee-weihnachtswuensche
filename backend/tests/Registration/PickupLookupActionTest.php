@@ -44,7 +44,7 @@ final class PickupLookupActionTest extends TestCase
 
     public function testLooksUpByConfiguredCampaignYearAndReturnsFairgateName(): void
     {
-        $action = $this->action(new class implements FairgateContactProvider {
+        $action = $this->action(new class () implements FairgateContactProvider {
             public function hasContactByEmail(string $email, string $membership): bool
             {
                 return true;
@@ -70,7 +70,7 @@ final class PickupLookupActionTest extends TestCase
 
     public function testLooksUpByQrTokenWithoutUsingTheConfiguredYear(): void
     {
-        $action = $this->action(new class implements FairgateContactProvider {
+        $action = $this->action(new class () implements FairgateContactProvider {
             public function hasContactByEmail(string $email, string $membership): bool
             {
                 return false;
@@ -94,7 +94,7 @@ final class PickupLookupActionTest extends TestCase
 
     public function testFairgateFailureDoesNotHideTheOrder(): void
     {
-        $action = $this->action(new class implements FairgateContactProvider {
+        $action = $this->action(new class () implements FairgateContactProvider {
             public function hasContactByEmail(string $email, string $membership): bool
             {
                 throw new \RuntimeException('Fairgate unavailable');
@@ -117,7 +117,7 @@ final class PickupLookupActionTest extends TestCase
 
     public function testRejectsInvalidAndUnknownLookups(): void
     {
-        $action = $this->action(new class implements FairgateContactProvider {
+        $action = $this->action(new class () implements FairgateContactProvider {
             public function hasContactByEmail(string $email, string $membership): bool
             {
                 return false;
