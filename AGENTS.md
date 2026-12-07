@@ -40,6 +40,8 @@ gaerngschee/
 - [openspec/specs/registrations/spec.md](./openspec/specs/registrations/spec.md) - Anmeldungen
 - [openspec/specs/donations/spec.md](./openspec/specs/donations/spec.md) - Erfüllung einzelner Weihnachtswünsche
 - [openspec/specs/gift-receipts/spec.md](./openspec/specs/gift-receipts/spec.md) - Geschenkeingang und Vorbereitung der Abholfreigabe
+- [openspec/specs/pickup/spec.md](./openspec/specs/pickup/spec.md) - Auslieferung und Rücknahme
+- [openspec/specs/agents-md-workflow/spec.md](./openspec/specs/agents-md-workflow/spec.md) - Arbeitsablauf für schrittweise Änderungen
 - [openspec/specs/admin-statistics/spec.md](./openspec/specs/admin-statistics/spec.md) - Aktionsweite Admin-Kennzahlen
 - [openspec/specs/platform/spec.md](./openspec/specs/platform/spec.md) - PWA, i18n, a11y
 - [documents/frontend-conventions.md](./documents/frontend-conventions.md) - Angular-Konventionen
@@ -440,6 +442,26 @@ Du bemerkst, dass dein generierter Code geändert wurde. Frage:
 ### 3a. Keine Commits durch Agenten
 
 Agenten dürfen niemals selbstständig Git-Commits erstellen oder bestehende Commits ändern. Dazu gehören insbesondere `git commit`, `git commit --amend`, Rebases, Merges und Pushes. Änderungen bleiben im Arbeitsverzeichnis; das Committen übernimmt ausschliesslich der Benutzer.
+
+---
+
+### 3b. Schrittweise Umsetzung mit Haltepunkten
+
+Grössere fachliche Änderungen werden in unabhängig prüfbare Schritte aufgeteilt.
+Pro Schritt gilt:
+
+1. nur den vereinbarten Umfang umsetzen,
+2. die betroffenen Testebenen auswählen und die relevanten Tests ausführen,
+3. Änderungen, Prüfergebnis und verbleibende Schritte zusammenfassen,
+4. auf Prüfung, Commit und ausdrückliche Freigabe des Benutzers warten.
+
+Der Agent beginnt den nächsten Schritt nicht selbstständig. Der Benutzer
+erstellt den Commit nach der Prüfung. Produktionssysteme und
+Produktionsdatenbanken werden ohne ausdrückliche Freigabe weder aufgerufen
+noch verändert.
+
+Für die Abholfunktion ist die verbindliche Reihenfolge in
+`openspec/specs/pickup/spec.md` dokumentiert.
 
 ---
 
