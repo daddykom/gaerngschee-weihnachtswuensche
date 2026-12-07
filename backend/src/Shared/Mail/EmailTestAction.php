@@ -71,6 +71,13 @@ final class EmailTestAction
             ['key' => 'pickupDate', 'type' => 'text', 'required' => false],
             ['key' => 'pickupLocation', 'type' => 'textarea', 'required' => false],
         ]],
+        'order-pickup-confirmation' => ['fields' => [
+            ['key' => 'year', 'type' => 'number', 'required' => true],
+            ['key' => 'orderNumber', 'type' => 'number', 'required' => true],
+            ['key' => 'wishNumber', 'type' => 'text', 'required' => true],
+            ['key' => 'wishTitle', 'type' => 'text', 'required' => true],
+            ['key' => 'wishDescription', 'type' => 'textarea', 'required' => true],
+        ]],
         'order-confirmation-saved' => ['fields' => [
             ['key' => 'year', 'type' => 'number', 'required' => true],
             ['key' => 'loginUrl', 'type' => 'url', 'required' => true],
@@ -139,7 +146,7 @@ final class EmailTestAction
     /** @param array<string, mixed> $parameters */
     private function validateParameters(string $template, array $parameters): void
     {
-        if (in_array($template, ['order-ready-for-pickup', 'order-confirmation-definitive'], true)) {
+        if (in_array($template, ['order-ready-for-pickup', 'order-pickup-confirmation', 'order-confirmation-definitive'], true)) {
             foreach (['year', 'orderNumber'] as $key) {
                 $value = $parameters[$key] ?? null;
                 if ((!is_string($value) && !is_int($value))

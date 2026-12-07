@@ -14,7 +14,7 @@ export const loginEffect = createEffect(
   (actions$ = inject(Actions), authService = inject(AuthService)) =>
     actions$.pipe(
       ofType(AuthActions.login),
-      exhaustMap(({ email, password }) =>
+      exhaustMap(({ email, password, returnUrl }) =>
         authService.login(email, password).pipe(
           map(({ user, group, requiredPasswordReset }) =>
             AuthActions.loginSuccess({
@@ -22,6 +22,7 @@ export const loginEffect = createEffect(
               group,
               requiredPasswordReset,
               email: user.email || email,
+              returnUrl,
             }),
           ),
           catchError((error: HttpErrorResponse) =>
@@ -159,15 +160,16 @@ export const navigateOnLoginSuccessEffect = createEffect(
   (actions$ = inject(Actions)) =>
     actions$.pipe(
       ofType(AuthActions.loginSuccess),
-      map(({ requiredPasswordReset, group }) =>
+      map(({ requiredPasswordReset, group, returnUrl }) =>
         NavigationActions.navigate({
           target: requiredPasswordReset
             ? '/password-change'
-            : group === 'wunschbesteller'
-              ? '/bestellung'
-              : group === 'wunscherfueller'
-                ? '/erfuellen'
-                : '/admin/overview',
+            : (returnUrl ??
+              (group === 'wunschbesteller'
+                ? '/bestellung'
+                : group === 'wunscherfueller'
+                  ? '/erfuellen'
+                  : '/admin/overview')),
         }),
       ),
     ),

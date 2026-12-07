@@ -16,11 +16,13 @@ final class FulfillerReminderMigrationTest extends TestCase
     public function testAddsAdminOnlyTextareaAndUniqueDailyDeliveryLog(): void
     {
         $pdo = TestDatabase::create();
-        $adapter = new SQLiteAdapter([]);
+        $adapter = new SQLiteAdapter(['adapter' => 'sqlite']);
         $adapter->setConnection($pdo);
         $migration = new \AddFulfillerReminderSchedule('development', 20261117224627);
         $migration->setAdapter($adapter);
+        $migration->setMigratingUp(true);
         $migration->up();
+        self::assertTrue($adapter->hasTable('fulfiller_reminder_deliveries'));
         $config = new FrontendConfigRepository($pdo);
         $field = $config->findVisibleForGroup('admin')[0];
         self::assertSame('fulfiller_reminder_dates', $field['variableName']);
@@ -38,7 +40,10 @@ final class FulfillerReminderMigrationTest extends TestCase
         } catch (\PDOException $exception) {
             self::assertStringContainsString('UNIQUE', $exception->getMessage());
         }
-        $migration->down();
+        $downMigration = new \AddFulfillerReminderSchedule('development', 20261117224627);
+        $downMigration->setAdapter($adapter);
+        $downMigration->setMigratingUp(false);
+        $downMigration->down();
         self::assertNull($config->findValueByVariableName('fulfiller_reminder_dates'));
         self::assertFalse($adapter->hasTable('fulfiller_reminder_deliveries'));
     }

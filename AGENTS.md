@@ -40,6 +40,8 @@ gaerngschee/
 - [openspec/specs/registrations/spec.md](./openspec/specs/registrations/spec.md) - Anmeldungen
 - [openspec/specs/donations/spec.md](./openspec/specs/donations/spec.md) - Erfüllung einzelner Weihnachtswünsche
 - [openspec/specs/gift-receipts/spec.md](./openspec/specs/gift-receipts/spec.md) - Geschenkeingang und Vorbereitung der Abholfreigabe
+- [openspec/specs/pickup/spec.md](./openspec/specs/pickup/spec.md) - Auslieferung und Rücknahme
+- [openspec/specs/agents-md-workflow/spec.md](./openspec/specs/agents-md-workflow/spec.md) - Arbeitsablauf für schrittweise Änderungen
 - [openspec/specs/admin-statistics/spec.md](./openspec/specs/admin-statistics/spec.md) - Aktionsweite Admin-Kennzahlen
 - [openspec/specs/platform/spec.md](./openspec/specs/platform/spec.md) - PWA, i18n, a11y
 - [documents/frontend-conventions.md](./documents/frontend-conventions.md) - Angular-Konventionen
@@ -217,6 +219,7 @@ versendet die Nachricht mit den beim Speichern übernommenen Wunschtexten.
 | `order-confirmation-definitive.html.twig` | Annahme aller Wünsche, Abholdatum/-zeit und mehrzeiliger Abholort sowie Hinweis auf die spätere QR-E-Mail | `ORDER.year`, `ORDER.orderNumber`, `PICKUP_DATE`, `PICKUP_LOCATION`, `LOGO_CID`; Abholdaten aus `pickup_date` und `pickup_location`; Admin-Testparameter: `year`, `orderNumber`, optional `pickupDate` (Text), `pickupLocation` (Textarea), leere Testwerte verwenden die Konfiguration |
 | `order-confirmation-changes_requested.html.twig` | Aufforderung zur Prüfung und erneuten Einreichung der aktuellen Texte, mit allgemeinen und wunschbezogenen Rückmeldungen in HTML und Klartext | `ORDER.year`, `ORDER.loginUrl`, optional `ORDER.adminNotes`, `ORDER.orderNumber`, `ORDER.items[]` mit `publicationStatus` (Fallback `status`), `adminNotes`, `currentTitle`, optional `wishNumber` oder `itemNumber` (ohne Nummer: Position im Wunschzettel); Admin-Testparameter: `year`, `loginUrl`, optional `orderFeedback`, `wishNumber`, `wishTitle`, `wishFeedback` |
 | `order-ready-for-pickup.html.twig` | Abholbenachrichtigung im Layout der Registrierungs-E-Mail, mit Abholdatum/-zeit und mehrzeiligem Abholort aus der Konfiguration, eingebettetem QR-PNG und Link auf dasselbe PNG | `ORDER.year`, `ORDER.orderNumber`, `PICKUP_DATE` (Konfiguration `pickup_date`), `PICKUP_LOCATION` (Konfiguration `pickup_location`), `QR_DATA_URI`, `QR_IMAGE_URL`, `LOGO_CID` (Farben über das globale `EMAIL_THEME`); Admin-Testparameter: `year`, `orderNumber`, optional `pickupDate` (Text) und `pickupLocation` (Textarea); leere Testwerte verwenden die Konfiguration |
+| `order-pickup-confirmation.html.twig` | Bestätigung nach der tatsächlichen Auslieferung mit allen ausgelieferten Wünschen, vollständiger Wunschnummer, aktuellem Titel und mehrzeiliger aktueller Beschreibung | `ORDER.year`, `ORDER.orderNumber`, `WISHES[]` mit `wishNumber`, `title`, `currentDescription`, `LOGO_CID`; Admin-Testparameter: `year`, `orderNumber`, `wishNumber`, `wishTitle`, `wishDescription` |
 
 Alle aufgeführten Vorlagen verwenden die zentrale `EMAIL_THEME`-Palette:
 Seitenhintergrund `#f0e2df`, weisse Inhaltsflächen, rosa Header `#f5b6d3`,
@@ -440,6 +443,34 @@ Du bemerkst, dass dein generierter Code geändert wurde. Frage:
 ### 3a. Keine Commits durch Agenten
 
 Agenten dürfen niemals selbstständig Git-Commits erstellen oder bestehende Commits ändern. Dazu gehören insbesondere `git commit`, `git commit --amend`, Rebases, Merges und Pushes. Änderungen bleiben im Arbeitsverzeichnis; das Committen übernimmt ausschliesslich der Benutzer.
+
+---
+
+### 3b. Schrittweise Umsetzung mit Haltepunkten
+
+Grössere fachliche Änderungen werden in unabhängig prüfbare Schritte aufgeteilt.
+Pro Schritt gilt:
+
+1. nur den vereinbarten Umfang umsetzen,
+2. die betroffenen Testebenen auswählen und die relevanten Tests ausführen,
+3. Änderungen, Prüfergebnis und verbleibende Schritte zusammenfassen,
+4. auf Prüfung, Commit und ausdrückliche Freigabe des Benutzers warten.
+
+Der Agent beginnt den nächsten Schritt nicht selbstständig. Der Benutzer
+erstellt den Commit nach der Prüfung. Produktionssysteme und
+Produktionsdatenbanken werden ohne ausdrückliche Freigabe weder aufgerufen
+noch verändert.
+
+Für die Abholfunktion ist die verbindliche Reihenfolge in
+`openspec/specs/pickup/spec.md` dokumentiert.
+
+Jede Abschlussmeldung nennt zusätzlich:
+
+- den aktuell abgeschlossenen Schritt in ausgeschriebener Form,
+- die konkrete empfohlene Commit-Message,
+- die bereits abgeschlossenen Schritte,
+- alle noch offenen Schritte mit ihrem vollständigen Inhalt,
+- Tests, die ausgeführt oder begründet nicht ausgeführt wurden.
 
 ---
 

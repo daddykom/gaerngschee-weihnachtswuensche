@@ -85,6 +85,11 @@ final class RecordingEmailSender implements EmailSenderInterface
         return ['subject' => 'subject', 'html' => json_encode($order, JSON_THROW_ON_ERROR), 'text' => 'text'];
     }
 
+    public function renderPickupDeliveryNotification(array $order, array $wishes): array
+    {
+        return ['subject' => 'delivery', 'html' => json_encode([$order, $wishes], JSON_THROW_ON_ERROR), 'text' => 'delivery'];
+    }
+
     public function renderDeliveryNotification(array $order, string $deliveryUrl, string $qrDataUri): array
     {
         return ['subject' => 'delivery', 'html' => $qrDataUri . $deliveryUrl, 'text' => $deliveryUrl];

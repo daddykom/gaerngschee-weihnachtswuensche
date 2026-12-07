@@ -18,7 +18,8 @@ final class EmailSenderTest extends TestCase
             'client-order', 'fulfiller-reservation', 'fulfiller-reservation-confirmation',
             'fulfiller-reminder', 'fairgate-registration-required', 'fairgate-registration-available',
             'user-created', 'user-email-changed', 'password-reset', 'order-ready-for-pickup',
-            'order-confirmation-saved', 'order-confirmation-definitive', 'order-confirmation-changes_requested',
+            'order-pickup-confirmation', 'order-confirmation-saved', 'order-confirmation-definitive',
+            'order-confirmation-changes_requested',
         ];
         $parameters = [
             'loginUrl' => 'https://example.com/login', 'campaignYear' => 2026,
@@ -33,6 +34,8 @@ final class EmailSenderTest extends TestCase
             $mailer = $this->createMock(MailerInterface::class);
             $mailer->expects(self::once())->method('send')->with(self::callback(static function (Email $email) use ($template): bool {
                 $html = $email->getHtmlBody();
+                self::assertStringNotContainsString('app.mail.', $html, $template);
+                self::assertStringNotContainsString('app.mail.', $email->getTextBody(), $template);
                 foreach (['#f0e2df', '#ffffff', '#f5b6d3', '#212121'] as $color) {
                     self::assertStringContainsString($color, $html, $template);
                 }
@@ -47,6 +50,36 @@ final class EmailSenderTest extends TestCase
                 $parameters,
             );
         }
+    }
+
+    public function testPickupDeliveryConfirmationContainsAllWishesInHtmlAndPlainText(): void
+    {
+        $sender = new EmailSender($this->createMock(MailerInterface::class), 'noreply@example.com', 'Gärngschee');
+        $message = $sender->renderPickupDeliveryNotification(
+            ['year' => 2026, 'orderNumber' => 12],
+            [
+                [
+                    'wishNumber' => '12-1',
+                    'title' => 'Edited coat title',
+                    'currentDescription' => "Warm coat\nSize M",
+                ],
+                [
+                    'wishNumber' => '12-2',
+                    'title' => 'Edited book title',
+                    'currentDescription' => 'Picture book',
+                ],
+            ],
+        );
+
+        self::assertSame('Deine Geschenke wurden ausgeliefert', $message['subject']);
+        foreach ([$message['html'], $message['text']] as $body) {
+            foreach (['2026', '12', '12-1', 'Edited coat title', 'Warm coat', 'Size M', '12-2', 'Edited book title', 'Picture book'] as $expected) {
+                self::assertStringContainsString($expected, $body);
+            }
+            self::assertStringNotContainsString('app.mail.', $body);
+        }
+        self::assertStringContainsString("Warm coat<br />\nSize M", $message['html']);
+        self::assertStringContainsString("Warm coat\nSize M", $message['text']);
     }
 
     public function testAdminCanSendTheFulfillerReleaseTemplate(): void

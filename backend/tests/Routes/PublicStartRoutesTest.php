@@ -226,6 +226,10 @@ final class PublicStartRoutesTest extends TestCase
                     {
                         return [];
                     }
+                    public function renderPickupDeliveryNotification(array $order, array $wishes): array
+                    {
+                        return [];
+                    }
                     public function renderDeliveryNotification(array $order, string $deliveryUrl, string $qrDataUri): array
                     {
                         return [];
@@ -274,6 +278,10 @@ final class PublicStartRoutesTest extends TestCase
                 }
 
                 public function renderOrderConfirmation(array $order, string $mailStatus): array
+                {
+                    return [];
+                }
+                public function renderPickupDeliveryNotification(array $order, array $wishes): array
                 {
                     return [];
                 }

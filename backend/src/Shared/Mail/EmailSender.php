@@ -298,6 +298,29 @@ final class EmailSender implements EmailSenderInterface
         ];
     }
 
+    /** @param array{year: int, orderNumber: int} $order @param list<array{wishNumber: string, title: string, currentDescription: string}> $wishes */
+    public function renderPickupDeliveryNotification(array $order, array $wishes): array
+    {
+        if ($this->translator instanceof LocaleAwareInterface) {
+            $this->translator->setLocale('de');
+        }
+        if ($order['year'] < 1 || $order['orderNumber'] < 1 || $wishes === []) {
+            throw new \InvalidArgumentException('Invalid pickup delivery data.');
+        }
+
+        $html = $this->twig->render('order-pickup-confirmation.html.twig', [
+            'ORDER' => $order,
+            'WISHES' => $wishes,
+            'LOGO_CID' => 'cid:' . self::LOGO_CID,
+        ]);
+
+        return [
+            'subject' => $this->translator->trans('app.mail.pickupConfirmation.subject', [], null, 'de'),
+            'html' => $html,
+            'text' => $this->plainText($html, true),
+        ];
+    }
+
     /** @param array<string, mixed> $parameters */
     public function sendTestEmail(string $recipient, string $template, array $parameters): void
     {
@@ -346,6 +369,14 @@ final class EmailSender implements EmailSenderInterface
                     'pickupLocation' => (string) ($parameters['pickupLocation'] ?? ''),
                 ], static fn (string $value): bool => trim($value) !== ''),
             ], (new PickupCodeService())->create()['token']),
+            'order-pickup-confirmation' => $this->renderPickupDeliveryNotification([
+                'year' => (int) $parameters['year'],
+                'orderNumber' => (int) $parameters['orderNumber'],
+            ], [[
+                'wishNumber' => (string) $parameters['wishNumber'],
+                'title' => (string) $parameters['wishTitle'],
+                'currentDescription' => (string) $parameters['wishDescription'],
+            ]]),
             default => $this->renderOrderTest($template, $parameters),
         };
 

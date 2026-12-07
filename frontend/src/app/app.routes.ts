@@ -1,7 +1,12 @@
 import { Routes } from '@angular/router';
+import { provideEffects } from '@ngrx/effects';
+import { provideState } from '@ngrx/store';
 import { clientLoginGuard } from './features/auth/guards/client-login.guard';
 import { publicConfigurationResolver } from './features/public-configuration/public-configuration.resolver';
 import { groupGuard } from './shared/guards/group.guard';
+import { pickupAccessGuard } from './shared/guards/pickup-access.guard';
+import { pickupEffects } from './store/pickup/pickup.effects';
+import { pickupFeature } from './store/pickup/pickup.feature';
 
 export const appRoutes: Routes = [
   {
@@ -29,6 +34,21 @@ export const appRoutes: Routes = [
         canActivate: [groupGuard(['user', 'admin'])],
         loadChildren: () =>
           import('./features/gift-receipts/gift-receipts.routes').then((m) => m.giftReceiptRoutes),
+      },
+      {
+        path: 'user/pickups',
+        canActivate: [groupGuard(['user', 'admin'])],
+        loadChildren: () => import('./features/pickup/pickup.routes').then((m) => m.pickupRoutes),
+      },
+      {
+        path: 'abholung/:token',
+        canActivate: [pickupAccessGuard],
+        providers: [provideState(pickupFeature), provideEffects(pickupEffects)],
+        data: { pageTitle: 'app.pickup.title' },
+        loadComponent: () =>
+          import('./features/pickup/pages/pickup/pickup-container').then(
+            (m) => m.PickupContainerComponent,
+          ),
       },
       {
         path: 'user/profile',

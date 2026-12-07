@@ -45,6 +45,23 @@ Unterstuetzte Sprache fuer `/public/start`: `de`.
 
 Mögliche Gruppen werden durch das Backend validiert und umfassen `admin`, `user`, `wunschbesteller` und `wunscherfueller`. Die Berechtigungen der jeweiligen Route sind in der Tabelle angegeben.
 
+## Auslieferung
+
+| Methode | Pfad | Action | Authentifizierung | Request Body |
+| --- | --- | --- | --- | --- |
+| `GET` | `/user/pickups/{orderNumber}` | `PickupLookupAction` | `AuthMiddleware`, Gruppe `admin` oder `user` | keiner |
+| `GET` | `/user/pickups/token/{token}` | `PickupLookupAction` | `AuthMiddleware`, Gruppe `admin` oder `user` | keiner |
+| `POST` | `/user/pickups/{orderNumber}/deliver` | `PickupDeliveryAction` | `AuthMiddleware`, Gruppe `admin` oder `user` | leer |
+| `POST` | `/user/pickups/token/{token}/deliver` | `PickupDeliveryAction` | `AuthMiddleware`, Gruppe `admin` oder `user` | leer |
+| `POST` | `/user/pickups/{orderNumber}/undo` | `PickupUndoAction` | `AuthMiddleware`, Gruppe `admin` | leer |
+| `POST` | `/user/pickups/token/{token}/undo` | `PickupUndoAction` | `AuthMiddleware`, Gruppe `admin` | leer |
+
+Die Nummernsuche verwendet ausschliesslich das konfigurierte Kampagnenjahr.
+Die Token-Suche löst den bereits versandten QR-Token unabhängig vom Jahr auf.
+Fairgate liefert den optionalen Vor- und Nachnamen. Bei einem Fairgate-Fehler
+bleibt die Wunschzettelantwort erfolgreich, enthält aber
+`fairgateAvailable: false` und keinen Namen.
+
 ## Fairgate
 
 | Methode | Pfad | Action | Authentifizierung | Request Body |

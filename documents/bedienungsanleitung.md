@@ -162,7 +162,8 @@ Wenn für das Konto ein Passwortwechsel erforderlich ist, wird zuerst die Seite
 ### Bestellung suchen
 
 1. Die Seite **Auslieferung** öffnen.
-2. Die E-Mail-Adresse des Klienten eingeben.
+2. Die Wunschzettelnummer eingeben oder den persönlichen QR-Code mit der
+   normalen Kamera des Mobiltelefons scannen.
 3. **Bestellung suchen** auswählen.
 4. Die angezeigte Bestellung und die Personendaten prüfen.
 
@@ -177,28 +178,29 @@ versandt** besitzt.
 
 1. Die Bestellung suchen oder den persönlichen Auslieferungslink öffnen.
 2. Die Identität des Klienten prüfen.
-3. **Ausliefern** auswählen.
-4. Bei der Sicherheitsabfrage bestätigen, dass der Ausweis geprüft wurde.
+3. Prüfen, dass alle Geschenke des Wunschzettels eingetroffen sind.
+4. **Ausliefern** auswählen und die Sicherheitsabfrage bestätigen.
 
-Bei einem persönlichen Auslieferungslink ist keine zusätzliche Bestätigung der
-Identitätsprüfung erforderlich.
+Die QR-URL öffnet nur den passenden Wunschzettel. Die Auslieferung wird nicht
+automatisch ausgelöst. Eine Teilabholung ist nicht möglich; es wird immer der
+vollständige Wunschzettel ausgeliefert.
 
 Nach erfolgreicher Auslieferung erhält die Bestellung den Status
 **Ausgeliefert**.
 
 ### Auslieferung rückgängig machen
 
-Wenn die Bestellung bereits als **Ausgeliefert** markiert ist, kann die
-Auslieferung über **Rückgängig machen** zurückgesetzt werden.
+Wenn die Bestellung bereits als **Ausgeliefert** markiert ist, kann ein
+Administrator die Auslieferung über **Rückgängig machen** zurücksetzen.
 
 1. Die Bestellung suchen.
 2. **Rückgängig machen** auswählen.
 3. Die Sicherheitsabfrage bestätigen.
 
-Das Rückgängigmachen steht Mitarbeitenden und Administratoren zur Verfügung,
-also den Benutzergruppen `user` und `admin`. Ein Klient kann über den
-persönlichen Auslieferungslink nur die Auslieferung bestätigen, nicht aber eine
-bereits erfolgte Auslieferung rückgängig machen.
+Das Rückgängigmachen steht ausschließlich der Benutzergruppe `admin` zur
+Verfügung. Die Rücknahme erzeugt keine E-Mail. Danach kann der vollständige
+Wunschzettel erneut ausgeliefert werden; dabei wird eine neue
+Bestätigungsmail versendet.
 
 ### Eigenes Konto und Passwort
 

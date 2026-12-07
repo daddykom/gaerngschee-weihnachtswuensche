@@ -70,6 +70,35 @@ AGENTS.md serves as an index document that links to:
 
 ## Requirements
 
+### Requirement: Stepwise implementation with review gates
+
+Larger feature changes SHALL be divided into independently reviewable steps.
+Each step SHALL be limited to its agreed scope, followed by the relevant
+verification, a summary of changes and test results, and a stop for user
+review. The agent SHALL wait for the user's explicit approval before starting
+the next step.
+
+The user SHALL create the commit after reviewing a completed step. Agents
+MUST NOT create commits, and MUST NOT access or modify production systems or
+production databases without explicit user permission.
+
+Each completion report SHALL state the completed step in full, provide a
+suggested commit message, list completed steps, and describe every remaining
+step in full. It SHALL also state which tests were run and which relevant
+tests were not run with the reason.
+
+The pickup feature uses the following sequence:
+
+1. document the workflow and the agreed pickup rules;
+2. add persistent delivery and undo data;
+3. implement protected lookup by order number or QR URL and tolerant Fairgate
+   enrichment;
+4. implement the read-only pickup page and QR URL entry point;
+5. prepare the delivery confirmation email;
+6. implement delivery confirmation and queued/immediate email delivery;
+7. implement admin-only undo and repeat delivery;
+8. perform end-to-end acceptance and complete the documentation.
+
 ### Requirement: AGENTS.md is an index document
 AGENTS.md SHALL serve as an index that links to relevant documentation files rather than containing full content.
 
