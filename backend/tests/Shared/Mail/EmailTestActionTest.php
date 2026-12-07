@@ -47,6 +47,10 @@ final class EmailTestActionTest extends TestCase
         $review = array_values(array_filter($body['templates'], static fn (array $template): bool => $template['id'] === 'order-confirmation-changes_requested'))[0];
         self::assertSame(['year', 'loginUrl', 'orderFeedback', 'wishNumber', 'wishTitle', 'wishFeedback'], array_column($review['fields'], 'key'));
         self::assertSame([true, true, false, false, false, false], array_column($review['fields'], 'required'));
+        $delivery = array_values(array_filter($body['templates'], static fn (array $template): bool => $template['id'] === 'order-pickup-confirmation'))[0];
+        self::assertSame(['year', 'orderNumber', 'wishNumber', 'wishTitle', 'wishDescription'], array_column($delivery['fields'], 'key'));
+        self::assertSame(['number', 'number', 'text', 'text', 'textarea'], array_column($delivery['fields'], 'type'));
+        self::assertSame([true, true, true, true, true], array_column($delivery['fields'], 'required'));
     }
 
     public function testRejectsInvalidEmailTestDataBeforeSending(): void
@@ -82,7 +86,34 @@ final class EmailTestActionTest extends TestCase
 
     public static function invalidPickupParameters(): array
     {
-        return [[[]], [['year' => '2026']], [['year' => '2026', 'orderNumber' => '0']], [['year' => '-1', 'orderNumber' => '12']], [['year' => '2026', 'orderNumber' => '12.3']], [['year' => '2026', 'orderNumber' => str_repeat('9', 30)]], [['year' => true, 'orderNumber' => '12']], [['year' => '2026', 'orderNumber' => '12', 'pickupDate' => []]], [['year' => '2026', 'orderNumber' => '12', 'pickupLocation' => []]]];
+        return [
+            [[]],
+            [['year' => '2026']],
+            [['year' => '2026', 'orderNumber' => '0']],
+            [['year' => '-1', 'orderNumber' => '12']],
+            [['year' => '2026', 'orderNumber' => '12.3']],
+            [['year' => '2026', 'orderNumber' => str_repeat('9', 30)]],
+            [['year' => true, 'orderNumber' => '12']],
+            [['year' => '2026', 'orderNumber' => '12', 'pickupDate' => []]],
+            [['year' => '2026', 'orderNumber' => '12', 'pickupLocation' => []]],
+        ];
+    }
+
+    public function testRejectsInvalidPickupDeliveryConfirmationParametersWithoutSending(): void
+    {
+        $mailer = $this->createMock(MailerInterface::class);
+        $mailer->expects(self::never())->method('send');
+        $sender = new EmailSender($mailer, 'noreply@example.com', 'Gärngschee');
+        $request = (new ServerRequestFactory())
+            ->createServerRequest('POST', '/admin/email-test')
+            ->withHeader('Content-Type', 'application/json');
+        $request->getBody()->write(json_encode([
+            'recipient' => 'test@example.com',
+            'template' => 'order-pickup-confirmation',
+            'parameters' => ['year' => '2026', 'orderNumber' => '12'],
+        ], JSON_THROW_ON_ERROR));
+
+        self::assertSame(422, (new EmailTestAction($sender))($request, new Response())->getStatusCode());
     }
 
     public function testRejectsNonScalarOptionalReviewParametersWithoutSending(): void

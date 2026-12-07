@@ -784,6 +784,7 @@
           "user-email-changed": "E-Mail-Adresse geändert",
           "password-reset": "Passwort zurücksetzen",
           "order-ready-for-pickup": "Abholbenachrichtigung mit QR-Code",
+          "order-pickup-confirmation": "Auslieferungsbestätigung",
           "order-confirmation-saved": "Bestellbestätigung: Gespeichert",
           "order-confirmation-definitive": "Annahmebestätigung: Alle Wünsche angenommen",
           "order-confirmation-changes_requested": "Bestellbestätigung: Änderungen verlangt"
@@ -1172,6 +1173,13 @@
         "qrAlt": "Persönlicher QR-Code zur Abholung",
         "fallback": "Wird das Bild nicht angezeigt? Über diesen Link kannst du denselben QR-Code als PNG öffnen:",
         "keepPrivate": "Bewahre diese E-Mail auf und gib den QR-Code und den Link nur an eine Person weiter, die deine Geschenke für dich abholen darf."
+      },
+      "pickupConfirmation": {
+        "subject": "Deine Geschenke wurden ausgeliefert",
+        "title": "Deine Geschenke wurden ausgeliefert",
+        "body": "Die Geschenke deines Wunschzettels {{number}} für die Weihnachtsaktion {{year}} wurden ausgeliefert.",
+        "wishNumber": "Wunschnummer",
+        "closing": "Wir wünschen dir viel Freude mit deinen Geschenken."
       },
       "order": {
         "confirmation": {
