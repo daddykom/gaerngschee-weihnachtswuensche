@@ -463,6 +463,14 @@ noch verändert.
 Für die Abholfunktion ist die verbindliche Reihenfolge in
 `openspec/specs/pickup/spec.md` dokumentiert.
 
+Jede Abschlussmeldung nennt zusätzlich:
+
+- den aktuell abgeschlossenen Schritt in ausgeschriebener Form,
+- die konkrete empfohlene Commit-Message,
+- die bereits abgeschlossenen Schritte,
+- alle noch offenen Schritte mit ihrem vollständigen Inhalt,
+- Tests, die ausgeführt oder begründet nicht ausgeführt wurden.
+
 ---
 
 ### 4. Bei Unsicherheit fragen

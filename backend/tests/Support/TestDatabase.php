@@ -137,6 +137,13 @@ final class TestDatabase
                 updated_at TEXT
             )',
         );
+        require_once __DIR__ . '/../../../db/migrations/20261207120000_create_pickup_deliveries.php';
+        $pickupAdapter = new \Phinx\Db\Adapter\SQLiteAdapter(['adapter' => 'sqlite']);
+        $pickupAdapter->setConnection($pdo);
+        $pickupMigration = new \CreatePickupDeliveries('test', 20261207120000);
+        $pickupMigration->setAdapter($pickupAdapter);
+        $pickupMigration->setMigratingUp(true);
+        $pickupMigration->change();
         require_once __DIR__ . '/../../../db/migrations/20261126204712_create_order_item_images_table.php';
         require_once __DIR__ . '/../../../db/migrations/20261126205635_add_image_revision_to_order_items.php';
         $foreignKeys = (int) $pdo->query('PRAGMA foreign_keys')->fetchColumn();

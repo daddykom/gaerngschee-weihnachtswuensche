@@ -82,6 +82,11 @@ The user SHALL create the commit after reviewing a completed step. Agents
 MUST NOT create commits, and MUST NOT access or modify production systems or
 production databases without explicit user permission.
 
+Each completion report SHALL state the completed step in full, provide a
+suggested commit message, list completed steps, and describe every remaining
+step in full. It SHALL also state which tests were run and which relevant
+tests were not run with the reason.
+
 The pickup feature uses the following sequence:
 
 1. document the workflow and the agreed pickup rules;

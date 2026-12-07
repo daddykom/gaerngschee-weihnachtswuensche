@@ -105,7 +105,50 @@ Vorgangs eindeutig.
 
 | Component | Status |
 |-----------|--------|
-| QR verification | ✗ Not implemented |
+| Delivery lookup and Fairgate enrichment | ✓ Implemented |
+| Delivery history | ✓ Implemented |
+| Read-only pickup page and QR entry | ✗ Not implemented |
 | Pickup confirmation | ✗ Not implemented |
-| Delivery history | ✗ Not implemented |
+| Delivery email | ✗ Not implemented |
 | Admin-only undo | ✗ Not implemented |
+
+## Umsetzungsschritte und aktueller Stand
+
+1. **Arbeitsweise und Fachregeln dokumentieren – abgeschlossen.**
+   Schrittweise Umsetzung, Review-/Commit-Haltepunkte, keine
+   Produktionszugriffe, QR-URL ohne automatische Auslieferung, vollständige
+   Auslieferung, Fairgate-Ausfall, Admin-Rücknahme und erneute Auslieferung
+   sind dokumentiert.
+2. **Auslieferungsdaten speichern – abgeschlossen.**
+   Die Migration `20261207120000_create_pickup_deliveries.php` speichert
+   Auslieferungsvorgänge, Rücknahmen und die konkret ausgelieferten Wünsche.
+   Bestehende Bestellungen und Wünsche bleiben unverändert.
+3. **Wunschzettel suchen und Fairgate-Daten laden – abgeschlossen.**
+   Geschützte Suche per Wunschzettelnummer oder QR-Token, konfiguriertes
+   Kampagnenjahr bei Nummernsuche, Name aus Fairgate, fehlertolerantes
+   Fairgate-Verhalten und Statusdaten werden als Backend-Schnittstelle
+   umgesetzt.
+4. **Lesende Abholseite und QR-Einstieg – offen.**
+   Eine gemeinsame Seite für `user` und `admin` nimmt Nummern entgegen,
+   verarbeitet geschützte QR-URLs nach dem Login und zeigt Wunschzettel,
+   Namen, Geschenkeingang und Auslieferungsstatus ohne Aktion an.
+5. **Auslieferungsbestätigung per E-Mail – offen.**
+   HTML-/Klartextvorlage, Übersetzungen, Admin-Testauswahl und gespeicherte
+   Wunschdaten für eine Bestätigungsmail werden ergänzt und getestet.
+6. **Auslieferung bestätigen und E-Mail versenden – offen.**
+   Vollständiger Geschenkeingang, Berechtigungen, atomare Speicherung,
+   Idempotenz, Mail-Queue, unmittelbarer Versand und Fairgate-Ausfall werden
+   implementiert und integriert getestet.
+7. **Admin-Rücknahme und erneute Auslieferung – offen.**
+   Rücknahme wird ausschließlich serverseitig für `admin` erlaubt,
+   ausstehende Mails werden behandelt und eine erneute Auslieferung erzeugt
+   einen neuen Vorgang und eine neue Bestätigungsmail.
+8. **Gesamtabnahme und Dokumentationsabschluss – offen.**
+   Zusammenspiel mit Geschenkeingang, Statuswegen, Kennzahlen, Mail-Batch,
+   Bedienungsanleitung, Routenübersichten, Unit-, Backend-, E2E- und
+   Integrationstests wird geprüft. Produktionssysteme bleiben unangetastet.
+
+Vor dem ersten produktiven Schreibzugriff müssen die Migrationen
+`20261113083756_add_order_pickup_fields.php` und
+`20261207120000_create_pickup_deliveries.php` in der jeweiligen Umgebung
+ausgeführt sein.
