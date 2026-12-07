@@ -6,6 +6,7 @@ describe('lazy feature routes', () => {
   it.each([
     'start',
     'user/gift-receipts',
+    'user/pickups',
     'user/profile',
     'bestellung',
     'erfuellen',
@@ -28,7 +29,7 @@ describe('lazy feature routes', () => {
     expect(loaded[0].providers?.length).toBeGreaterThan(0);
   });
 
-  it.each(['user/gift-receipts', 'user/profile', 'bestellung', 'admin'])(
+  it.each(['user/gift-receipts', 'user/pickups', 'user/profile', 'bestellung', 'admin'])(
     'keeps the access guard on the %s entry route',
     (path) => {
       expect(routes.find((route) => route.path === path)?.canActivate).toHaveLength(1);

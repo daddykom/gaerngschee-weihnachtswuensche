@@ -61,6 +61,17 @@ Die Backend-Route erzeugt einen einmaligen Registrierungstoken und versendet den
 
 Die Testadresse wird im Backend aus dem Konfigurationswert `fairgate_test_email` gelesen. Der Fairgate-Zugriff verwendet `FSA_MODE` beziehungsweise den von `APP_ENV` abgeleiteten Modus `fake` oder `real`.
 
+## Abholverwaltung
+
+| Methode | URL | Frontend-Datei | Request Body | Authentifizierung |
+| --- | --- | --- | --- | --- |
+| `GET` | `http://localhost:8083/user/pickups/{orderNumber}` | `frontend/src/app/shared/services/pickup.service.ts` | keiner | Admin oder User |
+| `GET` | `http://localhost:8083/user/pickups/token/{token}` | `frontend/src/app/shared/services/pickup.service.ts` | keiner | Admin oder User |
+
+Die QR-URL `<FRONTEND_BASE_URL>/abholung/<token>` öffnet die geschützte
+Abholseite. Nach einer erforderlichen Anmeldung wird das Ziel beibehalten.
+Das Öffnen der QR-URL führt keine Auslieferung aus.
+
 ## Abdeckung
 
 Alle aktuell dokumentierten fachlichen Backend-Routen werden durch das Frontend verwendet.

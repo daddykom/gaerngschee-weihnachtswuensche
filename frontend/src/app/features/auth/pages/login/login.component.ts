@@ -111,7 +111,13 @@ export class Login implements OnInit {
       return;
     }
 
-    this.store.dispatch(AuthActions.login({ email, password }));
+    this.store.dispatch(
+      AuthActions.login({
+        email,
+        password,
+        returnUrl: this.route.snapshot.queryParamMap.get('returnUrl') ?? undefined,
+      }),
+    );
   }
 
   onForgotPassword(): void {

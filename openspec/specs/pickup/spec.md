@@ -107,7 +107,7 @@ Vorgangs eindeutig.
 |-----------|--------|
 | Delivery lookup and Fairgate enrichment | ✓ Implemented |
 | Delivery history | ✓ Implemented |
-| Read-only pickup page and QR entry | ✗ Not implemented |
+| Read-only pickup page and QR entry | ✓ Implemented |
 | Pickup confirmation | ✗ Not implemented |
 | Delivery email | ✗ Not implemented |
 | Admin-only undo | ✗ Not implemented |
@@ -128,7 +128,7 @@ Vorgangs eindeutig.
    Kampagnenjahr bei Nummernsuche, Name aus Fairgate, fehlertolerantes
    Fairgate-Verhalten und Statusdaten werden als Backend-Schnittstelle
    umgesetzt.
-4. **Lesende Abholseite und QR-Einstieg – offen.**
+4. **Lesende Abholseite und QR-Einstieg – abgeschlossen.**
    Eine gemeinsame Seite für `user` und `admin` nimmt Nummern entgegen,
    verarbeitet geschützte QR-URLs nach dem Login und zeigt Wunschzettel,
    Namen, Geschenkeingang und Auslieferungsstatus ohne Aktion an.

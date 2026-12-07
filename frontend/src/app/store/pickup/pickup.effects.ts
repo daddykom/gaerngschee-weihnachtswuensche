@@ -1,0 +1,75 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { catchError, filter, map, of, switchMap, takeUntil } from 'rxjs';
+import { PickupService } from '../../shared/services/pickup.service';
+import { NotificationActions } from '../notification/notification.actions';
+import { PickupActions } from './pickup.actions';
+
+const errorCode = (error: HttpErrorResponse): string =>
+  typeof error.error?.error?.code === 'string' ? error.error.error.code : 'REQUEST_FAILED';
+
+export const searchPickupEffect = createEffect(
+  (actions$ = inject(Actions), service = inject(PickupService)) =>
+    actions$.pipe(
+      ofType(PickupActions.searchSubmitted),
+      switchMap(({ kind, value }) =>
+        (kind === 'token' ? service.lookupByToken(value) : service.lookupByOrderNumber(value)).pipe(
+          map((result) => PickupActions.searchSucceeded({ result })),
+          catchError((error: HttpErrorResponse) =>
+            of(PickupActions.searchFailed({ errorCode: errorCode(error) })),
+          ),
+          takeUntil(actions$.pipe(ofType(PickupActions.formChanged))),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+
+export const clearPickupNotificationEffect = createEffect(
+  (actions$ = inject(Actions)) =>
+    actions$.pipe(
+      ofType(PickupActions.searchSubmitted),
+      map(() => NotificationActions.clear()),
+    ),
+  { functional: true },
+);
+
+export const showPickupSearchErrorEffect = createEffect(
+  (actions$ = inject(Actions)) =>
+    actions$.pipe(
+      ofType(PickupActions.searchFailed),
+      filter(({ errorCode }) => errorCode !== 'SESSION_EXPIRED'),
+      map(({ errorCode }) =>
+        NotificationActions.show({
+          variant: errorCode === 'PICKUP_NOT_FOUND' ? 'warning' : 'error',
+          titleKey: 'app.pickup.errorTitle',
+          messageKey: `app.pickup.errors.${['PICKUP_NOT_FOUND', 'INVALID_PICKUP_LOOKUP'].includes(errorCode) ? errorCode : 'REQUEST_FAILED'}`,
+        }),
+      ),
+    ),
+  { functional: true },
+);
+
+export const showFairgateUnavailableEffect = createEffect(
+  (actions$ = inject(Actions)) =>
+    actions$.pipe(
+      ofType(PickupActions.searchSucceeded),
+      filter(({ result }) => !result.fairgateAvailable),
+      map(() =>
+        NotificationActions.show({
+          variant: 'info',
+          titleKey: 'app.pickup.fairgateUnavailableTitle',
+          messageKey: 'app.pickup.fairgateUnavailable',
+        }),
+      ),
+    ),
+  { functional: true },
+);
+
+export const pickupEffects = {
+  searchPickupEffect,
+  clearPickupNotificationEffect,
+  showPickupSearchErrorEffect,
+  showFairgateUnavailableEffect,
+};

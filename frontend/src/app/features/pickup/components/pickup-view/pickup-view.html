@@ -1,0 +1,67 @@
+<p>pickup-view works!</p>
+<div class="gl-stack gl-stack--section">
+  <form class="gl-stack" novalidate (submit)="submit($event)">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>{{ 'app.pickup.orderNumber' | translate }}</mat-label>
+      <input
+        #numberInput
+        matInput
+        type="text"
+        autocomplete="off"
+        [formField]="searchForm().orderNumber"
+      />
+      <mat-hint>{{ 'app.pickup.numberHint' | translate }}</mat-hint>
+      <app-control-error
+        matError
+        [control]="searchForm().orderNumber()"
+        translationPrefix="app.pickup.validation.orderNumber"
+      />
+    </mat-form-field>
+    <div class="gl-cluster">
+      <button mat-flat-button type="submit" [disabled]="lookup().status === 'loading'">
+        {{ 'app.pickup.search' | translate }}
+      </button>
+    </div>
+  </form>
+
+  @let currentLookup = lookup(); @if (currentLookup.status === 'loading') {
+  <p role="status">{{ 'app.pickup.loading' | translate }}</p>
+  } @if (currentLookup.status === 'loaded') {
+  <section class="gl-stack gl-stack--group" aria-labelledby="pickup-order-heading">
+    <h2 id="pickup-order-heading">
+      {{ 'app.pickup.orderHeading' | translate: { number: currentLookup.result.order.orderNumber }
+      }}
+    </h2>
+    <p>{{ 'app.pickup.campaignYear' | translate: { year: currentLookup.result.campaignYear } }}</p>
+    @if (currentLookup.result.client.firstName || currentLookup.result.client.lastName) {
+    <p>
+      <strong>{{ 'app.pickup.client' | translate }}:</strong>
+      {{ currentLookup.result.client.firstName }} {{ currentLookup.result.client.lastName }}
+    </p>
+    }
+    <p>
+      <strong>{{ 'app.pickup.deliveryStatus' | translate }}:</strong>
+      {{ 'app.pickup.statuses.' + currentLookup.result.order.deliveryStatus | translate }}
+    </p>
+    <ul class="list-as-form gl-stack">
+      @for (item of currentLookup.result.order.items; track item.id) {
+      <li>
+        <article class="pickup-item gl-stack" [attr.aria-labelledby]="'pickup-item-' + item.id">
+          <h3 [id]="'pickup-item-' + item.id">
+            {{ item.itemNumber ?? '—' }} · {{ item.currentTitle }}
+          </h3>
+          <p class="gl-text--multiline">{{ item.currentDescription }}</p>
+          <p>
+            {{ 'app.pickup.fulfillmentStatus' | translate }}: {{ 'app.order.items.statuses.' +
+            item.fulfillmentStatus | translate }}
+          </p>
+          @if (item.receivedAt) {
+          <p>{{ 'app.pickup.receivedAt' | translate }}: {{ item.receivedAt }}</p>
+          }
+        </article>
+      </li>
+      }
+    </ul>
+  </section>
+  }
+</div>

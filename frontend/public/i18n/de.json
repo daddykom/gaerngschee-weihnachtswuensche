@@ -1104,8 +1104,40 @@
         "REQUEST_FAILED": "Das Geschenk konnte nicht geladen werden. Bitte versuche es erneut."
       }
     },
+    "pickup": {
+      "title": "Geschenke abholen",
+      "orderNumber": "Wunschzettelnummer",
+      "numberHint": "Gib die Nummer des Wunschzettels ein.",
+      "search": "Wunschzettel suchen",
+      "loading": "Wunschzettel wird geladen …",
+      "orderHeading": "Wunschzettel {{ number }}",
+      "campaignYear": "Kampagnenjahr: {{ year }}",
+      "client": "Bezüger/in",
+      "deliveryStatus": "Auslieferungsstatus",
+      "statuses": {
+        "ready": "Bereit zur Abholung",
+        "delivered": "Ausgeliefert"
+      },
+      "fulfillmentStatus": "Geschenkeingang",
+      "receivedAt": "Eingegangen am",
+      "errorTitle": "Abholsuche",
+      "fairgateUnavailableTitle": "Fairgate nicht erreichbar",
+      "fairgateUnavailable": "Der Name konnte nicht aus Fairgate geladen werden. Die Auslieferung ist trotzdem möglich.",
+      "validation": {
+        "orderNumber": {
+          "required": "Bitte gib eine Wunschzettelnummer ein.",
+          "format": "Bitte gib eine gültige Wunschzettelnummer ein."
+        }
+      },
+      "errors": {
+        "PICKUP_NOT_FOUND": "Im aktuellen Kampagnenjahr wurde kein passender Wunschzettel gefunden.",
+        "INVALID_PICKUP_LOOKUP": "Die Sucheingabe ist ungültig.",
+        "REQUEST_FAILED": "Der Wunschzettel konnte nicht geladen werden. Bitte versuche es erneut."
+      }
+    },
     "navigation": {
       "giftReceipts": "Geschenkeingang",
+      "pickups": "Geschenke abholen",
       "loading": "Die Anmeldung wird bei Fairgate geprüft ...",
       "menuLabel": "Administrationsmenü",
       "openMenu": "Administrationsmenü öffnen",

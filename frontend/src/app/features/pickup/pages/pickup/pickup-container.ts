@@ -1,0 +1,62 @@
+import { ChangeDetectionStrategy, Component, effect, inject, linkedSignal } from '@angular/core';
+import { form, required, validate } from '@angular/forms/signals';
+import { ActivatedRoute } from '@angular/router';
+import { Store } from '@ngrx/store';
+import { PickupActions } from '../../../../store/pickup/pickup.actions';
+import { pickupFeature } from '../../../../store/pickup/pickup.feature';
+import { PickupViewComponent } from '../../components/pickup-view/pickup-view';
+
+@Component({
+  selector: 'app-pickup-container',
+  imports: [PickupViewComponent],
+  templateUrl: './pickup-container.html',
+  styleUrl: './pickup-container.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class PickupContainerComponent {
+  private readonly store = inject(Store);
+  private readonly route = inject(ActivatedRoute);
+  readonly storeForm = this.store.selectSignal(pickupFeature.selectForm);
+  readonly data = this.store.selectSignal(pickupFeature.selectData);
+  readonly formModel = linkedSignal(() => this.storeForm());
+  readonly searchForm = form(this.formModel, (schema) => {
+    required(schema.orderNumber);
+    validate(schema.orderNumber, ({ value }) => {
+      const number = value().trim();
+      if (value() === '') return undefined;
+      return /^[1-9][0-9]{0,9}$/.test(number) && Number(number) <= 2147483647
+        ? undefined
+        : { kind: 'format' };
+    });
+  });
+
+  constructor() {
+    effect(() => {
+      const formValue = this.formModel();
+      const storeValue = this.storeForm();
+      if (
+        formValue.orderNumber !== storeValue.orderNumber ||
+        formValue.token !== storeValue.token
+      ) {
+        this.store.dispatch(PickupActions.formChanged({ changes: formValue }));
+      }
+    });
+
+    const token = this.route.snapshot.paramMap.get('token');
+    if (token) {
+      this.store.dispatch(PickupActions.formChanged({ changes: { token } }));
+      this.store.dispatch(PickupActions.searchSubmitted({ kind: 'token', value: token }));
+    }
+  }
+
+  search(): void {
+    if (this.searchForm().valid()) {
+      this.store.dispatch(
+        PickupActions.searchSubmitted({
+          kind: 'orderNumber',
+          value: this.formModel().orderNumber.trim(),
+        }),
+      );
+    }
+  }
+}

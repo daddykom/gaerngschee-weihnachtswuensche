@@ -12,12 +12,13 @@ export const AuthActions = createActionGroup({
     'Check Email': props<{ email: string }>(),
     'Check Email Success': props<{ email: string; mode: EmailCheckMode; processingYear: number }>(),
     'Check Email Failure': props<{ errorCode: string }>(),
-    Login: props<{ email: string; password: string }>(),
+    Login: props<{ email: string; password: string; returnUrl?: string }>(),
     'Login Success': props<{
       userId: string;
       group: UserGroup;
       requiredPasswordReset: boolean;
       email?: string;
+      returnUrl?: string;
     }>(),
     'Login Failure': props<{ errorCode: string }>(),
     'Registration Login': props<{ token: string }>(),
