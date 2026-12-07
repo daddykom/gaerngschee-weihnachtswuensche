@@ -106,6 +106,42 @@ final class PickupDeliveryRepositoryTest extends TestCase
         );
     }
 
+    public function testAdminUndoCancelsPendingMailAndAllowsASecondDelivery(): void
+    {
+        $pdo = TestDatabase::create();
+        $this->insertOrder($pdo, 'order-1', 'client-1', 'client@example.com', 'ready_for_pickup');
+        $this->insertItem($pdo, 'item-1', 'order-1', 1, 'Coat', 'Warm coat');
+        $repository = new PickupDeliveryRepository($pdo);
+
+        $repository->deliverByOrderNumber(
+            2026,
+            12,
+            'staff-1',
+            $this->message(...),
+            static function (array $email): void {
+                throw new \RuntimeException('SMTP failed');
+            },
+        );
+        $undo = $repository->undoByOrderNumber(2026, 12, 'staff-2');
+
+        self::assertSame('ready', $undo['deliveryStatus']);
+        self::assertSame(0, (int) $pdo->query('SELECT COUNT(*) FROM email_queue')->fetchColumn());
+        self::assertSame('staff-2', $pdo->query('SELECT undone_by FROM pickup_deliveries')->fetchColumn());
+
+        $redelivery = $repository->deliverByOrderNumber(
+            2026,
+            12,
+            'staff-1',
+            $this->message(...),
+            static function (array $email): void {},
+        );
+
+        self::assertSame('sent', $redelivery['mailStatus']);
+        self::assertSame(2, (int) $pdo->query('SELECT COUNT(*) FROM pickup_deliveries')->fetchColumn());
+        self::assertSame(1, (int) $pdo->query('SELECT COUNT(*) FROM pickup_deliveries WHERE undone_at IS NULL')->fetchColumn());
+        self::assertSame(0, (int) $pdo->query('SELECT COUNT(*) FROM email_queue')->fetchColumn());
+    }
+
     /** @return array{subject: string, html: string, text: string} */
     private function message(array $order, array $wishes): array
     {

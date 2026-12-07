@@ -9,6 +9,7 @@ use App\Middleware\GroupMiddleware;
 use App\Registration\Actions\GiftReceiptLookupAction;
 use App\Registration\Actions\PickupLookupAction;
 use App\Registration\Actions\PickupDeliveryAction;
+use App\Registration\Actions\PickupUndoAction;
 use App\Registration\Actions\ReceiveGiftAction;
 use App\Users\Actions\GetUserAction;
 use App\Users\Actions\UpdateUserAction;
@@ -27,8 +28,9 @@ final class UserRoutes
         ?ReceiveGiftAction $receiveGift = null,
         ?PickupLookupAction $pickupLookup = null,
         ?PickupDeliveryAction $pickupDelivery = null,
+        ?PickupUndoAction $pickupUndo = null,
     ): void {
-        $app->group('/user', function (RouteCollectorProxy $group) use ($userRepository, $emailSender, $giftReceiptLookup, $receiveGift, $pickupLookup, $pickupDelivery): void {
+        $app->group('/user', function (RouteCollectorProxy $group) use ($userRepository, $emailSender, $giftReceiptLookup, $receiveGift, $pickupLookup, $pickupDelivery, $pickupUndo): void {
             $gift = $group->get('/gift-receipts/{giftNumber}', $giftReceiptLookup ?? new GiftReceiptLookupAction());
             $gift->add(new GroupMiddleware(['user', 'admin'], $userRepository))->add(new AuthMiddleware());
             $received = $group->post('/gift-receipts/{giftNumber}', $receiveGift ?? new ReceiveGiftAction());
@@ -42,6 +44,10 @@ final class UserRoutes
             $deliver->add(new GroupMiddleware(['user', 'admin'], $userRepository))->add(new AuthMiddleware());
             $deliverByToken = $group->post('/pickups/token/{token}/deliver', $pickupDelivery ?? new PickupDeliveryAction(emails: $emailSender));
             $deliverByToken->add(new GroupMiddleware(['user', 'admin'], $userRepository))->add(new AuthMiddleware());
+            $undo = $group->post('/pickups/{orderNumber}/undo', $pickupUndo ?? new PickupUndoAction());
+            $undo->add(new GroupMiddleware(['admin'], $userRepository))->add(new AuthMiddleware());
+            $undoByToken = $group->post('/pickups/token/{token}/undo', $pickupUndo ?? new PickupUndoAction());
+            $undoByToken->add(new GroupMiddleware(['admin'], $userRepository))->add(new AuthMiddleware());
 
             $profile = $group->get('/profile', new GetUserAction($userRepository));
             $profile->add(new GroupMiddleware(['user', 'admin'], $userRepository))->add(new AuthMiddleware());

@@ -107,4 +107,31 @@ test.describe('Pickup route', () => {
     );
     await expectTranslatedText(page.getByRole('status'), 'app.pickup.alreadyDelivered');
   });
+
+  test('allows only an admin to undo a delivery and then deliver again', async ({ page }) => {
+    await persistRole(page, 'admin');
+    await page.route('http://localhost:8083/user/pickups/12', async (route) => {
+      await route.fulfill({
+        json: {
+          ...result,
+          order: { ...result.order, deliveryStatus: 'delivered' },
+        },
+      });
+    });
+    await page.route('http://localhost:8083/user/pickups/12/undo', async (route) => {
+      await route.fulfill({ json: { deliveryStatus: 'ready' } });
+    });
+
+    await page.goto('/user/pickups');
+    await page.getByRole('textbox').fill('12');
+    await page.locator('form').getByRole('button').click();
+    await page.getByRole('button', { name: /Auslieferung rückgängig/i }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: /Auslieferung rückgängig/i })
+      .click();
+
+    await expectTranslatedText(page.getByText(/Auslieferungsstatus:/), 'app.pickup.statuses.ready');
+    await expect(page.getByRole('button', { name: 'Ausliefern' })).toBeVisible();
+  });
 });

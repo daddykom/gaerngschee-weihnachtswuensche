@@ -41,4 +41,20 @@ export class PickupService {
       { withCredentials: true },
     );
   }
+
+  undoByOrderNumber(orderNumber: string): Observable<{ deliveryStatus: 'ready' }> {
+    return this.http.post<{ deliveryStatus: 'ready' }>(
+      `${environment.apiUrl}/user/pickups/${encodeURIComponent(orderNumber)}/undo`,
+      {},
+      { withCredentials: true },
+    );
+  }
+
+  undoByToken(token: string): Observable<{ deliveryStatus: 'ready' }> {
+    return this.http.post<{ deliveryStatus: 'ready' }>(
+      `${environment.apiUrl}/user/pickups/token/${encodeURIComponent(token)}/undo`,
+      {},
+      { withCredentials: true },
+    );
+  }
 }

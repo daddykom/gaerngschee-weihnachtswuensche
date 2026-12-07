@@ -69,6 +69,8 @@ Die Testadresse wird im Backend aus dem Konfigurationswert `fairgate_test_email`
 | `GET` | `http://localhost:8083/user/pickups/token/{token}` | `frontend/src/app/shared/services/pickup.service.ts` | keiner | Admin oder User |
 | `POST` | `http://localhost:8083/user/pickups/{orderNumber}/deliver` | `frontend/src/app/shared/services/pickup.service.ts` | leer | Admin oder User |
 | `POST` | `http://localhost:8083/user/pickups/token/{token}/deliver` | `frontend/src/app/shared/services/pickup.service.ts` | leer | Admin oder User |
+| `POST` | `http://localhost:8083/user/pickups/{orderNumber}/undo` | `frontend/src/app/shared/services/pickup.service.ts` | leer | Nur Admin |
+| `POST` | `http://localhost:8083/user/pickups/token/{token}/undo` | `frontend/src/app/shared/services/pickup.service.ts` | leer | Nur Admin |
 
 Die QR-URL `<FRONTEND_BASE_URL>/abholung/<token>` öffnet die geschützte
 Abholseite. Nach einer erforderlichen Anmeldung wird das Ziel beibehalten.

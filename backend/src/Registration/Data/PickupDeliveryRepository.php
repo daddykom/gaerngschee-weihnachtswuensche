@@ -55,6 +55,26 @@ final class PickupDeliveryRepository
         );
     }
 
+    /** @return array{deliveryStatus: string, deliveryId: string} */
+    public function undoByOrderNumber(int $year, int $orderNumber, string $undoneBy): array
+    {
+        return $this->undo(
+            'orders.year = :year AND orders.order_number = :order_number',
+            ['year' => $year, 'order_number' => $orderNumber],
+            $undoneBy,
+        );
+    }
+
+    /** @return array{deliveryStatus: string, deliveryId: string} */
+    public function undoByToken(string $token, string $undoneBy): array
+    {
+        return $this->undo(
+            'orders.pickup_token_hash = :token_hash',
+            ['token_hash' => hash('sha256', $token)],
+            $undoneBy,
+        );
+    }
+
     /**
      * @param array<string, int|string> $parameters
      * @param callable(array{year: int, orderNumber: int}, list<array{wishNumber: string, title: string, currentDescription: string}>): array{subject: string, html: string, text: string} $render
@@ -181,6 +201,59 @@ final class PickupDeliveryRepository
         }
 
         return ['deliveryStatus' => 'delivered', 'mailStatus' => $mailStatus, 'deliveryId' => $deliveryId];
+    }
+
+    /**
+     * @param array<string, int|string> $parameters
+     * @return array{deliveryStatus: string, deliveryId: string}
+     */
+    private function undo(string $condition, array $parameters, string $undoneBy): array
+    {
+        $this->pdo->beginTransaction();
+        try {
+            $orderStatement = $this->pdo->prepare(
+                "SELECT orders.id
+                 FROM orders
+                 WHERE $condition
+                 LIMIT 1" . $this->lockSuffix(),
+            );
+            $orderStatement->execute($parameters);
+            $order = $orderStatement->fetch();
+            if (!is_array($order)) {
+                throw new PickupDeliveryException('PICKUP_NOT_FOUND', 404);
+            }
+
+            $deliveryStatement = $this->pdo->prepare(
+                'SELECT id FROM pickup_deliveries
+                 WHERE order_id = ? AND undone_at IS NULL
+                 LIMIT 1' . $this->lockSuffix(),
+            );
+            $deliveryStatement->execute([$order['id']]);
+            $deliveryId = $deliveryStatement->fetchColumn();
+            if (!is_string($deliveryId)) {
+                throw new PickupDeliveryException('PICKUP_NOT_DELIVERED', 409);
+            }
+
+            $this->pdo->prepare(
+                'UPDATE pickup_deliveries
+                 SET undone_at = CURRENT_TIMESTAMP, undone_by = ?
+                 WHERE id = ?',
+            )->execute([$undoneBy, $deliveryId]);
+            $this->pdo->prepare(
+                "DELETE FROM email_queue
+                 WHERE reference_type = 'pickup_delivery'
+                   AND reference_id = ?
+                   AND email_type = 'delivery_confirmation'",
+            )->execute([$deliveryId]);
+            $this->pdo->commit();
+
+            return ['deliveryStatus' => 'ready', 'deliveryId' => $deliveryId];
+        } catch (\Throwable $exception) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            throw $exception;
+        }
     }
 
     private function lockSuffix(): string

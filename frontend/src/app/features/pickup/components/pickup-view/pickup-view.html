@@ -48,7 +48,7 @@
       <button
         mat-flat-button
         type="button"
-        [disabled]="currentLookup.result.order.items.length === 0"
+        [disabled]="currentLookup.result.order.items.length === 0 || busy()"
         (click)="deliveryRequested.emit()"
       >
         {{ 'app.pickup.deliver' | translate }}
@@ -56,7 +56,13 @@
     </div>
     } @if (currentLookup.result.order.deliveryStatus === 'delivered') {
     <p role="status">{{ 'app.pickup.alreadyDelivered' | translate }}</p>
-    }
+    @if (canUndo()) {
+    <div class="gl-cluster">
+      <button mat-stroked-button type="button" [disabled]="busy()" (click)="undoRequested.emit()">
+        {{ 'app.pickup.undo' | translate }}
+      </button>
+    </div>
+    } }
     <ul class="list-as-form gl-stack">
       @for (item of currentLookup.result.order.items; track item.id) {
       <li>

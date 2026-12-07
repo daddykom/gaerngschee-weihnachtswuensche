@@ -4,6 +4,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
+import { authFeature } from '../../../../store/auth/auth.feature';
 import { PickupActions } from '../../../../store/pickup/pickup.actions';
 import { pickupFeature } from '../../../../store/pickup/pickup.feature';
 import { PickupViewComponent } from '../../components/pickup-view/pickup-view';
@@ -21,6 +22,7 @@ export class PickupContainerComponent {
   private readonly dialog = inject(MatDialog);
   readonly storeForm = this.store.selectSignal(pickupFeature.selectForm);
   readonly data = this.store.selectSignal(pickupFeature.selectData);
+  readonly authData = this.store.selectSignal(authFeature.selectData);
   readonly formModel = linkedSignal(() => this.storeForm());
   readonly searchForm = form(this.formModel, (schema) => {
     required(schema.orderNumber);
@@ -75,6 +77,22 @@ export class PickupContainerComponent {
     dialogRef.afterClosed().subscribe((confirmed) => {
       if (confirmed === true) {
         this.store.dispatch(PickupActions.deliveryRequested());
+      }
+    });
+  }
+
+  undo(): void {
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      data: {
+        title: 'app.pickup.undoTitle',
+        message: 'app.pickup.undoQuestion',
+        confirmLabel: 'app.pickup.undo',
+        cancelLabel: 'app.pickup.cancel',
+      },
+    });
+    dialogRef.afterClosed().subscribe((confirmed) => {
+      if (confirmed === true) {
+        this.store.dispatch(PickupActions.undoRequested());
       }
     });
   }

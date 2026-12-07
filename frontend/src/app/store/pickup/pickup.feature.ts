@@ -50,5 +50,32 @@ export const pickupFeature = createFeature({
       ...state,
       data: { ...state.data, delivery: { status: 'error', errorCode } },
     })),
+    on(PickupActions.undoRequested, (state) => ({
+      ...state,
+      data: { ...state.data, delivery: { status: 'saving' } },
+    })),
+    on(PickupActions.undoSucceeded, (state) => {
+      const lookup = state.data.lookup;
+      return {
+        ...state,
+        data: {
+          lookup:
+            lookup.status === 'loaded'
+              ? {
+                  status: 'loaded',
+                  result: {
+                    ...lookup.result,
+                    order: { ...lookup.result.order, deliveryStatus: 'ready' },
+                  },
+                }
+              : lookup,
+          delivery: { status: 'initial' },
+        },
+      };
+    }),
+    on(PickupActions.undoFailed, (state, { errorCode }) => ({
+      ...state,
+      data: { ...state.data, delivery: { status: 'error', errorCode } },
+    })),
   ),
 });

@@ -13,5 +13,8 @@ export const PickupActions = createActionGroup({
     'Delivery Requested': emptyProps(),
     'Delivery Succeeded': props<{ mailStatus: 'sent' | 'pending' }>(),
     'Delivery Failed': props<{ errorCode: string }>(),
+    'Undo Requested': emptyProps(),
+    'Undo Succeeded': emptyProps(),
+    'Undo Failed': props<{ errorCode: string }>(),
   },
 });

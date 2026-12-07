@@ -31,8 +31,11 @@ import { PickupForm, PickupLookup } from '../../../../store/pickup/pickup.state'
 export class PickupViewComponent {
   readonly searchForm = input.required<FieldTree<PickupForm>>();
   readonly lookup = input.required<PickupLookup>();
+  readonly canUndo = input(false);
+  readonly busy = input(false);
   readonly searchSubmitted = output<void>();
   readonly deliveryRequested = output<void>();
+  readonly undoRequested = output<void>();
   private readonly numberInput = viewChild<ElementRef<HTMLInputElement>>('numberInput');
 
   submit(event: Event): void {

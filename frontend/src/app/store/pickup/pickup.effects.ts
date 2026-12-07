@@ -104,6 +104,41 @@ export const showPickupDeliveryErrorEffect = createEffect(
   { functional: true },
 );
 
+export const undoPickupEffect = createEffect(
+  (actions$ = inject(Actions), service = inject(PickupService), store = inject(Store)) =>
+    actions$.pipe(
+      ofType(PickupActions.undoRequested),
+      switchMap(() => {
+        const form = store.selectSignal(pickupFeature.selectForm)();
+        const request = form.token
+          ? service.undoByToken(form.token)
+          : service.undoByOrderNumber(form.orderNumber);
+        return request.pipe(
+          map(() => PickupActions.undoSucceeded()),
+          catchError((error: HttpErrorResponse) =>
+            of(PickupActions.undoFailed({ errorCode: errorCode(error) })),
+          ),
+        );
+      }),
+    ),
+  { functional: true },
+);
+
+export const showPickupUndoErrorEffect = createEffect(
+  (actions$ = inject(Actions)) =>
+    actions$.pipe(
+      ofType(PickupActions.undoFailed),
+      map(({ errorCode }) =>
+        NotificationActions.show({
+          variant: 'error',
+          titleKey: 'app.pickup.undoErrorTitle',
+          messageKey: `app.pickup.errors.${errorCode === 'PICKUP_NOT_DELIVERED' ? errorCode : 'REQUEST_FAILED'}`,
+        }),
+      ),
+    ),
+  { functional: true },
+);
+
 export const pickupEffects = {
   searchPickupEffect,
   clearPickupNotificationEffect,
@@ -111,4 +146,6 @@ export const pickupEffects = {
   showFairgateUnavailableEffect,
   deliverPickupEffect,
   showPickupDeliveryErrorEffect,
+  undoPickupEffect,
+  showPickupUndoErrorEffect,
 };

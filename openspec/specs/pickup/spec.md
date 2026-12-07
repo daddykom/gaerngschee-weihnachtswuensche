@@ -110,7 +110,7 @@ Vorgangs eindeutig.
 | Read-only pickup page and QR entry | ✓ Implemented |
 | Pickup confirmation | ✓ Implemented |
 | Delivery email | ✓ Implemented |
-| Admin-only undo | ✗ Not implemented |
+| Admin-only undo | ✓ Implemented |
 
 ## Umsetzungsschritte und aktueller Stand
 
@@ -139,7 +139,7 @@ Vorgangs eindeutig.
    Vollständiger Geschenkeingang, Berechtigungen, atomare Speicherung,
    Idempotenz, Mail-Queue, unmittelbarer Versand und Fairgate-Ausfall werden
    implementiert und integriert getestet.
-7. **Admin-Rücknahme und erneute Auslieferung – offen.**
+7. **Admin-Rücknahme und erneute Auslieferung – abgeschlossen.**
    Rücknahme wird ausschließlich serverseitig für `admin` erlaubt,
    ausstehende Mails werden behandelt und eine erneute Auslieferung erzeugt
    einen neuen Vorgang und eine neue Bestätigungsmail.

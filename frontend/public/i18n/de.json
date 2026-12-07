@@ -1119,8 +1119,12 @@
       "cancel": "Abbrechen",
       "deliverTitle": "Wunschzettel ausliefern",
       "identityQuestion": "Hast du den Ausweis überprüft?",
+      "undo": "Auslieferung rückgängig machen",
+      "undoTitle": "Auslieferung rückgängig machen",
+      "undoQuestion": "Bist du sicher, dass du die Auslieferung rückgängig machen willst?",
       "alreadyDelivered": "Dieser Wunschzettel wurde bereits ausgeliefert.",
       "deliveryErrorTitle": "Auslieferung",
+      "undoErrorTitle": "Rücknahme",
       "statuses": {
         "ready": "Bereit zur Abholung",
         "delivered": "Ausgeliefert"
@@ -1139,6 +1143,7 @@
       "errors": {
         "PICKUP_NOT_FOUND": "Im aktuellen Kampagnenjahr wurde kein passender Wunschzettel gefunden.",
         "PICKUP_NOT_READY": "Der Wunschzettel ist noch nicht vollständig eingetroffen und kann deshalb nicht ausgeliefert werden.",
+        "PICKUP_NOT_DELIVERED": "Dieser Wunschzettel wurde noch nicht ausgeliefert.",
         "INVALID_PICKUP_LOOKUP": "Die Sucheingabe ist ungültig.",
         "REQUEST_FAILED": "Der Wunschzettel konnte nicht geladen werden. Bitte versuche es erneut."
       }
