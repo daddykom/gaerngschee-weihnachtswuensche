@@ -60,7 +60,21 @@ interface Pickup {
   undoneAt: string | null;
   undoneBy: string | null;
 }
+
+interface PickupItem {
+  id: string;
+  pickupId: string;
+  orderItemId: string;
+}
 ```
+
+Die Auslieferungshistorie wird durch die Phinx-Migration
+`20261207120000_create_pickup_deliveries.php` gespeichert. Ein
+`pickup_deliveries`-Datensatz repräsentiert einen vollständigen
+Auslieferungsvorgang. `pickup_delivery_items` hält die dabei tatsächlich
+ausgelieferten Wünsche fest. Mehrere Vorgänge für denselben Wunschzettel sind
+nach einer Rücknahme möglich; die Zuordnung eines Wunsches ist innerhalb eines
+Vorgangs eindeutig.
 
 ## Vorgesehene API-Schnittstellen
 
