@@ -321,8 +321,12 @@ und Test-Doubles liegen unter `tests/Support`.
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| POST | `/api/pickup/verify` | Verify QR code |
-| POST | `/api/pickup/confirm` | Confirm pickup |
+| GET | `/user/pickups/{orderNumber}` | Find a pickup by campaign year and order number |
+| GET | `/user/pickups/token/{token}` | Find a pickup by QR token |
+| POST | `/user/pickups/{orderNumber}/deliver` | Confirm complete delivery |
+| POST | `/user/pickups/token/{token}/deliver` | Confirm complete delivery by QR token |
+| POST | `/user/pickups/{orderNumber}/undo` | Undo delivery (admin only) |
+| POST | `/user/pickups/token/{token}/undo` | Undo delivery by QR token (admin only) |
 
 ## Coding Standards
 
@@ -429,7 +433,8 @@ See [database-conventions.md](./database-conventions.md) for MariaDB/Phinx setup
   PNGs lokal; es werden keine externen QR-Dienste verwendet.
 - `PickupCodeService` erstellt zufällige 256-Bit-Tokens und den SHA-256-Hash
   für die spätere Speicherung. Der QR-Inhalt ist
-  `<FRONTEND_BASE_URL>/abholung/<token>`. Die Abholseite ist noch nicht implementiert.
+  `<FRONTEND_BASE_URL>/abholung/<token>`. Die geschützte Abholseite zeigt den
+  Wunschzettel an; das Öffnen der URL löst keine Auslieferung aus.
 - `PUBLIC_API_BASE_URL` bestimmt die von aussen erreichbare API-Basis für
   den Bildlink. Ohne Angabe gilt `<FRONTEND_BASE_URL>/api`. Lokal wird
   `http://localhost:8083`, in Integration `http://localhost:8082` verwendet.
@@ -445,5 +450,10 @@ See [database-conventions.md](./database-conventions.md) for MariaDB/Phinx setup
   einem erneuten Versand aus der bestehenden Mail-Queue. Der Bildlink steht
   sowohl im HTML als auch im Klartext. Ein reiner Bildabruf löst keine
   Abholung, Freigabe oder Benachrichtigung aus.
+- `PickupDeliveryRepository` speichert vollständige Auslieferungen atomar in
+  `pickup_deliveries` und `pickup_delivery_items`. Die Bestätigungsmail wird
+  unmittelbar versendet; bei einem Versandfehler bleibt sie in `email_queue`.
+  Eine Rücknahme ist nur für Admins zulässig, versendet keine E-Mail und
+  storniert eine noch ausstehende Bestätigungsmail.
 - `/admin/email-test` bietet `order-ready-for-pickup` mit `year` und
   `orderNumber` an. Beide Parameter müssen positive Ganzzahlen sein.

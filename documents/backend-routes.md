@@ -51,6 +51,10 @@ Mögliche Gruppen werden durch das Backend validiert und umfassen `admin`, `user
 | --- | --- | --- | --- | --- |
 | `GET` | `/user/pickups/{orderNumber}` | `PickupLookupAction` | `AuthMiddleware`, Gruppe `admin` oder `user` | keiner |
 | `GET` | `/user/pickups/token/{token}` | `PickupLookupAction` | `AuthMiddleware`, Gruppe `admin` oder `user` | keiner |
+| `POST` | `/user/pickups/{orderNumber}/deliver` | `PickupDeliveryAction` | `AuthMiddleware`, Gruppe `admin` oder `user` | leer |
+| `POST` | `/user/pickups/token/{token}/deliver` | `PickupDeliveryAction` | `AuthMiddleware`, Gruppe `admin` oder `user` | leer |
+| `POST` | `/user/pickups/{orderNumber}/undo` | `PickupUndoAction` | `AuthMiddleware`, Gruppe `admin` | leer |
+| `POST` | `/user/pickups/token/{token}/undo` | `PickupUndoAction` | `AuthMiddleware`, Gruppe `admin` | leer |
 
 Die Nummernsuche verwendet ausschliesslich das konfigurierte Kampagnenjahr.
 Die Token-Suche löst den bereits versandten QR-Token unabhängig vom Jahr auf.

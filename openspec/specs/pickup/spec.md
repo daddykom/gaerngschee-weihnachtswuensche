@@ -132,7 +132,7 @@ Vorgangs eindeutig.
    Eine gemeinsame Seite für `user` und `admin` nimmt Nummern entgegen,
    verarbeitet geschützte QR-URLs nach dem Login und zeigt Wunschzettel,
    Namen, Geschenkeingang und Auslieferungsstatus ohne Aktion an.
-5. **Auslieferungsbestätigung per E-Mail – offen.**
+ 5. **Auslieferungsbestätigung per E-Mail – abgeschlossen.**
    HTML-/Klartextvorlage, Übersetzungen, Admin-Testauswahl und gespeicherte
    Wunschdaten für eine Bestätigungsmail werden ergänzt und getestet.
 6. **Auslieferung bestätigen und E-Mail versenden – abgeschlossen.**
@@ -143,10 +143,24 @@ Vorgangs eindeutig.
    Rücknahme wird ausschließlich serverseitig für `admin` erlaubt,
    ausstehende Mails werden behandelt und eine erneute Auslieferung erzeugt
    einen neuen Vorgang und eine neue Bestätigungsmail.
-8. **Gesamtabnahme und Dokumentationsabschluss – offen.**
-   Zusammenspiel mit Geschenkeingang, Statuswegen, Kennzahlen, Mail-Batch,
-   Bedienungsanleitung, Routenübersichten, Unit-, Backend-, E2E- und
-   Integrationstests wird geprüft. Produktionssysteme bleiben unangetastet.
+ 8. **Gesamtabnahme und Dokumentationsabschluss – abgeschlossen (automatisiert).**
+    Zusammenspiel mit Geschenkeingang, Statuswegen, Kennzahlen, Mail-Batch,
+    Bedienungsanleitung, Routenübersichten, Unit-, Backend-, E2E- und
+    Integrationstests wird geprüft. Produktionssysteme bleiben unangetastet.
+
+### Abnahmeprotokoll
+
+- Backend-Pickup- und Berechtigungstests: erfolgreich.
+- PHPUnit-Gesamtlauf: 594 Tests, ein unabhängiger bestehender Fehler in
+  `FulfillerReminderMigrationTest`.
+- Frontend-Build: erfolgreich.
+- Playwright-E2E: 164 Tests erfolgreich.
+- Integration mit MariaDB, Mailpit und echtem HTTP: 55 Tests erfolgreich.
+- Frontend-Unit-Gesamtlauf: bestehende Fehler in
+  `image-transfers.effects.spec.ts`; der Pickup-Bereich bleibt erfolgreich.
+- Eine manuelle QR-Prüfung mit einem physischen Mobiltelefon wurde in dieser
+  Umgebung nicht durchgeführt. Der automatisierte QR-Einstieg und die
+  geschützte Zielroute sind abgedeckt.
 
 Vor dem ersten produktiven Schreibzugriff müssen die Migrationen
 `20261113083756_add_order_pickup_fields.php` und

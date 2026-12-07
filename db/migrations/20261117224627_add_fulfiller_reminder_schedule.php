@@ -37,6 +37,8 @@ final class AddFulfillerReminderSchedule extends AbstractMigration
     {
         $this->getDeleteBuilder()->delete('frontend_config')
             ->where(['variable_name' => 'fulfiller_reminder_dates'])->execute();
-        $this->table('fulfiller_reminder_deliveries')->drop()->save();
+        if ($this->hasTable('fulfiller_reminder_deliveries')) {
+            $this->getAdapter()->dropTable('fulfiller_reminder_deliveries');
+        }
     }
 }
