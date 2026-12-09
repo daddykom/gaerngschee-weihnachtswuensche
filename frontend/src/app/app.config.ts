@@ -6,6 +6,7 @@ import { provideState, provideStore } from '@ngrx/store';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { storeDevtoolsProviders } from '../environments/environment';
+import { BUILD_INFO } from '../generated/build-info';
 import { appRoutes } from './app.routes';
 import { appUpdateInterceptor } from './shared/interceptors/app-update.interceptor';
 import { authSessionInterceptor } from './shared/interceptors/auth-session.interceptor';
@@ -60,7 +61,7 @@ export const appConfig: ApplicationConfig = {
       lang: 'de',
       loader: provideTranslateHttpLoader({
         prefix: './i18n/',
-        suffix: '.json',
+        suffix: `.json?build=${BUILD_INFO.buildId}`,
       }),
     }),
   ],
