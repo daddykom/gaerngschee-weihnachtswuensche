@@ -1,22 +1,55 @@
 <div class="gl-stack gl-stack--section">
   <form class="gl-stack" novalidate (submit)="submit($event)">
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-label>{{ 'app.giftReceipts.giftNumber' | translate }}</mat-label>
-      <input
-        #numberInput
-        matInput
-        type="text"
-        autocomplete="off"
-        [readOnly]="busy()"
-        [formField]="searchForm().giftNumber"
-      />
-      <mat-hint>{{ 'app.giftReceipts.numberHint' | translate }}</mat-hint>
-      <app-control-error
-        matError
-        [control]="searchForm().giftNumber()"
-        translationPrefix="app.giftReceipts.validation.giftNumber"
-      />
-    </mat-form-field>
+    <mat-radio-group
+      class="gift-receipt-search-mode"
+      [attr.aria-label]="'app.giftReceipts.searchMode' | translate"
+      [value]="searchMode()"
+      (change)="modeChanged($event.value)"
+    >
+      <mat-radio-button value="giftNumber">
+        {{ 'app.giftReceipts.searchByNumber' | translate }}
+      </mat-radio-button>
+      <mat-radio-button value="text">
+        {{ 'app.giftReceipts.searchByText' | translate }}
+      </mat-radio-button>
+    </mat-radio-group>
+    @if (searchMode() === 'giftNumber') {
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'app.giftReceipts.giftNumber' | translate }}</mat-label>
+        <input
+          #numberInput
+          matInput
+          type="text"
+          autocomplete="off"
+          [readOnly]="busy()"
+          [formField]="searchForm().giftNumber"
+        />
+        <mat-hint>{{ 'app.giftReceipts.numberHint' | translate }}</mat-hint>
+        <app-control-error
+          matError
+          [control]="searchForm().giftNumber()"
+          translationPrefix="app.giftReceipts.validation.giftNumber"
+        />
+      </mat-form-field>
+    } @else {
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'app.giftReceipts.searchText' | translate }}</mat-label>
+        <input
+          #textInput
+          matInput
+          type="text"
+          autocomplete="off"
+          [readOnly]="busy()"
+          [formField]="searchForm().searchText"
+        />
+        <mat-hint>{{ 'app.giftReceipts.searchTextHint' | translate }}</mat-hint>
+        <app-control-error
+          matError
+          [control]="searchForm().searchText()"
+          translationPrefix="app.giftReceipts.validation.searchText"
+        />
+      </mat-form-field>
+    }
     <div class="gl-cluster">
       <button mat-flat-button type="submit" [disabled]="lookup().status === 'loading' || busy()">
         {{ 'app.giftReceipts.search' | translate }}
@@ -25,6 +58,47 @@
   </form>
 
   @let currentLookup = lookup();
+  @let currentTextSearch = textSearch();
+  @if (currentTextSearch.status === 'loading') {
+    <p role="status">{{ 'app.giftReceipts.textSearchLoading' | translate }}</p>
+  }
+  @if (currentTextSearch.status === 'loaded') {
+    <section class="gl-stack gl-stack--group" aria-labelledby="gift-receipt-search-heading">
+      <h2 id="gift-receipt-search-heading">
+        {{ 'app.giftReceipts.textSearchResults' | translate }}
+      </h2>
+      @if (currentTextSearch.results.length === 0) {
+        <p>{{ 'app.giftReceipts.noTextSearchResults' | translate }}</p>
+      } @else {
+        <ul class="list-as-form gl-stack">
+          @for (item of currentTextSearch.results; track item.giftNumber) {
+            <li>
+              <article class="gift-receipt-search-result gl-stack">
+                <h3>{{ item.giftNumber }} · {{ item.currentTitle }}</h3>
+                <p class="gl-text--multiline">{{ item.currentDescription }}</p>
+                <p>
+                  {{ 'app.giftReceipts.fulfillmentStatus' | translate }}:
+                  {{ 'app.order.items.statuses.' + item.fulfillmentStatus | translate }}
+                </p>
+                <div class="gl-cluster">
+                  <button
+                    mat-stroked-button
+                    type="button"
+                    (click)="searchResultSelected.emit(item.giftNumber)"
+                  >
+                    {{ 'app.giftReceipts.openSearchResult' | translate }}
+                  </button>
+                </div>
+              </article>
+            </li>
+          }
+        </ul>
+      }
+      @if (currentTextSearch.hasMore) {
+        <p>{{ 'app.giftReceipts.moreTextSearchResults' | translate }}</p>
+      }
+    </section>
+  }
   @if (currentLookup.status === 'loading') {
     <p role="status">{{ 'app.giftReceipts.loading' | translate }}</p>
   }

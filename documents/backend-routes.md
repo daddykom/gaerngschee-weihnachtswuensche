@@ -45,6 +45,19 @@ Unterstuetzte Sprache fuer `/public/start`: `de`.
 
 Mögliche Gruppen werden durch das Backend validiert und umfassen `admin`, `user`, `wunschbesteller` und `wunscherfueller`. Die Berechtigungen der jeweiligen Route sind in der Tabelle angegeben.
 
+## Geschenkeingang
+
+| Methode | Pfad | Action | Authentifizierung | Request Body |
+| --- | --- | --- | --- | --- |
+| `GET` | `/user/gift-receipts/search?q={text}` | `GiftReceiptSearchAction` | `AuthMiddleware`, Gruppe `admin` oder `user` | keiner |
+| `GET` | `/user/gift-receipts/{giftNumber}` | `GiftReceiptLookupAction` | `AuthMiddleware`, Gruppe `admin` oder `user` | keiner |
+| `POST` | `/user/gift-receipts/{giftNumber}` | `ReceiveGiftAction` | `AuthMiddleware`, Gruppe `admin` oder `user` | `{ confirmUnreserved, confirmPickup }` |
+
+Die Textsuche verwendet das konfigurierte Kampagnenjahr, sucht in Wunschzetteltext,
+Wunschtitel und Wunschbeschreibung und liefert ausschliesslich veröffentlichte
+Wünsche aus definitiven Bestellungen. Die Suche benötigt mindestens drei Zeichen
+und ist auf 50 Treffer begrenzt.
+
 ## Auslieferung
 
 | Methode | Pfad | Action | Authentifizierung | Request Body |

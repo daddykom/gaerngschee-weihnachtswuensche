@@ -45,10 +45,36 @@ export const searchGiftsEffect = createEffect(
   { functional: true },
 );
 
+export const searchGiftTextsEffect = createEffect(
+  (actions$ = inject(Actions), service = inject(GiftReceiptService)) =>
+    actions$.pipe(
+      ofType(GiftReceiptsActions.textSearchSubmitted),
+      switchMap(({ search }) =>
+        service.search(search).pipe(
+          map(({ results, hasMore }) =>
+            GiftReceiptsActions.textSearchSucceeded({ results, hasMore }),
+          ),
+          catchError((error: HttpErrorResponse) =>
+            of(
+              GiftReceiptsActions.textSearchFailed({
+                errorCode:
+                  typeof error.error?.error?.code === 'string'
+                    ? error.error.error.code
+                    : 'REQUEST_FAILED',
+              }),
+            ),
+          ),
+          takeUntil(actions$.pipe(ofType(GiftReceiptsActions.formChanged))),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+
 export const clearGiftSearchNotificationEffect = createEffect(
   (actions$ = inject(Actions)) =>
     actions$.pipe(
-      ofType(GiftReceiptsActions.searchSubmitted),
+      ofType(GiftReceiptsActions.searchSubmitted, GiftReceiptsActions.textSearchSubmitted),
       map(() => NotificationActions.clear()),
     ),
   { functional: true },
@@ -64,6 +90,23 @@ export const showGiftSearchErrorEffect = createEffect(
           variant: errorCode === 'GIFT_NOT_FOUND' ? 'warning' : 'error',
           titleKey: 'app.giftReceipts.errorTitle',
           messageKey: `app.giftReceipts.errors.${['GIFT_NOT_FOUND', 'INVALID_GIFT_NUMBER'].includes(errorCode) ? errorCode : 'REQUEST_FAILED'}`,
+          preserveOnRoutes: ['/user/gift-receipts'],
+        }),
+      ),
+    ),
+  { functional: true },
+);
+
+export const showGiftTextSearchErrorEffect = createEffect(
+  (actions$ = inject(Actions)) =>
+    actions$.pipe(
+      ofType(GiftReceiptsActions.textSearchFailed),
+      filter(({ errorCode }) => errorCode !== 'SESSION_EXPIRED'),
+      map(({ errorCode }) =>
+        NotificationActions.show({
+          variant: 'error',
+          titleKey: 'app.giftReceipts.errorTitle',
+          messageKey: `app.giftReceipts.errors.${errorCode === 'INVALID_GIFT_SEARCH' ? errorCode : 'REQUEST_FAILED'}`,
           preserveOnRoutes: ['/user/gift-receipts'],
         }),
       ),
@@ -179,4 +222,6 @@ export const giftReceiptsEffects = {
   searchGiftsEffect,
   clearGiftSearchNotificationEffect,
   showGiftSearchErrorEffect,
+  searchGiftTextsEffect,
+  showGiftTextSearchErrorEffect,
 };

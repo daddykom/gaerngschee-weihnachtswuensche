@@ -29,3 +29,13 @@ export interface GiftReceiptResponse extends GiftReceiptResult {
   alreadyReceived: boolean;
   mailStatus: 'not_required' | 'sent' | 'pending';
 }
+
+export interface GiftReceiptSearchResult {
+  giftNumber: string;
+  orderNumber: number;
+  itemNumber: number;
+  currentTitle: string;
+  currentDescription: string;
+  fulfillmentStatus: GiftReceiptItem['fulfillmentStatus'];
+  receivedAt: string | null;
+}

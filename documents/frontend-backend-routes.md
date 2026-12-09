@@ -61,6 +61,14 @@ Die Backend-Route erzeugt einen einmaligen Registrierungstoken und versendet den
 
 Die Testadresse wird im Backend aus dem Konfigurationswert `fairgate_test_email` gelesen. Der Fairgate-Zugriff verwendet `FSA_MODE` beziehungsweise den von `APP_ENV` abgeleiteten Modus `fake` oder `real`.
 
+## Geschenkeingang
+
+| Methode | URL | Frontend-Datei | Request Body | Authentifizierung |
+| --- | --- | --- | --- | --- |
+| `GET` | `http://localhost:8083/user/gift-receipts/search?q={text}` | `frontend/src/app/shared/services/gift-receipt.service.ts` | keiner | Admin oder User |
+| `GET` | `http://localhost:8083/user/gift-receipts/{giftNumber}` | `frontend/src/app/shared/services/gift-receipt.service.ts` | keiner | Admin oder User |
+| `POST` | `http://localhost:8083/user/gift-receipts/{giftNumber}` | `frontend/src/app/shared/services/gift-receipt.service.ts` | `{ confirmUnreserved, confirmPickup }` | Admin oder User |
+
 ## Abholverwaltung
 
 | Methode | URL | Frontend-Datei | Request Body | Authentifizierung |

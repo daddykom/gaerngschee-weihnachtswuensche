@@ -26,14 +26,18 @@ describe('giftReceiptsFeature', () => {
       loaded,
       GiftReceiptsActions.formChanged({ changes: { giftNumber: '12-3' } }),
     );
-    expect(changed.form).toEqual({ giftNumber: '12-3' });
+    expect(changed.form).toEqual({
+      searchMode: 'giftNumber',
+      giftNumber: '12-3',
+      searchText: '',
+    });
     expect(changed.data.lookup).toEqual({ status: 'initial' });
     expect(initialState.form.giftNumber).toBe('');
     expect(loaded.data.lookup).toEqual({ status: 'loaded', result });
   });
 
   it('models search loading, success and failure explicitly without changing the form', () => {
-    const state = { ...initialState, form: { giftNumber: '12-3' } };
+    const state = { ...initialState, form: { ...initialState.form, giftNumber: '12-3' } };
     const loading = giftReceiptsFeature.reducer(
       state,
       GiftReceiptsActions.searchSubmitted({ giftNumber: '12-3' }),
