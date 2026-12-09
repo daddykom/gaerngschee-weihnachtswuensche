@@ -1,5 +1,22 @@
 <div class="gl-stack gl-stack--section">
   <section class="gl-stack gl-stack--group" aria-labelledby="fulfillment-filter-heading">
+    @if (handoverDetails(); as handover) {
+      <div class="fulfillment-handover-details gl-stack">
+        @if (handover.date) {
+          <p>{{ 'app.fulfiller.filters.handoverDate' | translate: { date: handover.date } }}</p>
+        }
+        @if (handover.time) {
+          <p>{{ 'app.fulfiller.filters.handoverTime' | translate: { time: handover.time } }}</p>
+        }
+        @if (handover.location) {
+          <p class="gl-text--multiline">
+            {{
+              'app.fulfiller.filters.handoverLocation' | translate: { location: handover.location }
+            }}
+          </p>
+        }
+      </div>
+    }
     <h2 id="fulfillment-filter-heading">{{ 'app.fulfiller.filters.title' | translate }}</h2>
     <div class="gl-grid gl-grid--2 gl-grid--align-start">
       <mat-form-field appearance="outline" subscriptSizing="dynamic">

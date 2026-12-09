@@ -67,6 +67,10 @@ test.describe('Fulfillment route', () => {
         route.fulfill({ json: { version: 0 } }),
       );
       await page.goto('/erfuellen');
+      const handoverDetails = page.locator('.fulfillment-handover-details');
+      await expect(handoverDetails).toContainText('Geschenkabgabe: 17.–19. Dezember 2026');
+      await expect(handoverDetails).toContainText('Zeit: 14:00–18:00 Uhr');
+      await expect(handoverDetails).toContainText('Ort: Saal A Hauptstrasse 1');
       const pictures = page.locator('.wish-entry__image');
       await expect(pictures).toHaveCount(5);
       await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(245, 182, 211)');

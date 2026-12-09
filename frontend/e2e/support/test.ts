@@ -9,6 +9,9 @@ export const test = base.extend({
         body: JSON.stringify([
           { variableName: 'campaign_start_date', value: '2000-01-01' },
           { variableName: 'campaign_end_date', value: '2999-12-31' },
+          { variableName: 'fulfiller_handover_date', value: '17.–19. Dezember 2026' },
+          { variableName: 'fulfiller_handover_time', value: '14:00–18:00 Uhr' },
+          { variableName: 'fulfiller_handover_location', value: 'Saal A\nHauptstrasse 1' },
         ]),
       });
     });

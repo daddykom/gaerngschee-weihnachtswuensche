@@ -21,6 +21,27 @@ describe('FulfillmentListComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('shows the configured handover date before the search heading', async () => {
+    fixture.componentRef.setInput('handoverDetails', {
+      date: '17.–19. Dezember 2026',
+      time: '14:00–18:00 Uhr',
+      location: 'Saal A\nHauptstrasse 1',
+    });
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const section = fixture.nativeElement.querySelector(
+      '[aria-labelledby="fulfillment-filter-heading"]',
+    ) as HTMLElement;
+    expect(section.textContent).toContain('app.fulfiller.filters.handoverDate');
+    expect(section.textContent).toContain('app.fulfiller.filters.handoverTime');
+    expect(section.textContent).toContain('app.fulfiller.filters.handoverLocation');
+    expect(section.querySelector('.fulfillment-handover-details')).toBeTruthy();
+    expect(
+      section.querySelector('.fulfillment-handover-details')?.nextElementSibling?.tagName,
+    ).toBe('H2');
+  });
+
   it('shows the edited title, description and link but never private legacy content', async () => {
     fixture.componentRef.setInput('orders', [
       {

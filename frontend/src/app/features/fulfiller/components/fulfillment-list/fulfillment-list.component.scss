@@ -2,6 +2,14 @@
   display: block;
 }
 
+.fulfillment-handover-details {
+  gap: 0;
+
+  p {
+    margin: 0;
+  }
+}
+
 .fulfillment-order {
   --gl-link-color: var(--gl-link-on-tint);
   background: var(--gl-wish-list-container);

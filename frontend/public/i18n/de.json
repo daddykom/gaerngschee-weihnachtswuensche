@@ -446,6 +446,9 @@
       },
       "filters": {
         "title": "Wünsche suchen",
+        "handoverDate": "Geschenkabgabe: {{date}}",
+        "handoverTime": "Zeit: {{time}}",
+        "handoverLocation": "Ort: {{location}}",
         "search": "Suche",
         "searchHint": "Suche nach Familieninformationen, Wunschtitel, Wunschtext oder persönlicher Nachricht.",
         "minimumSearchLength": "Die Suche startet ab drei Zeichen.",

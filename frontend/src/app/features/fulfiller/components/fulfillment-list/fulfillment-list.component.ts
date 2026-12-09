@@ -13,6 +13,12 @@ import {
 import { OrderItemPersonType } from '../../../../shared/models/order.model';
 import { FulfillerOrdersLoadStatus } from '../../../../store/fulfiller-orders/fulfiller-orders.state';
 
+export interface FulfillerHandoverDetails {
+  date: string;
+  time: string;
+  location: string;
+}
+
 @Component({
   selector: 'app-fulfillment-list',
   imports: [
@@ -33,6 +39,7 @@ export class FulfillmentListComponent {
   readonly category = input<FulfillerCategory | ''>('');
   readonly personType = input<OrderItemPersonType | ''>('');
   readonly loadStatus = input<FulfillerOrdersLoadStatus>('initial');
+  readonly handoverDetails = input<FulfillerHandoverDetails | null>(null);
   readonly searchChanged = output<string>();
   readonly categoryChanged = output<FulfillerCategory | ''>();
   readonly personTypeChanged = output<OrderItemPersonType | ''>();
