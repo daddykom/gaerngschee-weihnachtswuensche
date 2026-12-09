@@ -7,6 +7,7 @@ namespace Tests\Routes;
 use App\Auth\Services\SessionService;
 use App\Configuration\Data\FrontendConfigRepository;
 use App\Registration\Actions\GiftReceiptLookupAction;
+use App\Registration\Actions\GiftReceiptSearchAction;
 use App\Registration\Actions\ReceiveGiftAction;
 use App\Registration\Services\GiftReceiptService;
 use Tests\Support\RecordingEmailSender;
@@ -43,12 +44,51 @@ final class GiftReceiptRoutesTest extends TestCase
         $config = new FrontendConfigRepository($pdo);
         $receipts = new GiftReceiptRepository($pdo);
         $service = new GiftReceiptService($receipts, new RecordingEmailSender(), static fn (): array => []);
-        UserRoutes::register($app, $users, null, new GiftReceiptLookupAction($receipts, $config), new ReceiveGiftAction($service, $config));
+        UserRoutes::register(
+            $app,
+            $users,
+            null,
+            new GiftReceiptLookupAction($receipts, $config),
+            new ReceiveGiftAction($service, $config),
+            null,
+            null,
+            null,
+            new GiftReceiptSearchAction($receipts, $config),
+        );
         foreach (['GET', 'POST'] as $method) {
             $response = $app->handle((new ServerRequestFactory())->createServerRequest($method, '/user/gift-receipts/12-1'));
             self::assertSame($status, $response->getStatusCode());
             self::assertSame($code, json_decode((string) $response->getBody(), true)['error']['code']);
         }
+    }
+
+    public function testTextSearchIsAvailableOnlyToStaffAndAdmins(): void
+    {
+        $pdo = TestDatabase::create();
+        $pdo->exec("INSERT INTO frontend_config (id, variable_name, value, access_group, update_group, label)
+            VALUES ('year', 'campaign_year', '\"2035\"', '[]', '[]', 'Year')");
+        $users = new UserRepository($pdo);
+        $user = $users->createUser('user@example.com', 'secret', 'user');
+        (new SessionService())->setUser($user['id'], 'user');
+        $app = AppFactory::create();
+        $app->addRoutingMiddleware();
+        UserRoutes::register(
+            $app,
+            $users,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            new GiftReceiptSearchAction(new GiftReceiptRepository($pdo), new FrontendConfigRepository($pdo)),
+        );
+
+        $response = $app->handle(
+            (new ServerRequestFactory())->createServerRequest('GET', '/user/gift-receipts/search?q=coat'),
+        );
+
+        self::assertSame(200, $response->getStatusCode());
     }
 
     public static function accessGroups(): array

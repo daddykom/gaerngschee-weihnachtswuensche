@@ -58,6 +58,54 @@ final class GiftReceiptRepository
         ];
     }
 
+    /**
+     * @return array{results: list<array{giftNumber: string, orderNumber: int, itemNumber: int, currentTitle: string, currentDescription: string, fulfillmentStatus: string, receivedAt: string|null}>, hasMore: bool}
+     */
+    public function search(int $year, string $search): array
+    {
+        $statement = $this->pdo->prepare(
+            "SELECT orders.order_number, items.item_number, items.current_title, items.current_description,
+                    items.fulfillment_status, items.received_at
+             FROM orders
+             INNER JOIN order_items items ON items.order_id = orders.id
+             WHERE orders.year = :year
+               AND orders.status = 'definitive'
+               AND items.publication_status = 'approved'
+               AND (
+                   LOWER(COALESCE(orders.current_text, '')) LIKE :search_order
+                   OR LOWER(COALESCE(items.current_title, '')) LIKE :search_title
+                   OR LOWER(COALESCE(items.current_description, '')) LIKE :search_description
+               )
+             ORDER BY orders.order_number ASC, items.item_number ASC
+             LIMIT 51",
+        );
+        $term = '%' . strtolower(trim($search)) . '%';
+        $statement->execute([
+            'year' => $year,
+            'search_order' => $term,
+            'search_title' => $term,
+            'search_description' => $term,
+        ]);
+        $rows = $statement->fetchAll();
+        $hasMore = count($rows) > 50;
+
+        return [
+            'results' => array_map(
+                static fn (array $row): array => [
+                    'giftNumber' => $row['order_number'] . '-' . $row['item_number'],
+                    'orderNumber' => (int) $row['order_number'],
+                    'itemNumber' => (int) $row['item_number'],
+                    'currentTitle' => (string) $row['current_title'],
+                    'currentDescription' => (string) $row['current_description'],
+                    'fulfillmentStatus' => (string) $row['fulfillment_status'],
+                    'receivedAt' => $row['received_at'],
+                ],
+                array_slice($rows, 0, 50),
+            ),
+            'hasMore' => $hasMore,
+        ];
+    }
+
     /** @param callable(array): array{tokenHash: string, message: array} $notification */
     public function receive(int $year, int $orderNumber, int $itemNumber, bool $confirmUnreserved, bool $confirmPickup, callable $notification): array
     {

@@ -7,6 +7,7 @@ namespace App\Routes;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\GroupMiddleware;
 use App\Registration\Actions\GiftReceiptLookupAction;
+use App\Registration\Actions\GiftReceiptSearchAction;
 use App\Registration\Actions\PickupLookupAction;
 use App\Registration\Actions\PickupDeliveryAction;
 use App\Registration\Actions\PickupUndoAction;
@@ -29,8 +30,11 @@ final class UserRoutes
         ?PickupLookupAction $pickupLookup = null,
         ?PickupDeliveryAction $pickupDelivery = null,
         ?PickupUndoAction $pickupUndo = null,
+        ?GiftReceiptSearchAction $giftReceiptSearch = null,
     ): void {
-        $app->group('/user', function (RouteCollectorProxy $group) use ($userRepository, $emailSender, $giftReceiptLookup, $receiveGift, $pickupLookup, $pickupDelivery, $pickupUndo): void {
+        $app->group('/user', function (RouteCollectorProxy $group) use ($userRepository, $emailSender, $giftReceiptLookup, $giftReceiptSearch, $receiveGift, $pickupLookup, $pickupDelivery, $pickupUndo): void {
+            $giftSearch = $group->get('/gift-receipts/search', $giftReceiptSearch ?? new GiftReceiptSearchAction());
+            $giftSearch->add(new GroupMiddleware(['user', 'admin'], $userRepository))->add(new AuthMiddleware());
             $gift = $group->get('/gift-receipts/{giftNumber}', $giftReceiptLookup ?? new GiftReceiptLookupAction());
             $gift->add(new GroupMiddleware(['user', 'admin'], $userRepository))->add(new AuthMiddleware());
             $received = $group->post('/gift-receipts/{giftNumber}', $receiveGift ?? new ReceiveGiftAction());
