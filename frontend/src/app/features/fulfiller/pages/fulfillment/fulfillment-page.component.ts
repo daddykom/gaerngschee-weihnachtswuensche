@@ -4,9 +4,13 @@ import { Store } from '@ngrx/store';
 import { environment } from '../../../../../environments/environment';
 import { FulfillerWish } from '../../../../shared/models/fulfiller-order.model';
 import { OrderItemPersonType } from '../../../../shared/models/order.model';
+import { frontendConfigFeature } from '../../../../store/frontend-config/frontend-config.feature';
 import { FulfillerOrdersActions } from '../../../../store/fulfiller-orders/fulfiller-orders.actions';
 import { fulfillerOrdersFeature } from '../../../../store/fulfiller-orders/fulfiller-orders.feature';
-import { FulfillmentListComponent } from '../../components/fulfillment-list/fulfillment-list.component';
+import {
+  FulfillerHandoverDetails,
+  FulfillmentListComponent,
+} from '../../components/fulfillment-list/fulfillment-list.component';
 import { FulfillerReservationDialog } from '../../components/reservation-dialog/fulfiller-reservation-dialog';
 
 @Component({
@@ -22,8 +26,16 @@ export class FulfillmentPageComponent {
 
   private readonly data = this.store.selectSignal(fulfillerOrdersFeature.selectData);
   private readonly formState = this.store.selectSignal(fulfillerOrdersFeature.selectForm);
+  private readonly configData = this.store.selectSignal(frontendConfigFeature.selectData);
   readonly orders = computed(() => this.data().orders);
   readonly imageBaseUrl = environment.apiUrl;
+  readonly handoverDetails = computed<FulfillerHandoverDetails | null>(() => {
+    const date = this.configValue('fulfiller_handover_date') ?? '';
+    const time = this.configValue('fulfiller_handover_time') ?? '';
+    const location = this.configValue('fulfiller_handover_location') ?? '';
+
+    return date || time || location ? { date, time, location } : null;
+  });
 
   imageFailed(event: { itemId: string; imagePath: string }): void {
     this.store.dispatch(FulfillerOrdersActions.imageLoadFailed(event));
@@ -60,5 +72,12 @@ export class FulfillmentPageComponent {
       width: 'calc(100vw - 2rem)',
       maxWidth: '40rem',
     });
+  }
+
+  private configValue(variableName: string): string | null {
+    const value = this.configData().publicConfigs.find(
+      (config) => config.variableName === variableName,
+    )?.value;
+    return typeof value === 'string' && value.trim() !== '' ? value.trim() : null;
   }
 }
