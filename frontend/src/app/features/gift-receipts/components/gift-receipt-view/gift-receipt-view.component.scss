@@ -3,6 +3,12 @@
   min-width: 0;
 }
 
+.gift-receipt-search-mode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gl-space-md);
+}
+
 .gift-receipt-item {
   border: 1px solid var(--mat-sys-outline);
   padding: var(--gl-space-md);

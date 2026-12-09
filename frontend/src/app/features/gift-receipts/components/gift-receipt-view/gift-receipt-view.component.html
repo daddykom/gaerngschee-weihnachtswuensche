@@ -1,27 +1,18 @@
 <div class="gl-stack gl-stack--section">
   <form class="gl-stack" novalidate (submit)="submit($event)">
-    <div
-      class="gl-cluster"
-      role="group"
+    <mat-radio-group
+      class="gift-receipt-search-mode"
       [attr.aria-label]="'app.giftReceipts.searchMode' | translate"
+      [value]="searchMode()"
+      (change)="modeChanged($event.value)"
     >
-      <button
-        mat-stroked-button
-        type="button"
-        [attr.aria-pressed]="searchMode() === 'giftNumber'"
-        (click)="searchModeChanged.emit('giftNumber')"
-      >
+      <mat-radio-button value="giftNumber">
         {{ 'app.giftReceipts.searchByNumber' | translate }}
-      </button>
-      <button
-        mat-stroked-button
-        type="button"
-        [attr.aria-pressed]="searchMode() === 'text'"
-        (click)="searchModeChanged.emit('text')"
-      >
+      </mat-radio-button>
+      <mat-radio-button value="text">
         {{ 'app.giftReceipts.searchByText' | translate }}
-      </button>
-    </div>
+      </mat-radio-button>
+    </mat-radio-group>
     @if (searchMode() === 'giftNumber') {
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>{{ 'app.giftReceipts.giftNumber' | translate }}</mat-label>

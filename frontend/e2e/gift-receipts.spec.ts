@@ -292,7 +292,7 @@ test.describe('Gift receipts route', () => {
     });
 
     await page.goto('/user/gift-receipts');
-    await page.getByRole('button', { name: 'Nach Text', exact: true }).click();
+    await page.getByRole('radio', { name: 'Nach Text', exact: true }).click();
     await page.getByRole('textbox', { name: 'Suchtext' }).fill('coat');
     await page.getByRole('button', { name: 'Suchen', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Suchergebnisse' })).toBeVisible();

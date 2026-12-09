@@ -30,7 +30,7 @@ describe('GiftReceiptViewComponent', () => {
   });
 
   it('shows no validation errors until submission and then focuses the invalid field', async () => {
-    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    const input = fixture.nativeElement.querySelector('input[type="text"]') as HTMLInputElement;
     const scroll = vi.fn();
     Object.defineProperty(input, 'scrollIntoView', {
       configurable: true,

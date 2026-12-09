@@ -11,6 +11,7 @@ import { FieldTree, FormField } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatRadioModule } from '@angular/material/radio';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ControlErrorComponent } from '../../../../shared/components/control-error/control-error';
 import { receiptConfirmation } from '../../../../shared/utils/gift-receipt';
@@ -28,6 +29,7 @@ import {
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
+    MatRadioModule,
     TranslatePipe,
     ControlErrorComponent,
   ],
@@ -77,6 +79,12 @@ export class GiftReceiptViewComponent {
       this.searchSubmitted.emit();
     } else {
       this.textSearchSubmitted.emit();
+    }
+  }
+
+  modeChanged(value: unknown): void {
+    if (value === 'giftNumber' || value === 'text') {
+      this.searchModeChanged.emit(value);
     }
   }
 }
