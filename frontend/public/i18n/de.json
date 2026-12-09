@@ -1067,8 +1067,18 @@
       "title": "Geschenkeingang",
       "giftNumber": "Geschenknummer",
       "numberHint": "Format: Zettelnummer-Wunschnummer, zum Beispiel 12-3",
+      "searchByNumber": "Nach Geschenknummer",
+      "searchByText": "Nach Text",
+      "searchMode": "Suchmodus",
+      "searchText": "Suchtext",
+      "searchTextHint": "Mindestens drei Zeichen, zum Beispiel Winterjacke",
       "search": "Suchen",
       "loading": "Geschenk wird gesucht …",
+      "textSearchLoading": "Wünsche werden gesucht …",
+      "textSearchResults": "Suchergebnisse",
+      "noTextSearchResults": "Keine passenden Wünsche gefunden.",
+      "openSearchResult": "Geschenk öffnen",
+      "moreTextSearchResults": "Es gibt weitere Treffer. Bitte grenze die Suche ein.",
       "orderHeading": "Wunschzettel {{ number }}",
       "campaignYear": "Kampagnenjahr: {{ year }}",
       "selectedWish": "Gesuchter Wunsch",
@@ -1094,6 +1104,10 @@
         "giftNumber": {
           "required": "Bitte gib eine Geschenknummer ein.",
           "format": "Bitte verwende das Format Zettelnummer-Wunschnummer, zum Beispiel 12-3."
+        },
+        "searchText": {
+          "required": "Bitte gib einen Suchtext ein.",
+          "minLength": "Bitte gib mindestens drei Zeichen ein."
         }
       },
       "errors": {
@@ -1102,6 +1116,7 @@
         "RECEIPT_CONFIRMATION_REQUIRED": "Der Stand des Wunschzettels hat sich geändert. Bitte prüfe die angezeigten Wünsche und bestätige die Einlieferung erneut.",
         "RECEIPT_FAILED": "Die Einlieferung konnte nicht abgeschlossen werden. Bitte lade den Wunschzettel erneut und prüfe den Stand vor einem weiteren Versuch.",
         "INVALID_GIFT_NUMBER": "Die Geschenknummer ist ungültig. Bitte prüfe die Eingabe.",
+        "INVALID_GIFT_SEARCH": "Bitte gib mindestens drei Zeichen für die Textsuche ein.",
         "REQUEST_FAILED": "Das Geschenk konnte nicht geladen werden. Bitte versuche es erneut."
       }
     },

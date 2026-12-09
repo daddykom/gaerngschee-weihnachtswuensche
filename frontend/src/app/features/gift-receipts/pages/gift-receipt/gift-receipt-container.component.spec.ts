@@ -29,7 +29,7 @@ describe('GiftReceiptContainerComponent', () => {
 
   it('dispatches only the changed form field and submits the trimmed number', async () => {
     const dispatch = vi.spyOn(TestBed.inject(MockStore), 'dispatch');
-    component.formModel.set({ giftNumber: ' 12-3 ' });
+    component.formModel.set({ ...initialState.form, giftNumber: ' 12-3 ' });
     await fixture.whenStable();
     expect(dispatch).toHaveBeenCalledWith(
       GiftReceiptsActions.formChanged({ changes: { giftNumber: ' 12-3 ' } }),
@@ -43,7 +43,7 @@ describe('GiftReceiptContainerComponent', () => {
   it.each(['', '   ', '0-1', '12', '12-0', '12.2-3', '2147483648-1', '1-2147483648'])(
     'does not submit invalid number %s',
     (giftNumber) => {
-      component.formModel.set({ giftNumber });
+      component.formModel.set({ ...initialState.form, giftNumber });
       const dispatch = vi.spyOn(TestBed.inject(MockStore), 'dispatch');
       component.search();
       expect(component.searchForm().valid()).toBe(false);

@@ -1,7 +1,12 @@
 <app-gift-receipt-view
   [searchForm]="searchForm"
   [lookup]="data().lookup"
+  [searchMode]="searchMode()"
+  [textSearch]="data().textSearch"
   [receiptStatus]="receipt().status"
+  (searchModeChanged)="changeSearchMode($event)"
   (searchSubmitted)="search()"
+  (textSearchSubmitted)="search()"
+  (searchResultSelected)="selectSearchResult($event)"
   (receiptRequested)="receive()"
 />

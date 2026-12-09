@@ -17,6 +17,8 @@ import { receiptConfirmation } from '../../../../shared/utils/gift-receipt';
 import {
   GiftReceiptForm,
   GiftReceiptLookup,
+  GiftReceiptSearchMode,
+  GiftReceiptTextSearch,
 } from '../../../../store/gift-receipts/gift-receipts.state';
 
 @Component({
@@ -36,7 +38,12 @@ import {
 export class GiftReceiptViewComponent {
   readonly searchForm = input.required<FieldTree<GiftReceiptForm>>();
   readonly lookup = input.required<GiftReceiptLookup>();
+  readonly searchMode = input<GiftReceiptSearchMode>('giftNumber');
+  readonly textSearch = input.required<GiftReceiptTextSearch>();
   readonly searchSubmitted = output<void>();
+  readonly textSearchSubmitted = output<void>();
+  readonly searchModeChanged = output<GiftReceiptSearchMode>();
+  readonly searchResultSelected = output<string>();
   readonly receiptStatus = input<string>('initial');
   readonly receiptRequested = output<void>();
   readonly busy = computed(() => ['confirming', 'saving'].includes(this.receiptStatus()));
@@ -45,17 +52,31 @@ export class GiftReceiptViewComponent {
     return lookup.status === 'loaded' && receiptConfirmation(lookup.result) !== null;
   });
   private readonly numberInput = viewChild<ElementRef<HTMLInputElement>>('numberInput');
+  private readonly textInput = viewChild<ElementRef<HTMLInputElement>>('textInput');
 
   submit(event: Event): void {
     event.preventDefault();
     if (this.busy()) return;
-    const field = this.searchForm().giftNumber;
+    const field =
+      this.searchMode() === 'giftNumber'
+        ? this.searchForm().giftNumber
+        : this.searchForm().searchText;
     field().markAsTouched();
     if (!field().valid()) {
       field().focusBoundControl();
-      this.numberInput()?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      (this.searchMode() === 'giftNumber'
+        ? this.numberInput()
+        : this.textInput()
+      )?.nativeElement.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      });
       return;
     }
-    this.searchSubmitted.emit();
+    if (this.searchMode() === 'giftNumber') {
+      this.searchSubmitted.emit();
+    } else {
+      this.textSearchSubmitted.emit();
+    }
   }
 }

@@ -263,6 +263,44 @@ test.describe('Gift receipts route', () => {
     }
   }
 
+  test('searches wish texts and opens the selected result in the existing receipt flow', async ({
+    page,
+  }) => {
+    await persistRole(page, 'user');
+    await page.route('http://localhost:8083/user/gift-receipts/search**', async (route) => {
+      expect(route.request().url()).toContain('q=coat');
+      await route.fulfill({
+        json: {
+          campaignYear: 2026,
+          hasMore: false,
+          results: [
+            {
+              giftNumber: '12-1',
+              orderNumber: 12,
+              itemNumber: 1,
+              currentTitle: 'Coat',
+              currentDescription: 'A warm coat',
+              fulfillmentStatus: 'reserved',
+              receivedAt: null,
+            },
+          ],
+        },
+      });
+    });
+    await page.route('http://localhost:8083/user/gift-receipts/12-1', async (route) => {
+      await route.fulfill({ json: { ...result, selectedItemId: 'item-1' } });
+    });
+
+    await page.goto('/user/gift-receipts');
+    await page.getByRole('button', { name: 'Nach Text', exact: true }).click();
+    await page.getByRole('textbox', { name: 'Suchtext' }).fill('coat');
+    await page.getByRole('button', { name: 'Suchen', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Suchergebnisse' })).toBeVisible();
+    await page.getByRole('button', { name: 'Geschenk öffnen', exact: true }).click();
+    await expect(page.locator('article[aria-current="true"] h3')).toContainText('12-1');
+    await expect(page.getByRole('button', { name: 'Einliefern', exact: true })).toBeVisible();
+  });
+
   test('validates only after interaction, focuses invalid input and makes no request', async ({
     page,
   }) => {

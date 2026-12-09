@@ -21,6 +21,7 @@ describe('GiftReceiptViewComponent', () => {
     );
     fixture.componentRef.setInput('searchForm', searchForm);
     fixture.componentRef.setInput('lookup', { status: 'initial' });
+    fixture.componentRef.setInput('textSearch', { status: 'initial' });
     await fixture.whenStable();
   });
 

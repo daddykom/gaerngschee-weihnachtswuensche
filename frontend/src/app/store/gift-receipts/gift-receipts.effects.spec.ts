@@ -3,7 +3,11 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { firstValueFrom, of, Subject, throwError } from 'rxjs';
-import { GiftReceiptResponse, GiftReceiptResult } from '../../shared/models/gift-receipt.model';
+import {
+  GiftReceiptResponse,
+  GiftReceiptResult,
+  GiftReceiptSearchResult,
+} from '../../shared/models/gift-receipt.model';
 import { GiftReceiptService } from '../../shared/services/gift-receipt.service';
 import { NotificationActions } from '../notification/notification.actions';
 import { GiftReceiptsActions } from './gift-receipts.actions';
@@ -12,16 +16,18 @@ import {
   receiptNotificationEffect,
   receiveGiftEffect,
   searchGiftsEffect,
+  searchGiftTextsEffect,
   showGiftSearchErrorEffect,
 } from './gift-receipts.effects';
 
 describe('gift receipt effects', () => {
   let actions$: Subject<Action>;
-  const service = { lookup: vi.fn(), receive: vi.fn() };
+  const service = { lookup: vi.fn(), search: vi.fn(), receive: vi.fn() };
 
   beforeEach(() => {
     actions$ = new Subject<Action>();
     service.lookup.mockReset();
+    service.search.mockReset();
     service.receive.mockReset();
     TestBed.configureTestingModule({
       providers: [
@@ -40,6 +46,21 @@ describe('gift receipt effects', () => {
     actions$.next(GiftReceiptsActions.searchSubmitted({ giftNumber: '12-3' }));
     await expect(output).resolves.toEqual(GiftReceiptsActions.searchSucceeded({ result }));
     expect(service.lookup).toHaveBeenCalledWith('12-3');
+  });
+
+  it('maps a successful text search', async () => {
+    const output = firstValueFrom(TestBed.runInInjectionContext(() => searchGiftTextsEffect()));
+    service.search.mockReturnValue(
+      of({ results: [{ giftNumber: '12-1' } as GiftReceiptSearchResult], hasMore: false }),
+    );
+    actions$.next(GiftReceiptsActions.textSearchSubmitted({ search: 'coat' }));
+    await expect(output).resolves.toEqual(
+      GiftReceiptsActions.textSearchSucceeded({
+        results: [{ giftNumber: '12-1' } as GiftReceiptSearchResult],
+        hasMore: false,
+      }),
+    );
+    expect(service.search).toHaveBeenCalledWith('coat');
   });
 
   it('ignores repeated confirmations while the receipt request is in flight', () => {

@@ -1,8 +1,16 @@
-import { ChangeDetectionStrategy, Component, effect, inject, linkedSignal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  linkedSignal,
+} from '@angular/core';
 import { form, required, validate } from '@angular/forms/signals';
 import { Store } from '@ngrx/store';
 import { GiftReceiptsActions } from '../../../../store/gift-receipts/gift-receipts.actions';
 import { giftReceiptsFeature } from '../../../../store/gift-receipts/gift-receipts.feature';
+import { GiftReceiptForm } from '../../../../store/gift-receipts/gift-receipts.state';
 import { GiftReceiptViewComponent } from '../../components/gift-receipt-view/gift-receipt-view.component';
 
 @Component({
@@ -18,7 +26,8 @@ export class GiftReceiptContainerComponent {
   readonly data = this.store.selectSignal(giftReceiptsFeature.selectData);
   readonly receipt = this.store.selectSignal(giftReceiptsFeature.selectReceipt);
   readonly formModel = linkedSignal(() => this.storeForm());
-  readonly searchForm = form(this.formModel, (schema) => {
+  readonly searchMode = computed(() => this.storeForm().searchMode);
+  readonly searchForm = form<GiftReceiptForm>(this.formModel, (schema) => {
     required(schema.giftNumber);
     validate(schema.giftNumber, ({ value }) => {
       const number = value().trim();
@@ -29,6 +38,11 @@ export class GiftReceiptContainerComponent {
         ? undefined
         : { kind: 'format' };
     });
+    required(schema.searchText);
+    validate(schema.searchText, ({ value }) => {
+      const text = value().trim();
+      return text === '' || text.length >= 3 ? undefined : { kind: 'minLength' };
+    });
   });
 
   constructor() {
@@ -38,14 +52,44 @@ export class GiftReceiptContainerComponent {
         this.store.dispatch(GiftReceiptsActions.formChanged({ changes: { giftNumber } }));
       }
     });
+    effect(() => {
+      const searchText = this.formModel().searchText;
+      if (searchText !== this.storeForm().searchText) {
+        this.store.dispatch(GiftReceiptsActions.formChanged({ changes: { searchText } }));
+      }
+    });
   }
 
   search(): void {
-    if (this.searchForm().valid()) {
+    if (this.searchMode() === 'giftNumber') {
+      const field = this.searchForm.giftNumber;
+      field().markAsTouched();
+      if (!field().valid()) return;
       this.store.dispatch(
         GiftReceiptsActions.searchSubmitted({ giftNumber: this.formModel().giftNumber.trim() }),
       );
+      return;
     }
+
+    const field = this.searchForm.searchText;
+    field().markAsTouched();
+    if (!field().valid()) return;
+    this.store.dispatch(
+      GiftReceiptsActions.textSearchSubmitted({ search: this.formModel().searchText.trim() }),
+    );
+  }
+
+  changeSearchMode(mode: 'giftNumber' | 'text'): void {
+    this.store.dispatch(GiftReceiptsActions.searchModeChanged({ mode }));
+  }
+
+  selectSearchResult(giftNumber: string): void {
+    this.store.dispatch(
+      GiftReceiptsActions.formChanged({
+        changes: { searchMode: 'giftNumber', giftNumber },
+      }),
+    );
+    this.store.dispatch(GiftReceiptsActions.searchSubmitted({ giftNumber }));
   }
 
   receive(): void {

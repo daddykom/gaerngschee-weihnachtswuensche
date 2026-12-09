@@ -2,7 +2,11 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { GiftReceiptResponse, GiftReceiptResult } from '../models/gift-receipt.model';
+import {
+  GiftReceiptResponse,
+  GiftReceiptResult,
+  GiftReceiptSearchResult,
+} from '../models/gift-receipt.model';
 
 @Injectable({ providedIn: 'root' })
 export class GiftReceiptService {
@@ -13,6 +17,21 @@ export class GiftReceiptService {
       `${environment.apiUrl}/user/gift-receipts/${encodeURIComponent(giftNumber)}`,
       { withCredentials: true },
     );
+  }
+
+  search(text: string): Observable<{
+    campaignYear: number;
+    results: GiftReceiptSearchResult[];
+    hasMore: boolean;
+  }> {
+    return this.http.get<{
+      campaignYear: number;
+      results: GiftReceiptSearchResult[];
+      hasMore: boolean;
+    }>(`${environment.apiUrl}/user/gift-receipts/search`, {
+      params: { q: text },
+      withCredentials: true,
+    });
   }
 
   receive(
