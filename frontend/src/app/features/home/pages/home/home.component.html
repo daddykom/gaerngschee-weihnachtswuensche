@@ -52,7 +52,12 @@
             <mat-icon aria-hidden="true">list</mat-icon>
             {{ 'app.home.fulfill.title' | translate }}
           </h2>
-          <p>{{ 'app.home.fulfill.text' | translate: { year } }}</p>
+          @if (fulfillerStatus() === 'ended') {
+            <p>{{ 'app.home.fulfill.ended' | translate }}</p>
+            <p>{{ 'app.home.fulfill.donationPrompt' | translate }}</p>
+          } @else {
+            <p>{{ 'app.home.fulfill.text' | translate: { year } }}</p>
+          }
         </div>
         @if (fulfillerStatus() === 'open') {
           <a mat-flat-button color="primary" routerLink="/erfuellen">
@@ -63,7 +68,17 @@
             {{ 'app.home.fulfill.notStarted' | translate: { date: formattedFulfillerStartDate() } }}
           </p>
         } @else if (fulfillerStatus() === 'ended') {
-          <p role="status">{{ 'app.home.fulfill.ended' | translate }}</p>
+          @if (donationUrl(); as url) {
+            <a
+              mat-flat-button
+              color="primary"
+              [href]="url"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {{ 'app.home.fulfill.donationAction' | translate }}
+            </a>
+          }
         } @else {
           <p role="status">{{ 'app.home.fulfill.unavailable' | translate }}</p>
         }

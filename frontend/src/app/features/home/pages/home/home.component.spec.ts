@@ -80,6 +80,7 @@ describe('HomeComponent', () => {
             { variableName: 'fulfiller_start_date', value: '2000-01-01' },
             { variableName: 'fulfiller_end_date', value: '2999-01-01' },
             { variableName: 'fulfiller_availability_status', value: 'ended' },
+            { variableName: 'donation_url', value: 'https://example.com/donate' },
           ],
         },
       },
@@ -87,6 +88,7 @@ describe('HomeComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.componentInstance.fulfillerStatus()).toBe('ended');
+    expect(fixture.componentInstance.donationUrl()).toBe('https://example.com/donate');
   });
 
   it('does not start the campaign before the configured start date', () => {
