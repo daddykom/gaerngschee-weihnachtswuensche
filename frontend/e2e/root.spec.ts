@@ -14,6 +14,7 @@ test.describe('Root route', () => {
           { variableName: 'fulfiller_start_date', value: '2000-01-01' },
           { variableName: 'fulfiller_end_date', value: '2999-01-01' },
           { variableName: 'fulfiller_availability_status', value: 'open' },
+          { variableName: 'donation_url', value: 'https://example.com/donate' },
         ]),
       });
     });
@@ -190,6 +191,35 @@ test.describe('Root route', () => {
     await page.goto('/');
     await expectTranslatedText(page.locator('main'), 'app.home.submit.notStarted');
     await expect(page.locator('a[href="/start"]')).toHaveCount(0);
+  });
+
+  test('offers a donation link when fulfilling wishes has ended', async ({ page }) => {
+    await page.route('http://localhost:8083/public/configuration', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify([
+          { variableName: 'campaign_year', value: '2026' },
+          { variableName: 'campaign_start_date', value: '2000-01-01' },
+          { variableName: 'campaign_end_date', value: '2999-01-01' },
+          { variableName: 'fulfiller_start_date', value: '2000-01-01' },
+          { variableName: 'fulfiller_end_date', value: '2999-01-01' },
+          { variableName: 'fulfiller_availability_status', value: 'ended' },
+          { variableName: 'donation_url', value: 'https://example.com/donate' },
+        ]),
+      });
+    });
+
+    await page.goto('/');
+
+    await expectTranslatedText(page.locator('.home-choice--fulfill'), 'app.home.fulfill.ended');
+    await expectTranslatedText(
+      page.locator('.home-choice--fulfill'),
+      'app.home.fulfill.donationPrompt',
+    );
+    const donationLink = page.getByRole('link', { name: 'Hier Spenden' });
+    await expect(donationLink).toHaveAttribute('href', 'https://example.com/donate');
+    await expectTranslatedText(donationLink, 'app.home.fulfill.donationAction');
   });
 
   test('replaces the submission link with a capacity notice when the backend reports exhausted capacity', async ({

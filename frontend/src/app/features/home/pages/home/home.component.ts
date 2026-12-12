@@ -34,6 +34,7 @@ export class HomeComponent {
   readonly campaignEndDate = computed(() => this.configValue('campaign_end_date'));
   readonly fulfillerStartDate = computed(() => this.configValue('fulfiller_start_date'));
   readonly fulfillerEndDate = computed(() => this.configValue('fulfiller_end_date'));
+  readonly donationUrl = computed(() => this.configValue('donation_url'));
   readonly campaignStatus = computed(() => {
     const availabilityStatus = this.configValue('campaign_availability_status');
     if (

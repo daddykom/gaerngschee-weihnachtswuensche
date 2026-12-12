@@ -58,6 +58,8 @@
         "action": "Wünsche erfüllen",
         "notStarted": "Die Möglichkeit, Wünsche zu erfüllen, beginnt am {{date}}.",
         "ended": "Die Möglichkeit, Wünsche zu erfüllen, ist bereits beendet.",
+        "donationPrompt": "Damit Gärngschee noch so viele Wünsche wie möglich erfüllen kann:",
+        "donationAction": "Hier Spenden",
         "unavailable": "Die Wunschliste ist momentan nicht verfügbar."
       },
       "faq": {
