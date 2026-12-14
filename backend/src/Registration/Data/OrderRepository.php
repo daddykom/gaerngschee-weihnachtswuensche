@@ -87,7 +87,10 @@ final class OrderRepository
             'personalMessage' => $item['personal_message'] ?? $item['current_reason'],
             'status' => (string) $item['status'],
             'publicationStatus' => (string) ($item['publication_status'] ?? $item['status']),
-            'fulfillmentStatus' => (string) ($item['fulfillment_status'] ?? 'available'),
+            'fulfillmentStatus' => $item['received_at'] !== null
+                && in_array($item['fulfillment_status'], ['available', 'pending_confirmation', 'reserved'], true)
+                ? 'received'
+                : (string) ($item['fulfillment_status'] ?? 'available'),
             'adminNotes' => $item['admin_notes'] ?? null,
             'fulfillerEmail' => $item['fulfiller_email'],
             'reservedAt' => $item['reserved_at'],

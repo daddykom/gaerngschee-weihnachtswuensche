@@ -1,0 +1,31 @@
+<div class="gl-stack gl-stack--section">
+  <section class="gl-stack gl-stack--group" aria-labelledby="admin-lists-heading">
+    <h2 id="admin-lists-heading">{{ 'app.admin.lists.sectionTitle' | translate }}</h2>
+    <p>{{ 'app.admin.lists.description' | translate }}</p>
+    <div class="gl-stack">
+      <button
+        mat-flat-button
+        type="button"
+        (click)="download('reserved')"
+        [disabled]="loading() !== null"
+      >
+        <mat-icon aria-hidden="true">download</mat-icon>
+        {{ 'app.admin.lists.reserved' | translate }}
+      </button>
+      <button
+        mat-flat-button
+        type="button"
+        (click)="download('open')"
+        [disabled]="loading() !== null"
+      >
+        <mat-icon aria-hidden="true">download</mat-icon>
+        {{ 'app.admin.lists.open' | translate }}
+      </button>
+    </div>
+    @if (loading()) {
+      <p role="status">
+        {{ 'app.admin.lists.loading' | translate }}
+      </p>
+    }
+  </section>
+</div>

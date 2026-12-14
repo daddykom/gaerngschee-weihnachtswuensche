@@ -42,6 +42,13 @@ export const adminRoutes: Routes = [
     ],
     children: [
       {
+        path: 'lists',
+        canActivate: [groupGuard(['admin'])],
+        data: { pageTitle: 'app.admin.lists.title' },
+        loadComponent: () =>
+          import('./pages/lists/admin-lists.component').then((m) => m.AdminListsComponent),
+      },
+      {
         path: 'statistics',
         canActivate: [groupGuard(['admin'])],
         providers: [provideState(adminStatisticsFeature), provideEffects(adminStatisticsEffects)],

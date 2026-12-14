@@ -66,4 +66,19 @@ final class OrderStatisticsRepositoryTest extends TestCase
             self::assertSame(1, (new OrderStatisticsRepository($pdo))->forYear(2026)['availableCount'], $publicationStatus);
         }
     }
+
+    public function testDoesNotCountReceivedUnreservedWishesAsOpen(): void
+    {
+        $pdo = TestDatabase::create();
+        $user = (new UserRepository($pdo))->createUser('received-unreserved@example.com', 'secret', 'wunschbesteller');
+        $order = (new OrderRepository($pdo))->saveForYear($user['id'], 2026, 'definitive', 1, 0, [
+            ['category' => 'gift', 'description' => 'Received without reservation'],
+        ]);
+        $pdo->prepare(
+            "UPDATE order_items SET fulfillment_status = 'available', received_at = '2026-12-01 10:00:00' WHERE id = ?",
+        )->execute([$order['items'][0]['id']]);
+
+        self::assertSame(0, (new OrderStatisticsRepository($pdo))->forYear(2026)['availableCount']);
+        self::assertSame(1, (new OrderStatisticsRepository($pdo))->forYear(2026)['receivedCount']);
+    }
 }

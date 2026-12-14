@@ -117,6 +117,7 @@
       <path value="$PROJECT_DIR$/backend/vendor/phpoption/phpoption" />
       <path value="$PROJECT_DIR$/backend/vendor/symfony/polyfill-php85" />
       <path value="$PROJECT_DIR$/backend/vendor/cakephp/event" />
+      <path value="$PROJECT_DIR$/backend/vendor/shuchkin/simplexlsxgen" />
     </include_path>
   </component>
   <component name="PhpProjectSharedConfiguration" php_language_level="8.4">
