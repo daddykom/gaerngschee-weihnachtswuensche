@@ -12,7 +12,7 @@ final class AdminWishListRepository
     {
     }
 
-    /** @return list<array{processingYear: int|null, wishNumber: string, title: string, fulfiller: string|null, reservedAt: string|null, receivedAt: string|null}> */
+    /** @return list<array{processingYear: int|null, wishNumber: string, title: string, description: string, category: string, fulfiller: string|null, reservedAt: string|null, receivedAt: string|null}> */
     public function find(string $list): array
     {
         $statusCondition = match ($list) {
@@ -23,7 +23,8 @@ final class AdminWishListRepository
 
         $statement = $this->pdo->query(
             "SELECT orders.processing_year, orders.order_number, items.item_number,
-                    items.current_title, items.fulfiller_email, items.reserved_at, items.received_at
+                    items.current_title, items.current_description, items.category,
+                    items.fulfiller_email, items.reserved_at, items.received_at
              FROM orders
              INNER JOIN order_items items ON items.order_id = orders.id
              WHERE orders.status = 'definitive'
@@ -37,6 +38,8 @@ final class AdminWishListRepository
             'processingYear' => $row['processing_year'] === null ? null : (int) $row['processing_year'],
             'wishNumber' => (string) $row['order_number'] . '-' . (string) $row['item_number'],
             'title' => (string) $row['current_title'],
+            'description' => (string) $row['current_description'],
+            'category' => (string) $row['category'],
             'fulfiller' => $row['fulfiller_email'] === null ? null : (string) $row['fulfiller_email'],
             'reservedAt' => $row['reserved_at'],
             'receivedAt' => $row['received_at'],
