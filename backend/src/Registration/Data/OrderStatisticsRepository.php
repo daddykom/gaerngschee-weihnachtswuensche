@@ -17,10 +17,10 @@ final class OrderStatisticsRepository
     {
         $statement = $this->pdo->prepare(
             "SELECT COUNT(DISTINCT orders.id) AS order_count, COUNT(items.id) AS wish_count,
-                    COALESCE(SUM(CASE WHEN items.fulfillment_status = 'available' THEN 1 ELSE 0 END), 0) AS available_count,
-                    COALESCE(SUM(CASE WHEN items.fulfillment_status = 'pending_confirmation' THEN 1 ELSE 0 END), 0) AS pending_confirmation_count,
-                    COALESCE(SUM(CASE WHEN items.fulfillment_status = 'reserved' THEN 1 ELSE 0 END), 0) AS reserved_count,
-                    COALESCE(SUM(CASE WHEN items.fulfillment_status = 'received' THEN 1 ELSE 0 END), 0) AS received_count,
+                    COALESCE(SUM(CASE WHEN items.fulfillment_status = 'available' AND items.received_at IS NULL THEN 1 ELSE 0 END), 0) AS available_count,
+                    COALESCE(SUM(CASE WHEN items.fulfillment_status = 'pending_confirmation' AND items.received_at IS NULL THEN 1 ELSE 0 END), 0) AS pending_confirmation_count,
+                    COALESCE(SUM(CASE WHEN items.fulfillment_status = 'reserved' AND items.received_at IS NULL THEN 1 ELSE 0 END), 0) AS reserved_count,
+                    COALESCE(SUM(CASE WHEN (items.fulfillment_status = 'received' OR (items.received_at IS NOT NULL AND items.fulfillment_status <> 'completed')) THEN 1 ELSE 0 END), 0) AS received_count,
                     COALESCE(SUM(CASE WHEN items.fulfillment_status = 'completed' THEN 1 ELSE 0 END), 0) AS completed_count
              FROM orders LEFT JOIN order_items items ON items.order_id = orders.id
              WHERE orders.year = :year",

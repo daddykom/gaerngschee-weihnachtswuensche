@@ -90,6 +90,23 @@ final class OrderRepositoryTest extends TestCase
         self::assertSame('Spiel', $updated['items'][0]['originalDescription']);
     }
 
+    public function testAdministrationExposesReceivedAtAsReceivedForAnUnreservedWish(): void
+    {
+        $pdo = TestDatabase::create();
+        $user = (new UserRepository($pdo))->createUser('received-admin@example.com', 'secret', 'wunschbesteller');
+        $orders = new OrderRepository($pdo);
+        $saved = $orders->saveForYear($user['id'], 2026, 'definitive', 1, 0, [[
+            'category' => 'gift', 'description' => 'Eingeliefertes Geschenk',
+        ]]);
+        $pdo->prepare(
+            "UPDATE order_items SET fulfillment_status = 'available', received_at = '2026-12-01 10:00:00' WHERE id = ?",
+        )->execute([$saved['items'][0]['id']]);
+
+        $adminOrder = $orders->findForAdministration([], []);
+
+        self::assertSame('received', $adminOrder[0]['items'][0]['fulfillmentStatus']);
+    }
+
     public function testAssignsStableNumbersPerCampaignYearOnlyWhenDefinitive(): void
     {
         $pdo = TestDatabase::create();
