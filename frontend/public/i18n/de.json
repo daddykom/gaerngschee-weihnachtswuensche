@@ -709,6 +709,16 @@
         "errorTitle": "Kennzahlen nicht verfügbar",
         "loadError": "Die Kennzahlen konnten nicht geladen werden. Bitte versuche es erneut."
       },
+      "lists": {
+        "title": "Listen",
+        "sectionTitle": "Excel-Listen",
+        "description": "Lade aktuelle Listen der offenen und noch nicht gelieferten Wünsche herunter.",
+        "reserved": "Nicht gelieferte, reservierte Wünsche herunterladen",
+        "open": "Offene Wünsche herunterladen",
+        "loading": "Die Liste wird erstellt …",
+        "errorTitle": "Liste nicht verfügbar",
+        "loadError": "Die Liste konnte nicht erstellt werden. Bitte versuche es erneut."
+      },
       "overview": {
         "stub": {
           "title": "Übersicht",
@@ -1181,6 +1191,7 @@
       "successNavigation": "Erfolgsnavigation",
       "adminOverview": "Admin-Übersicht",
       "adminStatistics": "Kennzahlen",
+      "adminLists": "Listen",
       "delivery": "Auslieferung",
       "configuration": "Konfiguration",
       "fairgateTest": "Fairgate-Test",
