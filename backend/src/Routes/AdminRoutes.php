@@ -11,6 +11,7 @@ use App\Registration\Data\OrderRepository;
 use App\Registration\Actions\AdminOrderListAction;
 use App\Registration\Actions\AdminOrderUpdateAction;
 use App\Registration\Actions\AdminStatisticsAction;
+use App\Registration\Actions\AdminWishListAction;
 use App\Registration\Actions\AdminOrderItemImageUploadAction;
 use App\Registration\Actions\AdminOrderItemImageGetAction;
 use App\Registration\Actions\AdminOrderItemImageMetadataAction;
@@ -49,12 +50,16 @@ final class AdminRoutes
         ?AdminOrderUpdateAction $adminOrderUpdateAction = null,
         ?EmailTestAction $emailTestAction = null,
         ?AdminStatisticsAction $adminStatisticsAction = null,
+        ?AdminWishListAction $adminWishListAction = null,
         ?OrderItemImageRepository $orderItemImages = null,
     ): void {
-        $app->group('/admin', function (RouteCollectorProxy $group) use ($userRepository, $emailSender, $fairgateTestAction, $orderRepository, $configRepository, $rateLimitService, $fairgateLookupAction, $adminOrderListAction, $adminOrderUpdateAction, $emailTestAction, $adminStatisticsAction, $orderItemImages): void {
+        $app->group('/admin', function (RouteCollectorProxy $group) use ($userRepository, $emailSender, $fairgateTestAction, $orderRepository, $configRepository, $rateLimitService, $fairgateLookupAction, $adminOrderListAction, $adminOrderUpdateAction, $emailTestAction, $adminStatisticsAction, $adminWishListAction, $orderItemImages): void {
 
             $statistics = $group->get('/statistics', $adminStatisticsAction ?? new AdminStatisticsAction(config: $configRepository));
             $statistics->add(new GroupMiddleware(['admin'], $userRepository))->add(new AuthMiddleware());
+
+            $wishList = $group->get('/lists/{list}', $adminWishListAction ?? new AdminWishListAction());
+            $wishList->add(new GroupMiddleware(['admin'], $userRepository))->add(new AuthMiddleware());
 
             $orders = $group->get('/orders', $adminOrderListAction ?? new AdminOrderListAction($orderRepository));
             $orders->add(new GroupMiddleware(['admin'], $userRepository))->add(new AuthMiddleware());
