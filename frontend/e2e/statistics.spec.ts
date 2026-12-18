@@ -10,6 +10,7 @@ const statistics = {
   pendingConfirmationCount: 2,
   reservedCount: 3,
   receivedCount: 4,
+  deliveredCount: 6,
   completedCount: 5,
 };
 const metricIds = [
@@ -19,19 +20,20 @@ const metricIds = [
   'pending-confirmation-count',
   'reserved-count',
   'received-count',
+  'delivered-count',
   'completed-count',
 ];
 
 test.describe('Admin statistics route', () => {
   for (const width of [320, 768, 1280]) {
-    test(`shows seven campaign metrics without overflow at ${width}px`, async ({ page }) => {
+    test(`shows eight campaign metrics without overflow at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await loginAsAdmin(page);
       await page.route('http://localhost:8083/admin/statistics', (route) =>
         route.fulfill({ json: statistics }),
       );
       await page.goto('/admin/statistics');
-      for (const [index, value] of [12, 30, 16, 2, 3, 4, 5].entries()) {
+      for (const [index, value] of [12, 30, 16, 2, 3, 4, 6, 5].entries()) {
         await expect(page.getByTestId(`statistics-${metricIds[index]}`)).toHaveText(String(value));
       }
       await expectTranslatedText(page.locator('h1'), 'app.admin.statistics.title');
@@ -65,6 +67,7 @@ test.describe('Admin statistics route', () => {
           pendingConfirmationCount: 0,
           reservedCount: 0,
           receivedCount: 0,
+          deliveredCount: 0,
           completedCount: 0,
         },
       });

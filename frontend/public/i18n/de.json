@@ -703,6 +703,7 @@
         "pendingConfirmationCount": "Provisorisch reservierte Wünsche",
         "reservedCount": "Verbindlich reservierte Wünsche",
         "receivedCount": "Eingegangene Wünsche",
+        "deliveredCount": "Ausgelieferte Wünsche",
         "completedCount": "Abgeschlossene Wünsche",
         "loading": "Kennzahlen werden geladen …",
         "retry": "Erneut laden",

@@ -7,7 +7,7 @@
   `campaign_year`. Listenfilter oder ein Jahr in Query-Parametern schränken die
   Abfrage nicht ein. Die Antwort enthält nur Jahr und aggregierte Ganzzahlen:
   `year`, `orderCount`, `wishCount`, `availableCount`, `pendingConfirmationCount`, `reservedCount`,
-  `receivedCount` und `completedCount`, keine personenbezogenen Daten.
+  `receivedCount`, `deliveredCount` und `completedCount`, keine personenbezogenen Daten.
 - `orderCount` zählt alle Wunschzettel des Jahres unabhängig vom Bestellstatus,
   auch leere Wunschzettel. `wishCount` zählt alle zugehörigen Wünsche unabhängig
   von Kategorie und Veröffentlichungsstatus, einschliesslich Entwürfen und
@@ -15,8 +15,10 @@
   einmal als Wunschzettel.
 - Die Erfüllungszahlen zählen ausschliesslich den jeweils gespeicherten
   `fulfillment_status`: `available`, `pending_confirmation`, `reserved`, `received` oder
-  `completed`. Sie sind disjunkte Teilmengen der Gesamtzahl, nicht zusätzliche
-  Wünsche. Ein leeres Aktionsjahr liefert für alle Kennzahlen `0`.
+  `completed`. `deliveredCount` ist davon unabhängig die Anzahl eindeutiger Wünsche
+  in aktiven Auslieferungen (`pickup_deliveries.undone_at IS NULL`) und kann deshalb
+  insbesondere mit `receivedCount` überschneiden. Ein leeres Aktionsjahr liefert
+  für alle Kennzahlen `0`.
 - „Offene Wünsche“ (`availableCount`) zählt alle Wünsche mit `available`,
   auch Entwürfe und zurückgewiesene Wünsche, unabhängig von ihrer Veröffentlichung.
 - Das Backend aggregiert direkt in der Datenbank. Die Seite verwendet einen

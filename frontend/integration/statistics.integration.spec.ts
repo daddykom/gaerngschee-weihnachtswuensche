@@ -39,6 +39,7 @@ test('aggregates MariaDB campaign data across all statuses and displays the real
       reservedCount: before.reservedCount + 2,
       receivedCount: before.receivedCount + 1,
       completedCount: before.completedCount + 1,
+      deliveredCount: before.deliveredCount,
     };
     const response = await page.request.get(
       `${apiUrl}/admin/statistics?year=1900&status[]=definitive&category[]=gift`,
@@ -53,6 +54,7 @@ test('aggregates MariaDB campaign data across all statuses and displays the real
       ['pending-confirmation-count', expected.pendingConfirmationCount],
       ['reserved-count', expected.reservedCount],
       ['received-count', expected.receivedCount],
+      ['delivered-count', expected.deliveredCount],
       ['completed-count', expected.completedCount],
     ])
       await expect(page.getByTestId(`statistics-${id}`)).toHaveText(String(value));

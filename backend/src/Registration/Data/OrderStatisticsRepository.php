@@ -12,7 +12,7 @@ final class OrderStatisticsRepository
     {
     }
 
-    /** @return array{year: int, orderCount: int, wishCount: int, availableCount: int, pendingConfirmationCount: int, reservedCount: int, receivedCount: int, completedCount: int} */
+    /** @return array{year: int, orderCount: int, wishCount: int, availableCount: int, pendingConfirmationCount: int, reservedCount: int, receivedCount: int, deliveredCount: int, completedCount: int} */
     public function forYear(int $year): array
     {
         $statement = $this->pdo->prepare(
@@ -21,6 +21,14 @@ final class OrderStatisticsRepository
                     COALESCE(SUM(CASE WHEN items.fulfillment_status = 'pending_confirmation' AND items.received_at IS NULL THEN 1 ELSE 0 END), 0) AS pending_confirmation_count,
                     COALESCE(SUM(CASE WHEN items.fulfillment_status = 'reserved' AND items.received_at IS NULL THEN 1 ELSE 0 END), 0) AS reserved_count,
                     COALESCE(SUM(CASE WHEN (items.fulfillment_status = 'received' OR (items.received_at IS NOT NULL AND items.fulfillment_status <> 'completed')) THEN 1 ELSE 0 END), 0) AS received_count,
+                    COALESCE(SUM(CASE WHEN EXISTS (
+                        SELECT 1
+                        FROM pickup_delivery_items delivery_items
+                        INNER JOIN pickup_deliveries deliveries
+                            ON deliveries.id = delivery_items.pickup_delivery_id
+                        WHERE delivery_items.order_item_id = items.id
+                          AND deliveries.undone_at IS NULL
+                    ) THEN 1 ELSE 0 END), 0) AS delivered_count,
                     COALESCE(SUM(CASE WHEN items.fulfillment_status = 'completed' THEN 1 ELSE 0 END), 0) AS completed_count
              FROM orders LEFT JOIN order_items items ON items.order_id = orders.id
              WHERE orders.year = :year",
@@ -36,6 +44,7 @@ final class OrderStatisticsRepository
             'pendingConfirmationCount' => (int) $counts['pending_confirmation_count'],
             'reservedCount' => (int) $counts['reserved_count'],
             'receivedCount' => (int) $counts['received_count'],
+            'deliveredCount' => (int) $counts['delivered_count'],
             'completedCount' => (int) $counts['completed_count'],
         ];
     }
