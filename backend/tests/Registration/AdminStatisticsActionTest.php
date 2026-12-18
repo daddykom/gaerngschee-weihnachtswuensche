@@ -27,7 +27,7 @@ final class AdminStatisticsActionTest extends TestCase
         self::assertSame(200, $response->getStatusCode());
         self::assertSame([
             'year' => 2042, 'orderCount' => 1, 'wishCount' => 0, 'availableCount' => 0,
-            'pendingConfirmationCount' => 0, 'reservedCount' => 0, 'receivedCount' => 0, 'completedCount' => 0,
+            'pendingConfirmationCount' => 0, 'reservedCount' => 0, 'receivedCount' => 0, 'deliveredCount' => 0, 'completedCount' => 0,
         ], json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR));
     }
 

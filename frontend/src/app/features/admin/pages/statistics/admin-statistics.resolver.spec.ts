@@ -41,6 +41,7 @@ describe('adminStatisticsResolver', () => {
             pendingConfirmationCount: 0,
             reservedCount: 0,
             receivedCount: 0,
+            deliveredCount: 0,
             completedCount: 0,
           },
         });

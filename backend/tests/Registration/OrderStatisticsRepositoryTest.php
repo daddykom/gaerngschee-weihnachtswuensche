@@ -40,7 +40,7 @@ final class OrderStatisticsRepositoryTest extends TestCase
 
         self::assertSame([
             'year' => 2026, 'orderCount' => 8, 'wishCount' => 8, 'availableCount' => 3,
-            'pendingConfirmationCount' => 1, 'reservedCount' => 2, 'receivedCount' => 1, 'completedCount' => 1,
+            'pendingConfirmationCount' => 1, 'reservedCount' => 2, 'receivedCount' => 1, 'deliveredCount' => 0, 'completedCount' => 1,
         ], (new OrderStatisticsRepository($pdo))->forYear(2026));
         self::assertSame($beforeOrders, $pdo->query('SELECT * FROM orders ORDER BY id')->fetchAll());
         self::assertSame($beforeItems, $pdo->query('SELECT * FROM order_items ORDER BY id')->fetchAll());
@@ -50,7 +50,7 @@ final class OrderStatisticsRepositoryTest extends TestCase
     {
         self::assertSame([
             'year' => 2042, 'orderCount' => 0, 'wishCount' => 0, 'availableCount' => 0,
-            'pendingConfirmationCount' => 0, 'reservedCount' => 0, 'receivedCount' => 0, 'completedCount' => 0,
+            'pendingConfirmationCount' => 0, 'reservedCount' => 0, 'receivedCount' => 0, 'deliveredCount' => 0, 'completedCount' => 0,
         ], (new OrderStatisticsRepository(TestDatabase::create()))->forYear(2042));
     }
 
@@ -80,5 +80,28 @@ final class OrderStatisticsRepositoryTest extends TestCase
 
         self::assertSame(0, (new OrderStatisticsRepository($pdo))->forYear(2026)['availableCount']);
         self::assertSame(1, (new OrderStatisticsRepository($pdo))->forYear(2026)['receivedCount']);
+    }
+
+    public function testCountsOnlyWishesInActivePickupDeliveries(): void
+    {
+        $pdo = TestDatabase::create();
+        $users = new UserRepository($pdo);
+        $user = $users->createUser('delivered-statistics@example.com', 'secret', 'wunschbesteller');
+        $admin = $users->createUser('delivered-statistics-admin@example.com', 'secret', 'admin');
+        $order = (new OrderRepository($pdo))->saveForYear($user['id'], 2026, 'definitive', 1, 0, [
+            ['category' => 'gift', 'description' => 'Delivered wish'],
+            ['category' => 'gift', 'description' => 'Undone delivery'],
+        ]);
+        $deliveryIds = ['delivery-active', 'delivery-undone'];
+        foreach ($deliveryIds as $index => $deliveryId) {
+            $pdo->prepare(
+                'INSERT INTO pickup_deliveries (id, order_id, confirmed_by, undone_at) VALUES (?, ?, ?, ?)',
+            )->execute([$deliveryId, $order['id'], $admin['id'], $index === 1 ? '2026-12-05 12:00:00' : null]);
+            $pdo->prepare(
+                'INSERT INTO pickup_delivery_items (id, pickup_delivery_id, order_item_id) VALUES (?, ?, ?)',
+            )->execute(['delivery-item-' . $index, $deliveryId, $order['items'][$index]['id']]);
+        }
+
+        self::assertSame(1, (new OrderStatisticsRepository($pdo))->forYear(2026)['deliveredCount']);
     }
 }

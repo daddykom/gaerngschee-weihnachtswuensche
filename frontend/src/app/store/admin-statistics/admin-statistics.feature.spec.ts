@@ -10,6 +10,7 @@ describe('admin statistics state', () => {
     pendingConfirmationCount: 1,
     reservedCount: 1,
     receivedCount: 1,
+    deliveredCount: 1,
     completedCount: 1,
   };
 

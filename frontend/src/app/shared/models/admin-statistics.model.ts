@@ -6,5 +6,6 @@ export interface AdminStatistics {
   pendingConfirmationCount: number;
   reservedCount: number;
   receivedCount: number;
+  deliveredCount: number;
   completedCount: number;
 }
