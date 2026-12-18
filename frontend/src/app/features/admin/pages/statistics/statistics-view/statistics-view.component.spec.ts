@@ -25,7 +25,7 @@ describe('StatisticsViewComponent', () => {
       Array.from(fixture.nativeElement.querySelectorAll('dd'), (element) =>
         (element as HTMLElement).textContent?.trim(),
       ),
-    ).toEqual(['10', '20', '8', '0', '3', '4', '5', '6']);
+    ).toEqual(['10', '20', '8', '0', '3', '4', '6', '5']);
     expect(fixture.nativeElement.querySelectorAll('dt')).toHaveLength(8);
     expect(fixture.nativeElement.querySelector('dl')).toBeTruthy();
   });
